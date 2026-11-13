@@ -1,6 +1,9 @@
 import z from 'zod';
 
 import {
+  aapCallbackUrlSchema,
+  aapHostConfigKeySchema,
+  aapTlsCertificateAuthoritySchema,
   activationKeySchema,
   caCertInputSchema,
   caCertStateSchema,
@@ -54,6 +57,33 @@ export const validateSatelliteCerts = (
   certs: string[],
 ): ValidationResult<string[]> => {
   const { data, issues } = validateSchema(caCertStateSchema, certs);
+
+  return {
+    data,
+    errors: issues,
+  };
+};
+
+export const validateAapCallbackUrl = (url: string) => {
+  const { data, issues } = validateSchema(aapCallbackUrlSchema, url);
+
+  return {
+    data,
+    errors: issues,
+  };
+};
+
+export const validateAapHostConfigKey = (key: string) => {
+  const { data, issues } = validateSchema(aapHostConfigKeySchema, key);
+
+  return {
+    data,
+    errors: issues,
+  };
+};
+
+export const validateTlsCA = (ca: string) => {
+  const { data, issues } = validateSchema(aapTlsCertificateAuthoritySchema, ca);
 
   return {
     data,

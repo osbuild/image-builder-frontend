@@ -1,6 +1,7 @@
 import z from 'zod';
 
 import {
+  aapRegistrationSchema,
   registerNowSchema,
   registerSatelliteSchema,
   registrationSliceSchema,
@@ -8,16 +9,8 @@ import {
 
 export type RegistrationType = RegistrationSlice['type'];
 
-export type AapRegistration = {
-  callbackUrl: string;
-  hostConfigKey: string;
-  tlsCertificateAuthority?: string | undefined;
-  skipTlsVerification?: boolean | undefined;
-};
-
+export type AapRegistration = z.infer<typeof aapRegistrationSchema>;
 export type SatelliteRegistration = z.output<typeof registerSatelliteSchema>;
 export type RegistrationOptions = z.infer<typeof registerNowSchema>;
 
-export type RegistrationSlice = z.output<typeof registrationSliceSchema> & {
-  aap?: AapRegistration | undefined;
-};
+export type RegistrationSlice = z.output<typeof registrationSliceSchema>;

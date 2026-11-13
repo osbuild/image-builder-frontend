@@ -70,7 +70,6 @@ type BlueprintValidation = {
 
 export function useBlueprintValidation(): BlueprintValidation {
   const blueprintMode = useAppSelector(selectBlueprintMode);
-  const aap = useAAPValidation();
   const snapshot = useSnapshotValidation();
   const details = useDetailsValidation();
   const imagePull = useImagePullValidation();
@@ -107,7 +106,9 @@ export function useBlueprintValidation(): BlueprintValidation {
   const registrationSlice = useAppSelector(selectRegistrationSlice);
   const { errors: registrationErrors } = validateRegistrationSlice(
     registrationSlice,
-    restrictions.registration.shouldHide,
+    // we only need to pass `aap` here, we set register-later for
+    // hidden registrations
+    restrictions.aap.shouldHide,
   );
 
   const hasPendingInputs = useAppSelector(selectHasPendingInputs);
@@ -115,7 +116,6 @@ export function useBlueprintValidation(): BlueprintValidation {
   const baseSettingsInvalid =
     targetEnvironments.length === 0 ||
     (isImageMode && !imageSource) ||
-    aap.disabledNext ||
     details.disabledNext ||
     details.isPending ||
     activationKeyStatus !== 'VALID' ||

@@ -109,7 +109,6 @@ import TimezoneStep from '../CreateImageWizard/steps/Timezone';
 import UserGroupsStep from '../CreateImageWizard/steps/UserGroups';
 import UsersStep from '../CreateImageWizard/steps/Users';
 import {
-  useAAPValidation,
   useDetailsValidation,
   useImagePullValidation,
   useSnapshotValidation,
@@ -151,7 +150,6 @@ const CreateImageWizard = () => {
   const targetEnvironments = useAppSelector(selectImageTypes);
 
   // Validation hooks
-  const aapValidation = useAAPValidation();
   const detailsValidation = useDetailsValidation();
   const snapshotValidation = useSnapshotValidation();
   const imagePullValidation = useImagePullValidation();
@@ -187,7 +185,9 @@ const CreateImageWizard = () => {
   const registration = useAppSelector(selectRegistrationSlice);
   const { errors: registrationErrors } = validateRegistrationSlice(
     registration,
-    restrictions.restrictions.shouldHide,
+    // we only need to pass `aap` here, we set register-later for
+    // hidden registrations
+    restrictions.aap.shouldHide,
   );
 
   // The "Local images" source is a fake door: it only shows a coming-soon
@@ -202,7 +202,6 @@ const CreateImageWizard = () => {
     detailsValidation.disabledNext ||
     activationKeyStatus !== 'VALID' ||
     registrationErrors.length > 0 ||
-    aapValidation.disabledNext ||
     snapshotValidation.disabledNext ||
     imagePullValidation.disabledNext ||
     hasPendingInputs;

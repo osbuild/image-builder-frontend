@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { VALID_CERTIFICATE } from '@/Components/CreateImageWizard/steps/Registration/tests/mocks/fixtures';
 import {
-  isValidUrl,
-  validateMultipleCertificates,
-} from '@/Components/CreateImageWizard/validators';
+  validateAapCallbackUrl,
+  validateAapHostConfigKey,
+  validateTlsCA,
+} from '@/store/slices/wizard';
 
-const validCertificate = `-----BEGIN CERTIFICATE-----
-YWJj
------END CERTIFICATE-----`;
-const invalidCertificate = `-----BEGIN CERTIFICATE-----
-not-base64!
------END CERTIFICATE-----`;
+const invalidCertificate = 'not a PEM certificate';
 
 describe('AAP validation', () => {
   describe('callback URL', () => {
@@ -18,29 +15,40 @@ describe('AAP validation', () => {
       'https://controller.example.com/callback/',
       'http://controller.example.com/callback/',
     ])('accepts %s', (url) => {
-      expect(isValidUrl(url)).toBe(true);
+      expect(validateAapCallbackUrl(url).errors).toEqual([]);
     });
 
     it.each(['', 'htt', 'ftp://controller.example.com', 'https://localhost'])(
       'rejects %s',
       (url) => {
-        expect(isValidUrl(url)).toBe(false);
+        expect(validateAapCallbackUrl(url).errors.length).toBeGreaterThan(0);
       },
     );
   });
 
+  describe('host config key', () => {
+    it('accepts a non-empty key', () => {
+      expect(validateAapHostConfigKey('config-key').errors).toEqual([]);
+    });
+
+    it('rejects an empty key', () => {
+      expect(validateAapHostConfigKey('').errors.length).toBeGreaterThan(0);
+    });
+  });
+
   describe('certificate', () => {
-    it('accepts a PEM certificate', () => {
-      expect(validateMultipleCertificates(validCertificate)).toMatchObject({
-        validCertificates: [validCertificate],
-        errors: [],
-      });
+    it('accepts and normalizes a PEM certificate as a single string', () => {
+      const result = validateTlsCA(VALID_CERTIFICATE);
+
+      expect(result.errors).toEqual([]);
+      expect(result.data).toContain('-----BEGIN CERTIFICATE-----');
+      expect(result.data).toContain('-----END CERTIFICATE-----');
     });
 
     it('rejects a malformed PEM certificate', () => {
-      expect(validateMultipleCertificates(invalidCertificate).errors).toEqual([
-        'Certificate 1 is not valid. Must be in PEM/DER/CER format.',
-      ]);
+      expect(validateTlsCA(invalidCertificate).errors.length).toBeGreaterThan(
+        0,
+      );
     });
   });
 });
