@@ -123,7 +123,10 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result).toStrictEqual({ type: 'register-later', aap: undefined });
+        expect(result).toStrictEqual({
+          type: 'register-later',
+          aap: undefined,
+        });
       });
     });
 
@@ -255,7 +258,10 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result).toStrictEqual({ type: 'register-later', aap: undefined });
+        expect(result).toStrictEqual({
+          type: 'register-later',
+          aap: undefined,
+        });
       });
 
       it('finds satellite file among multiple files', () => {
@@ -302,7 +308,10 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result).toStrictEqual({ type: 'register-later', aap: undefined });
+        expect(result).toStrictEqual({
+          type: 'register-later',
+          aap: undefined,
+        });
       });
     });
 

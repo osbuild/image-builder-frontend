@@ -61,17 +61,77 @@ export const satelliteCommandSchema = z
   })
   .superRefine(checkJwtToken);
 
-export const registerLaterSchema = z.object({
+export const aapCallbackUrlSchema = z
+  .string()
+  .trim()
+  .min(1, 'Callback URL is required')
+  .pipe(z.httpUrl('Callback URL must be a valid URL'));
+
+export const aapHostConfigKeySchema = z
+  .string()
+  .trim()
+  .min(1, 'Host config key is required');
+
+// NOTE: in contrast to satellite, aap expects a single string rather
+// than an array of strings at the backend api level
+export const aapTlsCertificateAuthoritySchema = caCertInputSchema.transform(
+  (blocks) => blocks.join('\n'),
+);
+
+export const aapRegistrationSchema = z
+  .object({
+    callbackUrl: aapCallbackUrlSchema,
+    hostConfigKey: aapHostConfigKeySchema,
+    tlsCertificateAuthority: aapTlsCertificateAuthoritySchema.optional(),
+    skipTlsVerification: z.boolean().optional(),
+  })
+  .superRefine(
+    (
+      {
+        callbackUrl: url,
+        tlsCertificateAuthority: ca,
+        skipTlsVerification: skipTls,
+      },
+      ctx,
+    ) => {
+      if (ca) return;
+
+      if (url.startsWith('http:')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['tlsCertificateAuthority'],
+          message: 'HTTP URL requires a custom TLS certificate',
+        });
+        return;
+      }
+
+      if (skipTls) return;
+      if (url.startsWith('https:')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['tlsCertificateAuthority'],
+          message:
+            'HTTPS URL requires either a custom TLS certificate or confirmation that no custom certificate is needed',
+        });
+      }
+    },
+  );
+
+const baseStateSchema = z.object({
+  aap: aapRegistrationSchema.optional(),
+});
+
+export const registerLaterSchema = baseStateSchema.extend({
   type: z.literal('register-later'),
 });
 
-export const registerSatelliteSchema = z.object({
+export const registerSatelliteSchema = baseStateSchema.extend({
   type: z.literal('register-satellite'),
   command: satelliteCommandSchema,
   caCerts: caCertStateSchema,
 });
 
-export const registerNowSchema = z.object({
+export const registerNowSchema = baseStateSchema.extend({
   type: z.literal('register-now'),
   serverUrl: z.string(),
   baseUrl: z.string(),
