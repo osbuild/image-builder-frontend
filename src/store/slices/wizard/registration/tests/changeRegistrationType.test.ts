@@ -5,22 +5,13 @@ import {
   emptyAapState,
   emptyRegistrationState,
   emptySatelliteState,
-  initialState,
 } from '../state';
 import type { RegistrationSlice } from '../types';
 
 const populatedState: RegistrationSlice = {
-  ...initialState,
-  options: {
-    ...emptyRegistrationState,
-    activationKey: 'old-key',
-    orgId: '1234',
-  },
-  satellite: {
-    ...emptySatelliteState,
-    command: 'old-command',
-    caCerts: ['old-certificate'],
-  },
+  ...emptyRegistrationState,
+  activationKey: 'old-key',
+  orgId: '1234',
   aap: {
     ...emptyAapState,
     callbackUrl: 'https://example.com',
@@ -34,24 +25,20 @@ describe('changeRegistrationType', () => {
       changeRegistrationType('register-later'),
     );
 
-    expect(state).toMatchObject({
+    expect(state).toStrictEqual({
       type: 'register-later',
-      options: undefined,
-      satellite: undefined,
       aap: populatedState.aap,
     });
   });
 
   it('reinitializes registration options when switching to register now', () => {
     const state = registrationSlice.reducer(
-      { ...populatedState, type: 'register-later' },
+      { type: 'register-later', aap: populatedState.aap },
       changeRegistrationType('register-now'),
     );
 
-    expect(state).toMatchObject({
-      type: 'register-now',
-      options: emptyRegistrationState,
-      satellite: undefined,
+    expect(state).toStrictEqual({
+      ...emptyRegistrationState,
       aap: populatedState.aap,
     });
   });
@@ -62,35 +49,19 @@ describe('changeRegistrationType', () => {
       changeRegistrationType('register-satellite'),
     );
 
-    expect(state).toMatchObject({
-      type: 'register-satellite',
-      options: undefined,
-      satellite: emptySatelliteState,
+    expect(state).toStrictEqual({
+      ...emptySatelliteState,
       aap: populatedState.aap,
     });
   });
 
   it('does not clear values when the registration type is unchanged', () => {
-    const currentState = {
-      ...populatedState,
-      type: 'register-now' as const,
-      satellite: undefined,
-    };
+    const currentState = populatedState;
     const state = registrationSlice.reducer(
       currentState,
       changeRegistrationType('register-now'),
     );
 
     expect(state).toEqual(currentState);
-  });
-
-  it('clears inactive values when the unchanged type is not register now', () => {
-    const state = registrationSlice.reducer(
-      populatedState,
-      changeRegistrationType('register-later'),
-    );
-
-    expect(state.options).toBeUndefined();
-    expect(state.satellite).toBeUndefined();
   });
 });

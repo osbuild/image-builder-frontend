@@ -37,10 +37,7 @@ const createStoreWithAzureState = (
           ...initialState.output,
           imageTypes: ['azure'],
         },
-        registration: {
-          ...initialState.registration,
-          type: 'register-later',
-        },
+        registration: { type: 'register-later' },
         ...overrides,
       },
     },

@@ -1,11 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-import {
-  emptyAapState,
-  emptyRegistrationState,
-  emptySatelliteState,
-  initialState,
-} from './state';
+import { emptyAapState, emptySatelliteState, initialState } from './state';
 import { RegistrationType } from './types';
 
 import { initializeWizard, loadWizardState } from '../actions';
@@ -16,87 +11,61 @@ export const registrationSlice = createSlice({
   reducers: {
     changeServerUrl: (state, action: PayloadAction<string>) => {
       if (state.type !== 'register-now') return;
-      if (!state.options) {
-        state.options = {
-          ...emptyRegistrationState,
-          serverUrl: action.payload,
-        };
-        return;
-      }
-      state.options.serverUrl = action.payload;
+      state.serverUrl = action.payload;
     },
     changeBaseUrl: (state, action: PayloadAction<string>) => {
       if (state.type !== 'register-now') return;
-      if (!state.options) {
-        state.options = { ...emptyRegistrationState, baseUrl: action.payload };
-        return;
-      }
-      state.options.baseUrl = action.payload;
+      state.baseUrl = action.payload;
     },
     changeRhc: (state, action: PayloadAction<boolean>) => {
-      if (!state.options || state.type !== 'register-now') return;
-      state.options.rhc = action.payload;
+      if (state.type !== 'register-now') return;
+      state.rhc = action.payload;
 
       if (action.payload) {
         // NOTE: insights needs to be enabled for rhc to be enabled
-        state.options.insights = action.payload;
+        state.insights = action.payload;
       }
     },
     changeInsights: (state, action: PayloadAction<boolean>) => {
-      if (!state.options || state.type !== 'register-now') return;
+      if (state.type !== 'register-now') return;
       if (!action.payload) {
-        state.options.rhc = action.payload;
+        state.rhc = action.payload;
       }
 
       // NOTE: insights needs to be enabled for rhc to be enabled
-      state.options.insights = action.payload;
+      state.insights = action.payload;
     },
     changeProxy: (state, action: PayloadAction<string | undefined>) => {
       if (state.type !== 'register-now') return;
-      if (!state.options) {
-        state.options = { ...emptyRegistrationState, proxy: action.payload };
-        return;
-      }
-      state.options.proxy = action.payload;
+      state.proxy = action.payload;
     },
     changeRegistrationType: (
       state,
       action: PayloadAction<RegistrationType>,
     ) => {
       if (state.type === action.payload) return;
-      state.type = action.payload;
 
+      const aap = state.aap;
       if (action.payload === 'register-later') {
-        state.options = undefined;
-        state.satellite = undefined;
-        return;
+        return { aap, type: action.payload };
       }
 
       if (action.payload === 'register-satellite') {
-        state.options = undefined;
-        state.satellite = emptySatelliteState;
-        return;
+        return { ...emptySatelliteState, aap };
       }
 
-      state.options = emptyRegistrationState;
-      state.satellite = undefined;
+      return { ...initialState, aap };
     },
     changeSatelliteRegistrationCommand: (
       state,
       action: PayloadAction<string>,
     ) => {
-      if (!state.satellite) {
-        state.satellite = { ...emptySatelliteState, command: action.payload };
-        return;
-      }
-      state.satellite.command = action.payload;
+      if (state.type !== 'register-satellite') return;
+      state.command = action.payload;
     },
     changeSatelliteCaCertificate: (state, action: PayloadAction<string[]>) => {
-      if (!state.satellite) {
-        state.satellite = { ...emptySatelliteState, caCerts: action.payload };
-        return;
-      }
-      state.satellite.caCerts = action.payload;
+      if (state.type !== 'register-satellite') return;
+      state.caCerts = action.payload;
     },
     changeAapEnabled: (state, action: PayloadAction<boolean>) => {
       if (!action.payload) {
@@ -150,22 +119,11 @@ export const registrationSlice = createSlice({
     },
     changeActivationKey: (state, action: PayloadAction<string>) => {
       if (state.type !== 'register-now') return;
-      if (!state.options) {
-        state.options = {
-          ...emptyRegistrationState,
-          activationKey: action.payload,
-        };
-        return;
-      }
-      state.options.activationKey = action.payload;
+      state.activationKey = action.payload;
     },
     changeOrgId: (state, action: PayloadAction<string>) => {
       if (state.type !== 'register-now') return;
-      if (!state.options) {
-        state.options = { ...emptyRegistrationState, orgId: action.payload };
-        return;
-      }
-      state.options.orgId = action.payload;
+      state.orgId = action.payload;
     },
   },
   extraReducers: (builder) => {

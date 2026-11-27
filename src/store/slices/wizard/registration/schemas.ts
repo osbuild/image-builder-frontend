@@ -8,13 +8,6 @@ import {
   normalizeCertificates,
 } from './utilities';
 
-export const registrationLiterals = z.literal([
-  'register-now',
-  'register-later',
-  'register-satellite',
-  'register-aap',
-]);
-
 export const activationKeySchema = z
   .string()
   .trim()
@@ -68,12 +61,18 @@ export const satelliteCommandSchema = z
   })
   .superRefine(checkJwtToken);
 
-export const satelliteRegistrationSchema = z.object({
+export const registerLaterSchema = z.object({
+  type: z.literal('register-later'),
+});
+
+export const registerSatelliteSchema = z.object({
+  type: z.literal('register-satellite'),
   command: satelliteCommandSchema,
   caCerts: caCertStateSchema,
 });
 
-export const registrationOptionsSchema = z.object({
+export const registerNowSchema = z.object({
+  type: z.literal('register-now'),
   serverUrl: z.string(),
   baseUrl: z.string(),
   activationKey: activationKeySchema,
@@ -83,26 +82,8 @@ export const registrationOptionsSchema = z.object({
   proxy: z.string().optional(),
 });
 
-export const registrationSliceSchema = z
-  .object({
-    type: registrationLiterals,
-    options: registrationOptionsSchema.optional(),
-    satellite: satelliteRegistrationSchema.optional(),
-  })
-  .superRefine((slice, ctx) => {
-    if (slice.type === 'register-now' && !slice.options) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['options'],
-        message: 'Registration options cannot be empty for register-now types',
-      });
-    }
-
-    if (slice.type === 'register-satellite' && !slice.satellite) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['options'],
-        message: 'Satellite options cannot be empty for register-satellite',
-      });
-    }
-  });
+export const registrationSliceSchema = z.discriminatedUnion('type', [
+  registerLaterSchema,
+  registerNowSchema,
+  registerSatelliteSchema,
+]);

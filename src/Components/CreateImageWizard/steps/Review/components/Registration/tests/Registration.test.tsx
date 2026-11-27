@@ -103,10 +103,7 @@ describe('Registration', () => {
             ...initialState.output,
             imageTypes: ['guest-image'],
           },
-          registration: {
-            ...initialState.registration,
-            type: 'register-later',
-          },
+          registration: { type: 'register-later' },
         },
       );
 
@@ -125,15 +122,11 @@ describe('Registration', () => {
             imageTypes: ['guest-image'],
           },
           registration: {
-            ...initialState.registration,
-            type: 'register-now',
-            options: {
-              ...emptyRegistrationState,
-              rhc: false,
-              insights: false,
-              activationKey: 'my-key',
-              orgId: '12345',
-            },
+            ...emptyRegistrationState,
+            rhc: false,
+            insights: false,
+            activationKey: 'my-key',
+            orgId: '12345',
           },
         },
       );
@@ -156,14 +149,10 @@ describe('Registration', () => {
             imageTypes: ['guest-image'],
           },
           registration: {
-            ...initialState.registration,
-            type: 'register-now',
-            options: {
-              ...emptyRegistrationState,
-              rhc: false,
-              activationKey: 'insights-key',
-              orgId: '67890',
-            },
+            ...emptyRegistrationState,
+            rhc: false,
+            activationKey: 'insights-key',
+            orgId: '67890',
           },
         },
       );
@@ -184,13 +173,9 @@ describe('Registration', () => {
             imageTypes: ['guest-image'],
           },
           registration: {
-            ...initialState.registration,
-            type: 'register-now',
-            options: {
-              ...emptyRegistrationState,
-              activationKey: 'rhc-key',
-              orgId: '11111',
-            },
+            ...emptyRegistrationState,
+            activationKey: 'rhc-key',
+            orgId: '11111',
           },
         },
       );
@@ -218,12 +203,9 @@ describe('Registration', () => {
             imageTypes: ['guest-image'],
           },
           registration: {
-            ...initialState.registration,
             type: 'register-satellite',
-            satellite: {
-              command: 'satellite-command',
-              caCerts: ['ca-cert-content'],
-            },
+            command: 'satellite-command',
+            caCerts: ['ca-cert-content'],
           },
         },
       );

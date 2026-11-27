@@ -34,10 +34,7 @@ const createStoreWithAwsState = (
           ...initialState.output,
           imageTypes: ['aws'],
         },
-        registration: {
-          ...initialState.registration,
-          type: 'register-later',
-        },
+        registration: { type: 'register-later' },
         ...overrides,
       },
     },

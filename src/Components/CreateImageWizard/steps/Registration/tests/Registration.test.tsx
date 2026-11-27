@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
+import { assert } from 'vitest';
 
 import { emptyRegistrationState, initialState } from '@/store/slices/wizard';
 import { clearWithWait, clickWithWait, createUser } from '@/test/testUtils';
@@ -106,10 +107,7 @@ describe('Registration Component', () => {
 
     test('can switch back to automatic registration', async () => {
       renderRegistrationStep({
-        registration: {
-          ...initialState.registration,
-          type: 'register-later',
-        },
+        registration: { type: 'register-later' },
       });
       const user = createUser();
 
@@ -154,13 +152,9 @@ describe('Registration Component', () => {
     test('toggling rhc on enables insights', async () => {
       renderRegistrationStep({
         registration: {
-          ...initialState.registration,
-          type: 'register-now',
-          options: {
-            ...emptyRegistrationState,
-            rhc: false,
-            insights: false,
-          },
+          ...emptyRegistrationState,
+          rhc: false,
+          insights: false,
         },
       });
       const user = createUser();
@@ -212,13 +206,9 @@ describe('Registration Component', () => {
     test('can enable insights independently', async () => {
       renderRegistrationStep({
         registration: {
-          ...initialState.registration,
-          type: 'register-now',
-          options: {
-            ...emptyRegistrationState,
-            rhc: false,
-            insights: false,
-          },
+          ...emptyRegistrationState,
+          rhc: false,
+          insights: false,
         },
       });
       const user = createUser();
@@ -269,10 +259,7 @@ describe('Registration Component', () => {
       async () => {
         const { store } = renderRegistrationStep(
           {
-            registration: {
-              ...initialState.registration,
-              type: 'register-later',
-            },
+            registration: { type: 'register-later' },
           },
           { preloadedState: { env: { isOnPremise: true } } },
         );
@@ -281,13 +268,10 @@ describe('Registration Component', () => {
         await selectAutomaticRegistration(user);
 
         await waitFor(() => {
-          expect(store.getState().wizard.registration.type).toBe(
-            'register-now',
-          );
-          expect(store.getState().wizard.registration.options?.rhc).toBe(false);
-          expect(store.getState().wizard.registration.options?.insights).toBe(
-            true,
-          );
+          const state = store.getState().wizard.registration;
+          assert(state.type === 'register-now');
+          expect(state.rhc).toBe(false);
+          expect(state.insights).toBe(true);
         });
       },
     );
@@ -331,11 +315,8 @@ describe('Registration Component', () => {
       renderRegistrationStep(
         {
           registration: {
-            ...initialState.registration,
-            options: {
-              ...emptyRegistrationState,
-              orgId: 'abc123',
-            },
+            ...emptyRegistrationState,
+            orgId: 'abc123',
           },
         },
         { preloadedState: { env: { isOnPremise: true } } },

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 
 import { SATELLITE_PATH } from '@/constants';
 import {
@@ -8,7 +8,7 @@ import {
 } from '@/store/api/backend';
 
 import { parseRegistrationFromRequest } from '../parsers';
-import { initialState } from '../state';
+import { emptyRegistrationState, initialState } from '../state';
 
 const createMinimalBlueprint = (
   overrides: Partial<BlueprintResponse> = {},
@@ -62,9 +62,9 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result.type).toBe('register-now');
-        expect(result.options?.rhc).toBe(true);
-        expect(result.options?.insights).toBe(true);
+        assert(result.type === 'register-now');
+        expect(result.rhc).toBe(true);
+        expect(result.insights).toBe(true);
       });
 
       it('sets insights to true when subscription has no rhc', () => {
@@ -81,9 +81,9 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result.type).toBe('register-now');
-        expect(result.options?.rhc).toBe(false);
-        expect(result.options?.insights).toBe(true);
+        assert(result.type === 'register-now');
+        expect(result.rhc).toBe(false);
+        expect(result.insights).toBe(true);
       });
 
       it('returns register-satellite when files contain satellite command', () => {
@@ -123,7 +123,7 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result.type).toBe('register-later');
+        expect(result).toStrictEqual({ type: 'register-later', aap: undefined });
       });
     });
 
@@ -143,13 +143,9 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result.options?.serverUrl).toBe('https://sub.example.com');
-        expect(result.options?.baseUrl).toBe('https://cdn.example.com');
-      });
-
-      it('defaults registration options to undefined when missing', () => {
-        const result = parseRegistrationFromRequest(createMinimalBlueprint());
-        expect(result.options).toBeUndefined();
+        assert(result.type === 'register-now');
+        expect(result.serverUrl).toBe('https://sub.example.com');
+        expect(result.baseUrl).toBe('https://cdn.example.com');
       });
 
       it('maps proxy', () => {
@@ -167,12 +163,26 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result.options?.proxy).toBe('http://proxy.example.com:8080');
+        assert(result.type === 'register-now');
+        expect(result.proxy).toBe('http://proxy.example.com:8080');
       });
 
       it('leaves proxy undefined when not provided', () => {
-        const result = parseRegistrationFromRequest(createMinimalBlueprint());
-        expect(result.options?.proxy).toBeUndefined();
+        const result = parseRegistrationFromRequest(
+          createMinimalBlueprint({
+            customizations: {
+              subscription: {
+                organization: 123,
+                'activation-key': 'key-1',
+                'server-url': '',
+                'base-url': '',
+                insights: true,
+              },
+            },
+          }),
+        );
+        assert(result.type === 'register-now');
+        expect(result.proxy).toBeUndefined();
       });
     });
 
@@ -192,27 +202,9 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result.options?.activationKey).toBe('my-activation-key');
-        expect(result.options?.orgId).toBe('456');
-      });
-
-      it('sets activation key and org ID to undefined for non-RHEL', () => {
-        const result = parseRegistrationFromRequest(
-          createMinimalBlueprint({
-            distribution: 'centos-9' as Distributions,
-            customizations: {
-              subscription: {
-                organization: 456,
-                'activation-key': 'my-activation-key',
-                'server-url': '',
-                'base-url': '',
-                insights: true,
-              },
-            },
-          }),
-        );
-        expect(result.options?.activationKey).toBeUndefined();
-        expect(result.options?.orgId).toBeUndefined();
+        assert(result.type === 'register-now');
+        expect(result.activationKey).toBe('my-activation-key');
+        expect(result.orgId).toBe('456');
       });
     });
 
@@ -234,9 +226,12 @@ describe('parseRegistrationFromRequest', () => {
           }),
         );
 
-        expect(result.type).toBe('register-satellite');
-        expect(result.satellite?.command).toBe(command);
-        expect(result.options).toBeUndefined();
+        expect(result).toStrictEqual({
+          type: 'register-satellite',
+          command,
+          caCerts: [],
+          aap: undefined,
+        });
       });
 
       it('extracts satellite command from files by decoding base64', () => {
@@ -248,15 +243,11 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result.satellite?.command).toBe(command);
+        assert(result.type === 'register-satellite');
+        expect(result.command).toBe(command);
       });
 
-      it('returns initial state when no satellite file found', () => {
-        const result = parseRegistrationFromRequest(createMinimalBlueprint());
-        expect(result.satellite).toEqual(initialState.satellite);
-      });
-
-      it('returns initial state when satellite file has no data', () => {
+      it('registers later when the satellite file has no data', () => {
         const result = parseRegistrationFromRequest(
           createMinimalBlueprint({
             customizations: {
@@ -264,7 +255,7 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result.satellite).toEqual(initialState.satellite);
+        expect(result).toStrictEqual({ type: 'register-later', aap: undefined });
       });
 
       it('finds satellite file among multiple files', () => {
@@ -279,7 +270,8 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result.satellite?.command).toBe(command);
+        assert(result.type === 'register-satellite');
+        expect(result.command).toBe(command);
       });
 
       // NOTE: caCert is only parsed when a satellite command is present.
@@ -298,7 +290,8 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result.satellite?.caCerts).toStrictEqual([cert]);
+        assert(result.type === 'register-satellite');
+        expect(result.caCerts).toStrictEqual([cert]);
       });
 
       it('ignores cacerts when no satellite command is present', () => {
@@ -309,12 +302,7 @@ describe('parseRegistrationFromRequest', () => {
             },
           }),
         );
-        expect(result.satellite?.caCerts).toBeUndefined();
-      });
-
-      it('leaves caCert undefined when cacerts not provided', () => {
-        const result = parseRegistrationFromRequest(createMinimalBlueprint());
-        expect(result.satellite?.caCerts).toBeUndefined();
+        expect(result).toStrictEqual({ type: 'register-later', aap: undefined });
       });
     });
 
@@ -365,15 +353,12 @@ describe('parseRegistrationFromRequest', () => {
   describe('import mode (BlueprintExportResponse)', () => {
     it('defaults all fields to initial state except AAP', () => {
       const result = parseRegistrationFromRequest(createMinimalExport());
-      expect(result.options?.serverUrl).toBe(initialState.options?.serverUrl);
-      expect(result.options?.baseUrl).toBe(initialState.options?.baseUrl);
-      expect(result.options?.proxy).toBe(initialState.options?.proxy);
-      expect(result.type).toBe(initialState.type);
-      expect(result.options?.activationKey).toBe(
-        initialState.options?.activationKey,
-      );
-      expect(result.options?.orgId).toBe(initialState.options?.orgId);
-      expect(result.satellite).toEqual(initialState.satellite);
+      assert(result.type === 'register-now');
+      expect(result.serverUrl).toBe(emptyRegistrationState.serverUrl);
+      expect(result.baseUrl).toBe(emptyRegistrationState.baseUrl);
+      expect(result.proxy).toBe(emptyRegistrationState.proxy);
+      expect(result.activationKey).toBe(emptyRegistrationState.activationKey);
+      expect(result.orgId).toBe(emptyRegistrationState.orgId);
     });
 
     it('does not parse subscription even when present', () => {
@@ -391,9 +376,9 @@ describe('parseRegistrationFromRequest', () => {
           },
         }),
       );
-      expect(result.type).toBe(initialState.type);
-      expect(result.options?.serverUrl).toBe(initialState.options?.serverUrl);
-      expect(result.options?.baseUrl).toBe(initialState.options?.baseUrl);
+      assert(result.type === 'register-now');
+      expect(result.serverUrl).toBe(emptyRegistrationState.serverUrl);
+      expect(result.baseUrl).toBe(emptyRegistrationState.baseUrl);
     });
 
     it('does not parse satellite even when present', () => {
@@ -409,8 +394,10 @@ describe('parseRegistrationFromRequest', () => {
           },
         }),
       );
-      expect(result.type).toBe(initialState.type);
-      expect(result.satellite).toEqual(initialState.satellite);
+      expect(result).toStrictEqual({
+        ...emptyRegistrationState,
+        aap: undefined,
+      });
     });
 
     it('parses AAP registration when present', () => {

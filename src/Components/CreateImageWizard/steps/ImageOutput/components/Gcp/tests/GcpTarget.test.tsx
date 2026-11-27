@@ -37,10 +37,7 @@ const createStoreWithGcpState = (
           ...initialState.output,
           imageTypes: ['gcp'],
         },
-        registration: {
-          ...initialState.registration,
-          type: 'register-later',
-        },
+        registration: { type: 'register-later' },
         ...overrides,
       },
     },

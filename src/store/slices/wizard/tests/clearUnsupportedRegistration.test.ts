@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   changeAapEnabled,
   changeRegistrationType,
+  emptyRegistrationState,
+  emptySatelliteState,
   initialState,
   type WizardState,
 } from '@/store/slices/wizard';
@@ -16,20 +18,20 @@ import { emptyAapState } from '../registration/state';
 
 const createState = (
   mode: 'image' | 'package',
-  registration: Partial<WizardState['registration']> = {},
+  registration: WizardState['registration'] = initialState.registration,
 ) =>
   createMockState({
     details: {
       ...initialState.details,
       blueprint: { ...initialState.details.blueprint, mode },
     },
-    registration: { ...initialState.registration, ...registration },
+    registration,
   });
 
 describe('clearUnsupportedRegistration', () => {
   it('resets satellite registration when switching to image mode', () => {
     const listenerApi = createListenerApi(
-      createState('image', { type: 'register-satellite' }),
+      createState('image', emptySatelliteState),
     );
 
     clearUnsupportedRegistration({} as never, listenerApi as never);
@@ -42,6 +44,7 @@ describe('clearUnsupportedRegistration', () => {
   it('disables AAP registration when switching to image mode', () => {
     const listenerApi = createListenerApi(
       createState('image', {
+        ...emptyRegistrationState,
         aap: emptyAapState,
       }),
     );
@@ -54,7 +57,7 @@ describe('clearUnsupportedRegistration', () => {
   it('leaves the registration untouched in package mode', () => {
     const listenerApi = createListenerApi(
       createState('package', {
-        type: 'register-satellite',
+        ...emptySatelliteState,
         aap: emptyAapState,
       }),
     );
@@ -66,7 +69,7 @@ describe('clearUnsupportedRegistration', () => {
 
   it('does not reset a supported registration in image mode', () => {
     const listenerApi = createListenerApi(
-      createState('image', { type: 'register-now' }),
+      createState('image', emptyRegistrationState),
     );
 
     clearUnsupportedRegistration({} as never, listenerApi as never);
