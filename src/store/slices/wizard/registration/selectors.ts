@@ -82,6 +82,27 @@ export const selectAapTlsConfigured = createSelector(
   },
 );
 
+export const selectAapCallbackUrlProtocol = createSelector(
+  [selectAapCallbackUrl],
+  (url) => {
+    if (!url) return false;
+
+    try {
+      const { protocol } = new URL(url);
+      return protocol === 'https:';
+    } catch {
+      return false;
+    }
+  },
+);
+
+export const selectAapCARequired = createSelector(
+  [selectAapCallbackUrlProtocol, selectAapTlsConfirmation],
+  (protocol, tlsConfirmation) => {
+    return !protocol || !tlsConfirmation;
+  },
+);
+
 export const selectRegistrationSlice = (state: RootState) => {
   return state.wizard.registration;
 };

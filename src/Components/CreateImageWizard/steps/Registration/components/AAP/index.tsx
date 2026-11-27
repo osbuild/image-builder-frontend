@@ -23,6 +23,8 @@ import {
   changeAapTlsCertificateAuthority,
   changeAapTlsConfirmation,
   selectAapCallbackUrl,
+  selectAapCallbackUrlProtocol,
+  selectAapCARequired,
   selectAapHostConfigKey,
   selectAapTlsCertificateAuthority,
   selectAapTlsConfirmation,
@@ -36,20 +38,9 @@ const AAPRegistration = () => {
     selectAapTlsCertificateAuthority,
   );
   const tlsConfirmation = useAppSelector(selectAapTlsConfirmation);
-  const [isRejected, setIsRejected] = useState(false);
+  const isHttpsUrl = useAppSelector(selectAapCallbackUrlProtocol);
+  const shouldShowCaInput = useAppSelector(selectAapCARequired);
   const stepValidation = useAAPValidation();
-
-  const isHttpsUrl = callbackUrl?.toLowerCase().startsWith('https://') || false;
-  const shouldShowCaInput = !isHttpsUrl || !tlsConfirmation;
-
-  const validated =
-    'certificate' in stepValidation.errors
-      ? 'error'
-      : tlsCertificateAuthority &&
-          validateMultipleCertificates(tlsCertificateAuthority)
-            .validCertificates.length > 0
-        ? 'success'
-        : 'default';
 
   const handleCallbackUrlChange = (value: string) => {
     dispatch(changeAapCallbackUrl(value));
@@ -67,6 +58,11 @@ const AAPRegistration = () => {
     _event: React.ChangeEvent<HTMLTextAreaElement>,
     value: string,
   ) => {
+    dispatch(changeAapTlsCertificateAuthority(value));
+    setIsRejected(false);
+  };
+
+  const handleDataChange = (_: DropEvent, value: string) => {
     dispatch(changeAapTlsCertificateAuthority(value));
     setIsRejected(false);
   };
