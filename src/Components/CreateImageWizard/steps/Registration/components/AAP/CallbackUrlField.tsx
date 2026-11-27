@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import {
   FormGroup,
@@ -8,36 +8,42 @@ import {
 } from '@patternfly/react-core';
 
 import ExternalLinkButton from '@/Components/CreateImageWizard/utilities/ExternalLinkButton';
-import type { StepValidation } from '@/Components/CreateImageWizard/utilities/useValidation';
-import { ValidatedInputAndTextArea } from '@/Components/ValidatedInputs';
+import { ValidatedTextInput } from '@/Components/ValidatedInputs';
 import { AAP_DOCS_URL } from '@/constants';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   changeAapCallbackUrl,
   selectAapCallbackUrl,
+  selectForceShowErrors,
+  validateAapCallbackUrl,
 } from '@/store/slices/wizard';
 
-type CallbackUrlFieldProps = {
-  stepValidation: StepValidation;
-};
-
-const CallbackUrlField = ({ stepValidation }: CallbackUrlFieldProps) => {
+const CallbackUrlField = () => {
   const dispatch = useAppDispatch();
   const callbackUrl = useAppSelector(selectAapCallbackUrl);
+  const forceShowErrors = useAppSelector(selectForceShowErrors);
+  const [draft, setDraft] = useState(callbackUrl ?? '');
 
-  const handleChange = (value: string) => {
-    dispatch(changeAapCallbackUrl(value.trim()));
-  };
+  useEffect(() => {
+    // Reset local drafts when the committed url changes externally.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft(callbackUrl ?? '');
+  }, [callbackUrl]);
 
   return (
     <FormGroup label='Ansible Callback URL' isRequired className='pf-v6-u-w-50'>
-      <ValidatedInputAndTextArea
-        value={callbackUrl || ''}
-        onChange={(_event, value) => handleChange(value)}
+      <ValidatedTextInput
+        value={draft}
+        onChange={(_, value) => setDraft(value)}
+        validator={validateAapCallbackUrl}
+        showErrors={forceShowErrors}
+        onCommit={(candidate) => {
+          if (!candidate) return;
+
+          dispatch(changeAapCallbackUrl(candidate));
+        }}
         ariaLabel='ansible callback url'
-        isRequired
-        stepValidation={stepValidation}
-        fieldName='callbackUrl'
+        id='callbackUrl'
       />
       <FormHelperText>
         <HelperText>

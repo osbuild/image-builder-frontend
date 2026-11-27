@@ -2,7 +2,6 @@ import React from 'react';
 
 import { Stack } from '@patternfly/react-core';
 
-import { useAAPValidation } from '@/Components/CreateImageWizard/utilities/useValidation';
 import { useAppSelector } from '@/store/hooks';
 import {
   selectAapCallbackUrlProtocol,
@@ -17,15 +16,12 @@ import TlsConfirmationField from './TlsConfirmationField';
 const AAPRegistration = () => {
   const isHttpsUrl = useAppSelector(selectAapCallbackUrlProtocol);
   const shouldShowCaInput = useAppSelector(selectAapCARequired);
-  const stepValidation = useAAPValidation();
 
   return (
     <Stack hasGutter className='pf-v6-u-pb-md'>
-      <CallbackUrlField stepValidation={stepValidation} />
-      <HostConfigKeyField stepValidation={stepValidation} />
-      {shouldShowCaInput && (
-        <CertificateAuthorityField stepValidation={stepValidation} />
-      )}
+      <CallbackUrlField />
+      <HostConfigKeyField />
+      {shouldShowCaInput && <CertificateAuthorityField />}
       {isHttpsUrl && <TlsConfirmationField />}
     </Stack>
   );

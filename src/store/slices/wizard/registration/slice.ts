@@ -96,7 +96,7 @@ export const registrationSlice = createSlice({
     },
     changeAapTlsCertificateAuthority: (
       state,
-      action: PayloadAction<string>,
+      action: PayloadAction<string | undefined>,
     ) => {
       if (!state.aap) {
         state.aap = {

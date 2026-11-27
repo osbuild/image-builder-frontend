@@ -6,6 +6,7 @@ import {
   clearWithWait,
   clickWithWait,
   renderWithRedux,
+  tabWithWait,
   typeWithWait,
   type UserEventInstance,
   type WizardStateOverrides,
@@ -28,6 +29,7 @@ export const enterCallbackUrl = async (
   });
   await clearWithWait(user, input);
   await typeWithWait(user, input, url);
+  await tabWithWait(user);
 };
 
 export const enterHostConfigKey = async (
@@ -39,6 +41,7 @@ export const enterHostConfigKey = async (
   });
   await clearWithWait(user, input);
   await typeWithWait(user, input, key);
+  await tabWithWait(user);
 };
 
 export const enterCertificate = async (

@@ -2,6 +2,7 @@ import * as fsPromises from 'fs/promises';
 import * as path from 'path';
 
 import { expect } from '@playwright/test';
+import { validCertificate } from '@pw/fixtures/aapFixtures';
 
 import { test } from '../fixtures/customizations';
 import { isHosted } from '../helpers/helpers';
@@ -26,26 +27,6 @@ const validCallbackUrl =
 const validHttpCallbackUrl =
   'http://controller.url/api/controller/v2/job_templates/9/callback/';
 const validHostConfigKey = 'hostconfigkey';
-const validCertificate = `-----BEGIN CERTIFICATE-----
-MIIDXTCCAkWgAwIBAgIJAOEzx5ezZ9EIMA0GCSqGSIb3DQEBCwUAMEUxCzAJBgNV
-BAYTAklOMQswCQYDVQQIDAJLUjEMMAoGA1UEBwwDS1JHMRAwDgYDVQQKDAdUZXN0
-IENBMB4XDTI1MDUxNTEyMDAwMFoXDTI2MDUxNTEyMDAwMFowRTELMAkGA1UEBhMC
-SU4xCzAJBgNVBAgMAktSMQwwCgYDVQQHDANSR0sxEDAOBgNVBAoMB1Rlc3QgQ0Ew
-ggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC+R4gfN5pyJQo5qBTTtN+7
-eE9CSXZJ8SVVaE3U54IgqQoqsSoBY5QtExy7v5C6l6mW4E6dzK/JecmvTTO/BvlG
-A5k2hxB6bOQxtxYwfgElH+RFWN9P4xxhtEiQgHoG1rDfnXuDJk1U3YEkCQELUebz
-fF3EIDU1yR0Sz2bA+Sl2VXe8og1MEZfytq8VZUVltxtn2PfW7zI5gOllBR2sKeUc
-K6h8HXN7qMgfEvsLIXxTw7fU/zA3ibcxfRCl3m6QhF8hwRh6F9Wtz2s8hCzGegV5
-z0M39nY7X8C3GZQ4Ly8v8DdY+FbEix7K3SSBRbWtdPfAHRFlX9Er2Wf8DAr7O2hH
-AgMBAAGjUDBOMB0GA1UdDgQWBBTXXz2eIDgK+BhzDUAGzptn0OMcpDAfBgNVHSME
-GDAWgBTXXz2eIDgK+BhzDUAGzptn0OMcpDAMBgNVHRMEBTADAQH/MA0GCSqGSIb3
-DQEBCwUAA4IBAQAoUgY4jsuBMB3el9cc7JS2rcOhhJzn47Hj2UANfJq52g5lbjo7
-XDc7Wb3VDcV+1LzjdzayT1qO1WzHb6FDPW9L9f6h4s8lj6MvJ+xhOWgD11srdIt3
-vbQaQW4zDfeVRcKXzqbcUX8BLXAdzJPqVwZ+Z4EDjYrJ7lF9k+IqfZm0MsYX7el9
-kvdRHbLuF4Q0sZ05CXMFkhM0Ulhu4MZ+1FcsQa7nWfZzTmbjHOuWJPB4z5WwrB7z
-U8YYvWJ3qxToWGbATqJxkRKGGqLrNrmwcfzgPqkpuCRYi0Kky6gJ1RvL+DRopY9x
-uD+ckf3oH2wYAB6RpPRMkfVxe7lGMvq/yEZ6
------END CERTIFICATE-----`;
 const invalidCertificate = `-----BEGIN CERTIFICATE-----
 ThisIs*Not+Valid/Base64==
 -----END CERTIFICATE-----`;
@@ -130,12 +111,18 @@ test('Create a blueprint with AAP registration customization', async ({
     await frame
       .getByRole('textbox', { name: 'File upload' })
       .fill(invalidCertificate);
-    await expect(frame.getByText(/Certificate.*is not valid/)).toBeVisible();
+    await frame.getByRole('textbox', { name: 'File upload' }).press('Tab');
+    await expect(
+      frame.getByText(
+        'No valid certificate format found. Certificates must be PEM-encoded.',
+      ),
+    ).toBeVisible();
 
     await frame.getByRole('textbox', { name: 'File upload' }).clear();
     await frame
       .getByRole('textbox', { name: 'File upload' })
       .fill(validCertificate);
+    await frame.getByRole('textbox', { name: 'File upload' }).press('Tab');
 
     await expect(frame.getByText('Certificate was uploaded')).toBeVisible();
   });
@@ -145,6 +132,9 @@ test('Create a blueprint with AAP registration customization', async ({
     await frame
       .getByRole('textbox', { name: 'ansible callback url' })
       .fill(validHttpCallbackUrl);
+    await frame
+      .getByRole('textbox', { name: 'ansible callback url' })
+      .press('Tab');
 
     // TLS confirmation checkbox should NOT appear for HTTP URLs
     await expect(
