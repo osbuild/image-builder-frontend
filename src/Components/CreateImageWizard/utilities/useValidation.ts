@@ -16,10 +16,6 @@ import { useVerifyActivationKey } from '@/store/api/rhsm';
 import { useAppSelector } from '@/store/hooks';
 import { selectIsOnPremise } from '@/store/slices/env';
 import {
-  selectAapCallbackUrl,
-  selectAapHostConfigKey,
-  selectAapTlsCertificateAuthority,
-  selectAapTlsConfirmation,
   selectBlueprintDescription,
   selectBlueprintId,
   selectBlueprintMode,
@@ -46,12 +42,7 @@ import {
 } from '@/store/slices/wizard';
 import useDebounce from '@/Utilities/useDebounce';
 
-import {
-  isBlueprintNameValid,
-  isSnapshotValid,
-  isValidUrl,
-  validateMultipleCertificates,
-} from '../validators';
+import { isBlueprintNameValid, isSnapshotValid } from '../validators';
 
 export type StepValidation = {
   errors: {
@@ -145,62 +136,6 @@ export function useBlueprintValidation(): BlueprintValidation {
 
 export function useIsBlueprintValid(): boolean {
   return useBlueprintValidation().isValid;
-}
-
-export function useAAPValidation(): StepValidation {
-  const errors: Record<string, string> = {};
-  const callbackUrl = useAppSelector(selectAapCallbackUrl);
-  const hostConfigKey = useAppSelector(selectAapHostConfigKey);
-  const tlsCertificateAuthority = useAppSelector(
-    selectAapTlsCertificateAuthority,
-  );
-  const tlsConfirmation = useAppSelector(selectAapTlsConfirmation);
-
-  if (!callbackUrl && !hostConfigKey && !tlsCertificateAuthority) {
-    return { errors: {}, disabledNext: false };
-  }
-  if (!callbackUrl || callbackUrl.trim() === '') {
-    errors.callbackUrl = 'Ansible Callback URL is required';
-  } else if (!isValidUrl(callbackUrl)) {
-    errors.callbackUrl = 'Callback URL must be a valid URL';
-  }
-
-  if (!hostConfigKey || hostConfigKey.trim() === '') {
-    errors.hostConfigKey = 'Host Config Key is required';
-  }
-
-  if (tlsCertificateAuthority && tlsCertificateAuthority.trim() !== '') {
-    const validation = validateMultipleCertificates(tlsCertificateAuthority);
-    if (validation.errors.length > 0) {
-      errors.certificate = validation.errors.join(' ');
-    } else if (validation.validCertificates.length === 0) {
-      errors.certificate = 'No valid certificates found in the input.';
-    }
-  }
-
-  if (callbackUrl && callbackUrl.trim() !== '' && isValidUrl(callbackUrl)) {
-    const isHttpsUrl = callbackUrl.toLowerCase().startsWith('https://');
-
-    // If URL is HTTP, require TLS certificate
-    if (
-      !isHttpsUrl &&
-      (!tlsCertificateAuthority || tlsCertificateAuthority.trim() === '')
-    ) {
-      errors.certificate = 'HTTP URL requires a custom TLS certificate';
-      return { errors, disabledNext: true };
-    }
-
-    // For HTTPS URL, if the TLS confirmation is not checked, require certificate
-    if (
-      !tlsConfirmation &&
-      (!tlsCertificateAuthority || tlsCertificateAuthority.trim() === '')
-    ) {
-      errors.certificate =
-        'HTTPS URL requires either a custom TLS certificate or confirmation that no custom certificate is needed';
-    }
-  }
-
-  return { errors, disabledNext: Object.keys(errors).length > 0 };
 }
 
 export function useSnapshotValidation(): StepValidation {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import {
   FormGroup,
@@ -8,36 +8,41 @@ import {
 } from '@patternfly/react-core';
 
 import ExternalLinkButton from '@/Components/CreateImageWizard/utilities/ExternalLinkButton';
-import type { StepValidation } from '@/Components/CreateImageWizard/utilities/useValidation';
-import { ValidatedInputAndTextArea } from '@/Components/ValidatedInputs';
+import { ValidatedTextInput } from '@/Components/ValidatedInputs';
 import { AAP_DOCS_URL } from '@/constants';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   changeAapHostConfigKey,
   selectAapHostConfigKey,
+  selectForceShowErrors,
+  validateAapHostConfigKey,
 } from '@/store/slices/wizard';
 
-type HostConfigKeyFieldProps = {
-  stepValidation: StepValidation;
-};
-
-const HostConfigKeyField = ({ stepValidation }: HostConfigKeyFieldProps) => {
+const HostConfigKeyField = () => {
   const dispatch = useAppDispatch();
   const hostConfigKey = useAppSelector(selectAapHostConfigKey);
+  const forceShowErrors = useAppSelector(selectForceShowErrors);
+  const [draft, setDraft] = useState(hostConfigKey ?? '');
 
-  const handleChange = (value: string) => {
-    dispatch(changeAapHostConfigKey(value.trim()));
-  };
+  useEffect(() => {
+    // Reset local drafts when the committed config key changes externally.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft(hostConfigKey ?? '');
+  }, [hostConfigKey]);
 
   return (
     <FormGroup label='Host Config Key' isRequired className='pf-v6-u-w-50'>
-      <ValidatedInputAndTextArea
-        value={hostConfigKey || ''}
-        onChange={(_event, value) => handleChange(value)}
+      <ValidatedTextInput
+        value={draft}
+        onChange={(_, value) => setDraft(value)}
+        validator={validateAapHostConfigKey}
+        showErrors={forceShowErrors}
+        onCommit={(candidate) => {
+          if (!candidate) return;
+          dispatch(changeAapHostConfigKey(candidate));
+        }}
         ariaLabel='host config key'
-        isRequired
-        stepValidation={stepValidation}
-        fieldName='hostConfigKey'
+        id='hostConfigKey'
       />
       <FormHelperText>
         <HelperText>

@@ -1,8 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import {
-  type DropEvent,
-  FileUpload,
   FormGroup,
   FormHelperText,
   HelperText,
@@ -10,109 +8,68 @@ import {
 } from '@patternfly/react-core';
 
 import ExternalLinkButton from '@/Components/CreateImageWizard/utilities/ExternalLinkButton';
-import type { StepValidation } from '@/Components/CreateImageWizard/utilities/useValidation';
-import { validateMultipleCertificates } from '@/Components/CreateImageWizard/validators';
+import { ValidatedFileUpload } from '@/Components/ValidatedInputs';
 import { AAP_DOCS_URL } from '@/constants';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   changeAapTlsCertificateAuthority,
+  MAX_CERTIFICATE_BYTES,
+  selectAapCallbackUrlProtocol,
   selectAapTlsCertificateAuthority,
+  selectForceShowErrors,
+  validateTlsCA,
 } from '@/store/slices/wizard';
 
-type CertificateAuthorityFieldProps = {
-  stepValidation: StepValidation;
-};
-
-const CertificateAuthorityField = ({
-  stepValidation,
-}: CertificateAuthorityFieldProps) => {
+const CertificateAuthorityField = () => {
   const dispatch = useAppDispatch();
+  const forceShowErrors = useAppSelector(selectForceShowErrors);
+  const isHttps = useAppSelector(selectAapCallbackUrlProtocol);
   const tlsCertificateAuthority = useAppSelector(
     selectAapTlsCertificateAuthority,
   );
-  const [isRejected, setIsRejected] = useState(false);
-
-  let validated: 'default' | 'error' | 'success' = 'default';
-  if (stepValidation.errors.certificate) {
-    validated = 'error';
-  } else if (
-    tlsCertificateAuthority &&
-    validateMultipleCertificates(tlsCertificateAuthority).validCertificates
-      .length > 0
-  ) {
-    validated = 'success';
-  }
 
   const handleClear = () => {
-    dispatch(changeAapTlsCertificateAuthority(''));
+    dispatch(changeAapTlsCertificateAuthority(undefined));
   };
 
-  const handleTextChange = (
-    _event: React.ChangeEvent<HTMLTextAreaElement>,
-    value: string,
-  ) => {
-    dispatch(changeAapTlsCertificateAuthority(value));
-    setIsRejected(false);
-  };
-
-  const handleDataChange = (_: DropEvent, value: string) => {
-    dispatch(changeAapTlsCertificateAuthority(value));
-    setIsRejected(false);
-  };
-
-  const handleFileRejected = () => {
-    dispatch(changeAapTlsCertificateAuthority(''));
-    setIsRejected(true);
+  const handleCommit = (certificate: string | undefined) => {
+    if (!certificate) return;
+    dispatch(changeAapTlsCertificateAuthority(certificate));
   };
 
   return (
     <FormGroup label='Certificate authority (CA) for Ansible Controller'>
-      <FileUpload
+      <ValidatedFileUpload
         id='aap-certificate-upload'
-        type='text'
         value={tlsCertificateAuthority || ''}
         filename={tlsCertificateAuthority ? 'CA detected' : ''}
-        onDataChange={handleDataChange}
-        onTextChange={handleTextChange}
-        onClearClick={handleClear}
+        filenamePlaceholder='Drag and drop a file or upload one'
+        validator={validateTlsCA}
+        onCommit={handleCommit}
+        onClear={handleClear}
+        helperText='Drag and drop a valid certificate file or upload one'
+        successMessage='Certificate was uploaded'
+        rejectedFileMessage='Must be a .PEM/.CER/.CRT file no larger than 512 KB'
+        emptyValueMessage={
+          isHttps
+            ? 'HTTPS URL requires either a custom TLS certificate or confirmation that no custom certificate is needed.'
+            : 'HTTP URL requires a custom TLS certificate.'
+        }
+        showErrors={forceShowErrors}
         dropzoneProps={{
           accept: {
             'application/x-pem-file': ['.pem'],
             'application/x-x509-ca-cert': ['.cer', '.crt'],
-            'application/pkix-cert': ['.der'],
           },
-          maxSize: 512000,
-          onDropRejected: handleFileRejected,
+          maxSize: MAX_CERTIFICATE_BYTES,
         }}
-        validated={isRejected ? 'error' : validated}
         browseButtonText='Upload'
         allowEditingUploadedText={true}
       />
       <FormHelperText>
         <HelperText>
-          <HelperTextItem
-            variant={
-              isRejected || validated === 'error'
-                ? 'error'
-                : validated === 'success'
-                  ? 'success'
-                  : 'default'
-            }
-          >
-            {isRejected
-              ? 'Must be a .PEM/.CER/.CRT file'
-              : validated === 'error'
-                ? stepValidation.errors.certificate
-                : validated === 'success'
-                  ? 'Certificate was uploaded'
-                  : 'Drag and drop a valid certificate file or upload one'}
-          </HelperTextItem>
-        </HelperText>
-      </FormHelperText>
-      <FormHelperText>
-        <HelperText>
           <HelperTextItem>
-            To upload the certificate file, follow the{' '}
+            To upload the certificate file, follow this{' '}
             <ExternalLinkButton url={AAP_DOCS_URL} analyticsStepId='wizard-aap'>
               documentation
             </ExternalLinkButton>

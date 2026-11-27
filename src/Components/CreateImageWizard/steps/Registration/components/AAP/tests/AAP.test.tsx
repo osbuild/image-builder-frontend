@@ -1,10 +1,17 @@
 import { screen } from '@testing-library/react';
 
+import { VALID_CERTIFICATE } from '@/Components/CreateImageWizard/steps/Registration/tests/mocks/fixtures';
 import { initialState } from '@/store/slices/wizard';
-import { createUser, typeWithWait } from '@/test/testUtils';
+import {
+  clickWithWait,
+  createUser,
+  tabWithWait,
+  typeWithWait,
+} from '@/test/testUtils';
 
 import {
   enterCallbackUrl,
+  enterCertificate,
   enterHostConfigKey,
   renderAAPStep,
   toggleInsecureCheckbox,
@@ -20,6 +27,24 @@ describe('AAP Component', () => {
       ).toBeInTheDocument();
       expect(
         screen.getByRole('textbox', { name: /host config key/i }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe('Required field validation', () => {
+    test('shows required errors when the wizard forces error display', async () => {
+      renderAAPStep({
+        validation: {
+          forceShowErrors: true,
+          pendingInputs: [],
+        },
+      });
+
+      expect(
+        await screen.findByText('Callback URL is required'),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText('Host config key is required'),
       ).toBeInTheDocument();
     });
   });
@@ -127,6 +152,65 @@ describe('AAP Component', () => {
       expect(
         await screen.findByText(/Certificate authority/i),
       ).toBeInTheDocument();
+    });
+
+    test('commits a validated CA certificate as a string', async () => {
+      const { store } = renderAAPStep();
+      const user = createUser();
+
+      await enterCertificate(user, VALID_CERTIFICATE);
+      await tabWithWait(user);
+
+      const tlsCertificateAuthority =
+        store.getState().wizard.registration.aap?.tlsCertificateAuthority;
+      expect(tlsCertificateAuthority).toContain('-----BEGIN CERTIFICATE-----');
+      expect(tlsCertificateAuthority).toContain('-----END CERTIFICATE-----');
+    });
+
+    test('does not commit an invalid edit over a stored certificate', async () => {
+      const { store } = renderAAPStep({
+        registration: {
+          ...initialState.registration,
+          aap: {
+            callbackUrl: 'https://controller.example.com/callback/',
+            hostConfigKey: 'host-key',
+            tlsCertificateAuthority: VALID_CERTIFICATE,
+            skipTlsVerification: false,
+          },
+        },
+      });
+      const user = createUser();
+
+      await enterCertificate(user, 'not a certificate');
+      await tabWithWait(user);
+
+      expect(
+        await screen.findByText(/No valid certificate format found/i),
+      ).toBeInTheDocument();
+      expect(
+        store.getState().wizard.registration.aap?.tlsCertificateAuthority,
+      ).toBe(VALID_CERTIFICATE);
+    });
+
+    test('clearing the CA certificate removes it from registration state', async () => {
+      const { store } = renderAAPStep({
+        registration: {
+          ...initialState.registration,
+          aap: {
+            callbackUrl: 'https://controller.example.com/callback/',
+            hostConfigKey: 'host-key',
+            tlsCertificateAuthority: VALID_CERTIFICATE,
+            skipTlsVerification: false,
+          },
+        },
+      });
+      const user = createUser();
+
+      await clickWithWait(user, screen.getByRole('button', { name: /clear/i }));
+
+      expect(
+        store.getState().wizard.registration.aap?.tlsCertificateAuthority,
+      ).toBeUndefined();
     });
   });
 
@@ -251,6 +335,7 @@ describe('AAP Component', () => {
         callbackUrlInput,
         'https://controller.example.com/callback/{Enter}',
       );
+      await tabWithWait(user);
 
       expect(
         screen.getByRole('textbox', { name: /host config key/i }),
@@ -269,6 +354,7 @@ describe('AAP Component', () => {
         name: /host config key/i,
       });
       await typeWithWait(user, hostConfigKeyInput, 'test-config-key{Enter}');
+      await tabWithWait(user);
 
       expect(
         screen.getByRole('textbox', { name: /ansible callback url/i }),
