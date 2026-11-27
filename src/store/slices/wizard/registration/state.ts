@@ -11,11 +11,13 @@ export const emptyAapState: AapRegistration = {
 };
 
 export const emptySatelliteState: SatelliteRegistration = {
+  type: 'register-satellite',
   command: '',
   caCerts: [],
 };
 
 export const emptyRegistrationState: RegistrationOptions = {
+  type: 'register-now',
   serverUrl: '',
   baseUrl: '',
   activationKey: '',
@@ -24,7 +26,4 @@ export const emptyRegistrationState: RegistrationOptions = {
   rhc: !process.env.IS_ON_PREMISE,
 };
 
-export const initialState: RegistrationSlice = {
-  type: 'register-now',
-  options: emptyRegistrationState,
-};
+export const initialState: RegistrationSlice = emptyRegistrationState;

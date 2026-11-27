@@ -169,10 +169,7 @@ describe('ReleaseSelect', () => {
       const user = createUser();
       const { store } = renderReleaseSelect({
         output: { ...initialState.output, distribution: CENTOS_9 },
-        registration: {
-          ...initialState.registration,
-          type: 'register-later',
-        },
+        registration: { type: 'register-later' },
       });
 
       await selectRelease(user, /Red Hat Enterprise Linux \(RHEL\) 10/i);

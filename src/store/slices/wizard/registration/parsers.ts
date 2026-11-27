@@ -2,36 +2,26 @@ import { SATELLITE_PATH } from '@/constants';
 import { Customizations, Distributions } from '@/store/api/backend';
 
 import { initialState } from './state';
-import { hasSatelliteCommand, hasSubscription } from './typeguards';
-import { RegistrationSlice } from './types';
+import { hasSubscription } from './typeguards';
+import {
+  RegistrationOptions,
+  RegistrationSlice,
+  SatelliteRegistration,
+} from './types';
 
 import { isRhel } from '../output';
 import { RequestLike } from '../types';
 
-const parseRegistrationType = (
-  customizations: Customizations,
-  distribution?: Distributions | undefined,
-): RegistrationSlice['type'] => {
-  if (hasSatelliteCommand(customizations)) {
-    return 'register-satellite';
-  }
-
-  if (!isRhel(distribution) || !hasSubscription(customizations)) {
-    return 'register-later';
-  }
-
-  return 'register-now';
-};
-
 const parseRegistrationOptions = (
   customizations: Customizations,
   distribution?: Distributions | undefined,
-) => {
+): RegistrationOptions | undefined => {
   if (!isRhel(distribution) || !hasSubscription(customizations)) {
     return undefined;
   }
 
   return {
+    type: 'register-now',
     activationKey: customizations.subscription['activation-key'],
     serverUrl: customizations.subscription['server-url'],
     baseUrl: customizations.subscription['base-url'],
@@ -47,13 +37,14 @@ const parseRegistrationOptions = (
 const parseSatellite = ({
   files,
   cacerts,
-}: Customizations): RegistrationSlice['satellite'] => {
+}: Customizations): SatelliteRegistration | undefined => {
   const satelliteFile = files?.find((file) => file.path === SATELLITE_PATH);
   if (!satelliteFile || !satelliteFile.data) {
     return undefined;
   }
 
   return {
+    type: 'register-satellite',
     command: atob(satelliteFile.data),
     caCerts: cacerts?.pem_certs ?? [],
   };
@@ -78,20 +69,23 @@ const parseRegistrationRequest = ({
   customizations,
   distribution,
 }: RequestLike): RegistrationSlice => {
-  const defaultOptions = {
-    type: parseRegistrationType(customizations, distribution),
-    aap: parseAap(customizations),
-  };
+  const aap = parseAap(customizations);
+  const satellite = parseSatellite(customizations);
+  if (satellite !== undefined) {
+    return { ...satellite, aap };
+  }
 
-  if (defaultOptions.type === 'register-later') return defaultOptions;
-
-  if (defaultOptions.type === 'register-satellite') {
-    return { ...defaultOptions, satellite: parseSatellite(customizations) };
+  const options = parseRegistrationOptions(customizations, distribution);
+  if (options !== undefined) {
+    return {
+      ...options,
+      aap,
+    };
   }
 
   return {
-    ...defaultOptions,
-    options: parseRegistrationOptions(customizations, distribution),
+    type: 'register-later',
+    aap,
   };
 };
 

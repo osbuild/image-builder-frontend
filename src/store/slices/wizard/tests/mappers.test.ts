@@ -32,12 +32,9 @@ describe('mapFileCustomizations', () => {
   it('returns files with satellite entries when satellite registration is configured', () => {
     const state = createMockState({
       registration: {
-        ...initialState.registration,
         type: 'register-satellite',
-        satellite: {
-          command: 'satellite-register --org=123',
-          caCerts: [],
-        },
+        command: 'satellite-register --org=123',
+        caCerts: [],
       },
     });
     const result = mapFileCustomizations(state);
@@ -52,29 +49,13 @@ describe('mapFileCustomizations', () => {
         firstboot: { script: 'echo hello' },
       },
       registration: {
-        ...initialState.registration,
         type: 'register-satellite',
-        satellite: {
-          command: 'satellite-register --org=123',
-          caCerts: [],
-        },
+        command: 'satellite-register --org=123',
+        caCerts: [],
       },
     });
     const result = mapFileCustomizations(state);
     expect(result).toBeDefined();
     expect(result!.files).toHaveLength(4);
-  });
-
-  it('does not include satellite files when registration type is not satellite', () => {
-    const state = createMockState({
-      registration: {
-        ...initialState.registration,
-        satellite: {
-          command: 'satellite-register --org=123',
-          caCerts: [],
-        },
-      },
-    });
-    expect(mapFileCustomizations(state)).toBeUndefined();
   });
 });

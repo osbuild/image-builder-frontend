@@ -187,7 +187,7 @@ const CreateImageWizard = () => {
   const registration = useAppSelector(selectRegistrationSlice);
   const { errors: registrationErrors } = validateRegistrationSlice(
     registration,
-    restrictions.registration.shouldHide,
+    restrictions.restrictions.shouldHide,
   );
 
   // The "Local images" source is a fake door: it only shows a coming-soon

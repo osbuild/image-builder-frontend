@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { SATELLITE_PATH } from '@/constants';
 import { Customizations } from '@/store/api/backend';
 
-import { hasSatelliteCommand, hasSubscription } from '../typeguards';
+import { hasSubscription } from '../typeguards';
 
 describe('hasSubscription', () => {
   it('returns true when subscription is present', () => {
@@ -22,38 +21,5 @@ describe('hasSubscription', () => {
   it('returns false when subscription is undefined', () => {
     const customizations: Customizations = {};
     expect(hasSubscription(customizations)).toBe(false);
-  });
-});
-
-describe('hasSatelliteCommand', () => {
-  it('returns true when files contain a satellite command with data', () => {
-    const customizations: Customizations = {
-      files: [{ path: SATELLITE_PATH, data: btoa('register-cmd') }],
-    };
-    expect(hasSatelliteCommand(customizations)).toBe(true);
-  });
-
-  it('returns false when files is undefined', () => {
-    const customizations: Customizations = {};
-    expect(hasSatelliteCommand(customizations)).toBe(false);
-  });
-
-  it('returns false when files is empty', () => {
-    const customizations: Customizations = { files: [] };
-    expect(hasSatelliteCommand(customizations)).toBe(false);
-  });
-
-  it('returns false when no file matches SATELLITE_PATH', () => {
-    const customizations: Customizations = {
-      files: [{ path: '/etc/motd', data: btoa('hello') }],
-    };
-    expect(hasSatelliteCommand(customizations)).toBe(false);
-  });
-
-  it('returns false when satellite file has no data', () => {
-    const customizations: Customizations = {
-      files: [{ path: SATELLITE_PATH }],
-    };
-    expect(hasSatelliteCommand(customizations)).toBe(false);
   });
 });

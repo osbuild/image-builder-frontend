@@ -516,10 +516,7 @@ const createStoreWithRepositoriesState = (
       ...initialState.output,
       imageTypes: ['guest-image'],
     },
-    registration: {
-      ...initialState.registration,
-      type: 'register-later',
-    },
+    registration: { type: 'register-later' },
     content: {
       ...initialState.content,
       ...(overrides.repositories

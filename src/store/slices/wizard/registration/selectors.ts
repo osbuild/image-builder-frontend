@@ -3,25 +3,28 @@ import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '@/store';
 
 export const selectServerUrl = (state: RootState) => {
-  return state.wizard.registration.options?.serverUrl;
+  if (state.wizard.registration.type !== 'register-now') return;
+  return state.wizard.registration.serverUrl;
 };
 
 export const selectBaseUrl = (state: RootState) => {
-  return state.wizard.registration.options?.baseUrl;
+  if (state.wizard.registration.type !== 'register-now') return;
+  return state.wizard.registration.baseUrl;
 };
 
 export const selectProxy = (state: RootState) => {
-  return state.wizard.registration.options?.proxy;
+  if (state.wizard.registration.type !== 'register-now') return;
+  return state.wizard.registration.proxy;
 };
 
 export const selectRhc = (state: RootState) => {
-  if (!state.wizard.registration.options) return false;
-  return Boolean(state.wizard.registration.options.rhc);
+  if (state.wizard.registration.type !== 'register-now') return false;
+  return Boolean(state.wizard.registration.rhc);
 };
 
 export const selectInsights = (state: RootState) => {
-  if (!state.wizard.registration.options) return false;
-  return Boolean(state.wizard.registration.options.insights);
+  if (state.wizard.registration.type !== 'register-now') return false;
+  return Boolean(state.wizard.registration.insights);
 };
 
 export const selectRegistrationType = (state: RootState) => {
@@ -29,19 +32,23 @@ export const selectRegistrationType = (state: RootState) => {
 };
 
 export const selectActivationKey = (state: RootState) => {
-  return state.wizard.registration.options?.activationKey;
+  if (state.wizard.registration.type !== 'register-now') return;
+  return state.wizard.registration.activationKey;
 };
 
 export const selectOrgId = (state: RootState) => {
-  return state.wizard.registration.options?.orgId;
+  if (state.wizard.registration.type !== 'register-now') return;
+  return state.wizard.registration.orgId;
 };
 
 export const selectSatelliteRegistrationCommand = (state: RootState) => {
-  return state.wizard.registration.satellite?.command;
+  if (state.wizard.registration.type !== 'register-satellite') return;
+  return state.wizard.registration.command;
 };
 
 export const selectSatelliteCaCertificates = (state: RootState) => {
-  return state.wizard.registration.satellite?.caCerts;
+  if (state.wizard.registration.type !== 'register-satellite') return;
+  return state.wizard.registration.caCerts;
 };
 
 export const selectAapRegistration = (state: RootState) => {
