@@ -118,7 +118,7 @@ const SatelliteRegistration = () => {
       <Content className='pf-v6-u-pb-md'>
         <FormGroup label='Certificate authority (CA) for Satellite'>
           <FileUpload
-            id='text-file-with-restrictions-example'
+            id='satellite-ca'
             type='text'
             value={draft}
             filename={caCertificates?.length ? 'CA detected' : ''}
