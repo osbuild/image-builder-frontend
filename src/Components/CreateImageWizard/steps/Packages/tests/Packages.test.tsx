@@ -1,11 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 
-import { initialState } from '@/store/slices/wizard';
+import { changeSnapshotMode, initialState } from '@/store/slices/wizard';
 import {
   clearWithWait,
   clickWithWait,
   createUser,
   typeWithWait,
+  waitForAction,
 } from '@/test/testUtils';
 
 import {
@@ -21,6 +22,7 @@ import {
   createDefaultFetchHandler,
   createFetchHandler,
   fetchMock,
+  mockArchitectures,
   mockEpelRepo,
   mockEpelSearch,
   mockGroupSearchResults,
@@ -118,6 +120,60 @@ describe('Packages Component', () => {
   });
 
   describe('Search Functionality', () => {
+    test.each(['latest', 'snapshot'] as const)(
+      'searches distribution repositories after switching from a template to %s',
+      async (mode) => {
+        const distroUrl =
+          mockArchitectures['rhel-10'][0].repositories[0].baseurl!;
+        const search = vi.fn();
+        const handler = createFetchHandler({ rpms: mockSearchResults });
+        fetchMock.mockResponse(async (req) => {
+          if (req.url.endsWith('/templates/template-id')) {
+            return JSON.stringify({ uuid: 'template-id' });
+          }
+          if (
+            req.url.endsWith('/rpms/names') ||
+            req.url.endsWith('/package_groups/names')
+          ) {
+            const { urls } = (await req.clone().json()) as { urls?: string[] };
+            search(req.url, urls);
+          }
+          return handler({ url: req.url, method: req.method });
+        });
+
+        const { store } = renderPackagesStep({
+          content: {
+            ...initialState.content,
+            snapshotting: {
+              mode: 'template',
+              template: 'template-id',
+              name: 'Template',
+            },
+          },
+        });
+        const user = createUser();
+        await typeIntoSearchBox(user, 'test');
+        await screen.findByRole('option', { name: /test-lib/ });
+
+        await waitForAction(() => {
+          store.dispatch(changeSnapshotMode(mode));
+        });
+        await waitFor(() =>
+          expect(search).toHaveBeenCalledWith(
+            expect.stringContaining('/rpms/names'),
+            [distroUrl],
+          ),
+        );
+        await switchToPackageGroups(user);
+        await waitFor(() =>
+          expect(search).toHaveBeenCalledWith(
+            expect.stringContaining('/package_groups/names'),
+            [distroUrl],
+          ),
+        );
+      },
+    );
+
     test('displays package type dropdown and search bar', async () => {
       renderPackagesStep();
       expect(

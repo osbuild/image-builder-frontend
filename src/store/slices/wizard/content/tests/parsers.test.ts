@@ -253,12 +253,9 @@ describe('parseContentFromRequest', () => {
     });
 
     describe('snapshotting', () => {
-      it('sets useLatest when no snapshot date and no template', () => {
+      it('defaults to latest when there is no snapshot date or template', () => {
         const result = parseContentFromRequest(createMinimalBlueprint());
-        expect(result.snapshotting.useLatest).toBe(true);
-        expect(result.snapshotting.snapshotDate).toBe('');
-        expect(result.snapshotting.template).toBe('');
-        expect(result.snapshotting.templateName).toBe('');
+        expect(result.snapshotting).toEqual({ mode: 'latest' });
       });
 
       it('passes through RFC3339 snapshot date', () => {
@@ -274,10 +271,10 @@ describe('parseContentFromRequest', () => {
             ],
           }),
         );
-        expect(result.snapshotting.useLatest).toBe(false);
-        expect(result.snapshotting.snapshotDate).toBe(
-          '2025-11-26T00:00:00.000Z',
-        );
+        expect(result.snapshotting).toEqual({
+          mode: 'snapshot',
+          date: '2025-11-26T00:00:00.000Z',
+        });
       });
 
       it('converts DateOnly snapshot date to RFC3339', () => {
@@ -293,11 +290,13 @@ describe('parseContentFromRequest', () => {
             ],
           }),
         );
-        expect(result.snapshotting.useLatest).toBe(false);
-        expect(result.snapshotting.snapshotDate).toBe('2025-11-26T00:00:00Z');
+        expect(result.snapshotting).toEqual({
+          mode: 'snapshot',
+          date: '2025-11-26T00:00:00Z',
+        });
       });
 
-      it('treats invalid snapshot date as empty', () => {
+      it('ignores invalid snapshot date', () => {
         const result = parseContentFromRequest(
           createMinimalBlueprint({
             image_requests: [
@@ -310,10 +309,10 @@ describe('parseContentFromRequest', () => {
             ],
           }),
         );
-        expect(result.snapshotting.snapshotDate).toBe('');
+        expect(result.snapshotting).toEqual({ mode: 'latest' });
       });
 
-      it('sets useLatest to false when content template is present', () => {
+      it('uses a content template when present', () => {
         const result = parseContentFromRequest(
           createMinimalBlueprint({
             image_requests: [
@@ -327,9 +326,38 @@ describe('parseContentFromRequest', () => {
             ],
           }),
         );
-        expect(result.snapshotting.useLatest).toBe(false);
-        expect(result.snapshotting.template).toBe('template-id-123');
-        expect(result.snapshotting.templateName).toBe('My Template');
+        expect(result.snapshotting).toEqual({
+          mode: 'template',
+          template: 'template-id-123',
+          name: 'My Template',
+        });
+      });
+
+      it('prefers the first image template over a later snapshot date', () => {
+        const result = parseContentFromRequest(
+          createMinimalBlueprint({
+            image_requests: [
+              {
+                architecture: 'x86_64',
+                image_type: 'guest-image',
+                upload_request: { type: 'aws.s3', options: {} },
+                content_template: 'template-id-123',
+                content_template_name: 'My Template',
+              },
+              {
+                architecture: 'x86_64',
+                image_type: 'image-installer',
+                upload_request: { type: 'aws.s3', options: {} },
+                snapshot_date: '2025-06-15T00:00:00Z',
+              },
+            ],
+          }),
+        );
+        expect(result.snapshotting).toEqual({
+          mode: 'template',
+          template: 'template-id-123',
+          name: 'My Template',
+        });
       });
 
       it('finds snapshot date from first image request that has one', () => {
@@ -350,13 +378,10 @@ describe('parseContentFromRequest', () => {
             ],
           }),
         );
-        expect(result.snapshotting.snapshotDate).toBe('2025-06-15T00:00:00Z');
-      });
-
-      it('defaults template fields to empty strings', () => {
-        const result = parseContentFromRequest(createMinimalBlueprint());
-        expect(result.snapshotting.template).toBe('');
-        expect(result.snapshotting.templateName).toBe('');
+        expect(result.snapshotting).toEqual({
+          mode: 'snapshot',
+          date: '2025-06-15T00:00:00Z',
+        });
       });
     });
 
@@ -428,8 +453,10 @@ describe('parseContentFromRequest', () => {
             snapshot_date: '2025-06-15T00:00:00Z',
           }),
         );
-        expect(result.snapshotting.snapshotDate).toBe('2025-06-15T00:00:00Z');
-        expect(result.snapshotting.useLatest).toBe(false);
+        expect(result.snapshotting).toEqual({
+          mode: 'snapshot',
+          date: '2025-06-15T00:00:00Z',
+        });
       });
 
       it('normalizes DateOnly blueprint snapshot_date to RFC3339', () => {
@@ -438,7 +465,10 @@ describe('parseContentFromRequest', () => {
             snapshot_date: '2025-06-15',
           }),
         );
-        expect(result.snapshotting.snapshotDate).toBe('2025-06-15T00:00:00Z');
+        expect(result.snapshotting).toEqual({
+          mode: 'snapshot',
+          date: '2025-06-15T00:00:00Z',
+        });
       });
 
       it('ignores invalid blueprint snapshot_date', () => {
@@ -447,14 +477,12 @@ describe('parseContentFromRequest', () => {
             snapshot_date: 'not-a-date',
           }),
         );
-        expect(result.snapshotting.snapshotDate).toBe('');
-        expect(result.snapshotting.useLatest).toBe(true);
+        expect(result.snapshotting).toEqual({ mode: 'latest' });
       });
 
-      it('defaults to useLatest when no snapshot_date', () => {
+      it('defaults to latest when no snapshot_date is present', () => {
         const result = parseContentFromRequest(createMinimalExport());
-        expect(result.snapshotting.snapshotDate).toBe('');
-        expect(result.snapshotting.useLatest).toBe(true);
+        expect(result.snapshotting).toEqual({ mode: 'latest' });
       });
     });
   });

@@ -20,10 +20,8 @@ describe('RepeatableBuild', () => {
         content: {
           ...initialState.content,
           snapshotting: {
-            useLatest: false,
-            snapshotDate: '',
-            template: '',
-            templateName: '',
+            mode: 'snapshot',
+            date: '',
           },
         },
       },
@@ -45,10 +43,8 @@ describe('RepeatableBuild', () => {
         content: {
           ...initialState.content,
           snapshotting: {
-            useLatest: false,
-            snapshotDate: '2026-04-10',
-            template: '',
-            templateName: '',
+            mode: 'snapshot',
+            date: '2026-04-10',
           },
         },
       },
@@ -69,10 +65,7 @@ describe('RepeatableBuild', () => {
         content: {
           ...initialState.content,
           snapshotting: {
-            useLatest: true,
-            snapshotDate: '',
-            template: '',
-            templateName: '',
+            mode: 'latest',
           },
         },
       },
@@ -92,10 +85,7 @@ describe('RepeatableBuild', () => {
         content: {
           ...initialState.content,
           snapshotting: {
-            useLatest: true,
-            snapshotDate: '',
-            template: '',
-            templateName: '',
+            mode: 'latest',
           },
         },
       },

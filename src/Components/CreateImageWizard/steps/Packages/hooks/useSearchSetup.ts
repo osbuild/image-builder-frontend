@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 
+import { skipToken } from '@reduxjs/toolkit/query';
+
 import { EPEL_10_REPO_DEFINITION } from '@/constants';
 import { useGetArchitecturesQuery } from '@/store/api/backend';
 import {
@@ -60,9 +62,13 @@ export const useSearchSetup = () => {
     return urls ?? EMPTY_ARRAY;
   }, [distroRepositories, arch]);
 
-  const { data: templateData } = useGetTemplateQuery({
-    uuid: template,
-  });
+  const { data: templateData } = useGetTemplateQuery(
+    template
+      ? {
+          uuid: template,
+        }
+      : skipToken,
+  );
 
   const {
     data: { data: reposInTemplate = EMPTY_ARRAY } = {},
