@@ -1,3 +1,5 @@
+import z from 'zod';
+
 import {
   CustomRepository,
   Module,
@@ -5,6 +7,8 @@ import {
   Repository,
 } from '@/store/api/backend';
 import { ApiSearchRpmResponse } from '@/store/api/contentSources';
+
+import { snapshotSchema } from './schemas';
 
 export type CustomRepositoryWithFlag = CustomRepository & {
   isRecommended?: boolean;
@@ -39,10 +43,7 @@ export type IBPackageGroup = {
   package_list: string[];
 };
 
-type Snapshot =
-  | { mode: 'latest' }
-  | { mode: 'snapshot'; date: string }
-  | { mode: 'template'; template: string; name: string };
+export type Snapshot = z.infer<typeof snapshotSchema>;
 
 export type ContentSlice = {
   repositories: {

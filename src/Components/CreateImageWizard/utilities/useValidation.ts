@@ -21,6 +21,7 @@ import {
   selectBlueprintMode,
   selectBlueprintName,
   selectCloudSlice,
+  selectContentSlice,
   selectFilesystemSlice,
   selectHasPendingInputs,
   selectImageSource,
@@ -29,10 +30,10 @@ import {
   selectIsOfficialImage,
   selectIsoPayloadReference,
   selectRegistrationSlice,
-  selectSnapshot,
   selectSystem,
   selectUsersSlice,
   validateCloudSlice,
+  validateContentSlice,
   validateFilesystemSlice,
   validateRegistrationSlice,
   validateSystemSlice,
@@ -40,7 +41,7 @@ import {
 } from '@/store/slices/wizard';
 import useDebounce from '@/Utilities/useDebounce';
 
-import { isBlueprintNameValid, isSnapshotValid } from '../validators';
+import { isBlueprintNameValid } from '../validators';
 
 export type StepValidation = {
   errors: {
@@ -59,7 +60,6 @@ type BlueprintValidation = {
 
 export function useBlueprintValidation(): BlueprintValidation {
   const blueprintMode = useAppSelector(selectBlueprintMode);
-  const snapshot = useSnapshotValidation();
   const details = useDetailsValidation();
   const imagePull = useImagePullValidation();
   const activationKeyStatus = useVerifyActivationKey();
@@ -100,6 +100,9 @@ export function useBlueprintValidation(): BlueprintValidation {
     restrictions.aap.shouldHide,
   );
 
+  const contentSlice = useAppSelector(selectContentSlice);
+  const { errors: contentErrors } = validateContentSlice(contentSlice);
+
   const hasPendingInputs = useAppSelector(selectHasPendingInputs);
 
   const baseSettingsInvalid =
@@ -109,7 +112,7 @@ export function useBlueprintValidation(): BlueprintValidation {
     details.isPending ||
     activationKeyStatus !== 'VALID' ||
     registrationErrors.length > 0 ||
-    snapshot.disabledNext ||
+    contentErrors.length > 0 ||
     imagePull.disabledNext ||
     cloudErrors.length > 0 ||
     hasPendingInputs;
@@ -134,19 +137,6 @@ export function useBlueprintValidation(): BlueprintValidation {
 
 export function useIsBlueprintValid(): boolean {
   return useBlueprintValidation().isValid;
-}
-
-export function useSnapshotValidation(): StepValidation {
-  const snapshot = useAppSelector(selectSnapshot);
-
-  if (snapshot.mode === 'snapshot' && !isSnapshotValid(snapshot.date)) {
-    return {
-      errors: { snapshotDate: 'Invalid snapshot date' },
-      disabledNext: true,
-    };
-  }
-
-  return { errors: {}, disabledNext: false };
 }
 
 export function useDetailsValidation(): StepValidation {

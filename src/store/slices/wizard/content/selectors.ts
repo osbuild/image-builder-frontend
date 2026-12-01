@@ -72,3 +72,7 @@ export const selectAllRepositoryIds = createSelector(
       ]),
     ),
 );
+
+export const selectContentSlice = (state: RootState) => {
+  return state.wizard.content;
+};
