@@ -11,10 +11,6 @@ import {
   Radio,
 } from '@patternfly/react-core';
 
-import {
-  isSnapshotDateValid,
-  isSnapshotValid,
-} from '@/Components/CreateImageWizard/validators';
 import { TEMPLATES_URL } from '@/constants';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
@@ -23,6 +19,7 @@ import {
   selectForceShowErrors,
   selectSnapshot,
   selectSnapshotDate,
+  validateSnapshotDate,
 } from '@/store/slices/wizard';
 import { yyyyMMddFormat } from '@/Utilities/time';
 
@@ -32,12 +29,11 @@ const Snapshot = () => {
   const dispatch = useAppDispatch();
   const snapshot = useAppSelector(selectSnapshot);
   const snapshotDate = useAppSelector(selectSnapshotDate);
-  const forceShowErrors = useAppSelector(selectForceShowErrors);
 
-  const showDateError =
-    forceShowErrors &&
-    snapshot.mode === 'snapshot' &&
-    !isSnapshotValid(snapshot.date);
+  const forceShowErrors = useAppSelector(selectForceShowErrors);
+  const { errors } = validateSnapshotDate(snapshotDate, snapshot.mode);
+  const blankDateError =
+    forceShowErrors && !snapshotDate ? errors[0]?.message : undefined;
 
   return (
     <FormGroup>
@@ -71,17 +67,16 @@ const Snapshot = () => {
                     name='pick-snapshot-date'
                     value={snapshotDate ? snapshotDate.split('T')[0] : ''}
                     inputProps={{
-                      validated: showDateError ? 'error' : 'default',
+                      'aria-describedby': blankDateError
+                        ? 'snapshot-date-error'
+                        : undefined,
+                      validated:
+                        forceShowErrors && errors.length > 0
+                          ? 'error'
+                          : 'default',
                     }}
                     placeholder='YYYY-MM-DD'
-                    validators={[
-                      (date: Date) => {
-                        if (!isSnapshotDateValid(date)) {
-                          return 'Cannot set a date in the future';
-                        }
-                        return '';
-                      },
-                    ]}
+                    validators={errors.map((error) => () => error.message)}
                     onChange={(_, val) => dispatch(changeSnapshotDate(val))}
                   />
                   <Button
@@ -105,11 +100,11 @@ const Snapshot = () => {
                     Clear date
                   </Button>
                 </Flex>
-                {forceShowErrors && !snapshotDate && (
+                {blankDateError && (
                   <FormHelperText>
-                    <HelperText>
+                    <HelperText id='snapshot-date-error'>
                       <HelperTextItem variant='error'>
-                        Date cannot be blank
+                        {blankDateError}
                       </HelperTextItem>
                     </HelperText>
                   </FormHelperText>
