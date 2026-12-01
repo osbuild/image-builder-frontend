@@ -39,6 +39,11 @@ export type IBPackageGroup = {
   package_list: string[];
 };
 
+type Snapshot =
+  | { mode: 'latest' }
+  | { mode: 'snapshot'; date: string }
+  | { mode: 'template'; template: string; name: string };
+
 export type ContentSlice = {
   repositories: {
     customRepositories: CustomRepositoryWithFlag[];
@@ -48,11 +53,6 @@ export type ContentSlice = {
   packages: IBPackage[];
   enabledModules: Module[];
   groups: IBPackageGroup[];
-  snapshotting: {
-    useLatest: boolean;
-    snapshotDate: string;
-    template: string;
-    templateName: string;
-  };
+  snapshotting: Snapshot;
   verifiedLocaleLangpacks: string[];
 };

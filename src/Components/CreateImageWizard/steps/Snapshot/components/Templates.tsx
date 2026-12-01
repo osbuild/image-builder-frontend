@@ -22,17 +22,15 @@ import {
   changeTemplateName,
   selectArchitecture,
   selectDistribution,
-  selectTemplate,
 } from '@/store/slices/wizard';
 import { releaseToVersion } from '@/Utilities/releaseToVersion';
 
-const Templates = () => {
+const Templates = ({ template: templateUuid }: { template: string }) => {
   const dispatch = useAppDispatch();
 
   const arch = useAppSelector(selectArchitecture);
   const distribution = useAppSelector(selectDistribution);
   const version = releaseToVersion(distribution);
-  const templateUuid = useAppSelector(selectTemplate);
 
   const [input, setInput] = useState('');
   const [isOpen, setIsOpen] = useState(false);

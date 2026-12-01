@@ -7,7 +7,7 @@ import { useAppSelector } from '@/store/hooks';
 import {
   selectPackages,
   selectRecommendedRepositories,
-  selectTemplate,
+  selectSnapshot,
   selectWizardMode,
 } from '@/store/slices/wizard';
 
@@ -19,9 +19,10 @@ const RepositoriesStep = () => {
   const wizardMode = useAppSelector(selectWizardMode);
   const packages = useAppSelector(selectPackages);
   const recommendedRepos = useAppSelector(selectRecommendedRepositories);
-  const templateUuid = useAppSelector(selectTemplate);
+  const snapshot = useAppSelector(selectSnapshot);
 
-  const isTemplateSelected = templateUuid !== '';
+  const isTemplateSelected =
+    snapshot.mode === 'template' && snapshot.template !== '';
 
   return (
     <>
@@ -56,7 +57,10 @@ const RepositoriesStep = () => {
       ) : (
         ''
       )}
-      {isTemplateSelected ? <TemplateRepositories /> : <Repositories />}
+      {!isTemplateSelected && <Repositories />}
+      {isTemplateSelected && (
+        <TemplateRepositories template={snapshot.template} />
+      )}
     </>
   );
 };
