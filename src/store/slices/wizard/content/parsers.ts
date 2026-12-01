@@ -75,35 +75,32 @@ const parseSnapshotting = (
   imageRequests: ImageRequest[] | ComposerImageRequest[],
   blueprintSnapshotDate?: string,
 ): ContentSlice['snapshotting'] => {
-  const defaults = initialState.snapshotting;
   if (blueprintSnapshotDate) {
     const snapshotDate = normalizeSnapshotDate(blueprintSnapshotDate);
-
-    return {
-      ...defaults,
-      useLatest: !snapshotDate,
-      snapshotDate,
-    };
+    if (snapshotDate) return { mode: 'snapshot', date: snapshotDate };
   }
 
   if (imageRequests.length === 0) {
-    return defaults;
+    return { mode: 'latest' };
+  }
+
+  const imageRequest = imageRequests[0];
+  if (imageRequest.content_template) {
+    return {
+      mode: 'template',
+      template: imageRequest.content_template,
+      name: imageRequest.content_template_name ?? '',
+    };
   }
 
   const snapshotDate = normalizeSnapshotDate(
     imageRequests.find((ir) => ir.snapshot_date)?.snapshot_date,
   );
+  if (snapshotDate) {
+    return { mode: 'snapshot', date: snapshotDate };
+  }
 
-  const imageRequest = imageRequests[0];
-  const template = imageRequest.content_template;
-  const templateName = imageRequest.content_template_name;
-
-  return {
-    useLatest: !snapshotDate && !template,
-    template: template ?? defaults.template,
-    templateName: templateName ?? defaults.templateName,
-    snapshotDate: snapshotDate,
-  };
+  return { mode: 'latest' };
 };
 
 const parseRequestContent = (

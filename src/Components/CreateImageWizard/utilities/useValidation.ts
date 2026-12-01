@@ -29,10 +29,8 @@ import {
   selectIsOfficialImage,
   selectIsoPayloadReference,
   selectRegistrationSlice,
-  selectSnapshotDate,
+  selectSnapshot,
   selectSystem,
-  selectTemplate,
-  selectUseLatest,
   selectUsersSlice,
   validateCloudSlice,
   validateFilesystemSlice,
@@ -139,16 +137,15 @@ export function useIsBlueprintValid(): boolean {
 }
 
 export function useSnapshotValidation(): StepValidation {
-  const snapshotDate = useAppSelector(selectSnapshotDate);
-  const useLatest = useAppSelector(selectUseLatest);
-  const template = useAppSelector(selectTemplate);
+  const snapshot = useAppSelector(selectSnapshot);
 
-  if (!useLatest && !isSnapshotValid(snapshotDate) && template === '') {
+  if (snapshot.mode === 'snapshot' && !isSnapshotValid(snapshot.date)) {
     return {
       errors: { snapshotDate: 'Invalid snapshot date' },
       disabledNext: true,
     };
   }
+
   return { errors: {}, disabledNext: false };
 }
 

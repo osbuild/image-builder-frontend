@@ -9,11 +9,6 @@ export const initialState: ContentSlice = {
   packages: [],
   enabledModules: [],
   groups: [],
-  snapshotting: {
-    useLatest: true,
-    snapshotDate: '',
-    template: '',
-    templateName: '',
-  },
+  snapshotting: { mode: 'latest' },
   verifiedLocaleLangpacks: [],
 };
