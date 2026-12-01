@@ -60,6 +60,7 @@ import {
   parseStateFromRequest,
   selectBlueprintMode,
   selectCloudSlice,
+  selectContentSlice,
   selectDistribution,
   selectFilesystemSlice,
   selectHasPendingInputs,
@@ -72,6 +73,7 @@ import {
   selectTimezone,
   selectUsersSlice,
   validateCloudSlice,
+  validateContentSlice,
   validateFilesystemSlice,
   validateRegistrationSlice,
   validateSystemSlice,
@@ -111,7 +113,6 @@ import UsersStep from '../CreateImageWizard/steps/Users';
 import {
   useDetailsValidation,
   useImagePullValidation,
-  useSnapshotValidation,
 } from '../CreateImageWizard/utilities/useValidation';
 
 const CreateImageWizard = () => {
@@ -151,7 +152,6 @@ const CreateImageWizard = () => {
 
   // Validation hooks
   const detailsValidation = useDetailsValidation();
-  const snapshotValidation = useSnapshotValidation();
   const imagePullValidation = useImagePullValidation();
   const activationKeyStatus = useVerifyActivationKey();
 
@@ -190,6 +190,9 @@ const CreateImageWizard = () => {
     restrictions.aap.shouldHide,
   );
 
+  const contentSlice = useAppSelector(selectContentSlice);
+  const { errors: contentErrors } = validateContentSlice(contentSlice);
+
   // The "Local images" source is a fake door: it only shows a coming-soon
   // note, so the wizard must not proceed past base settings.
   const localImageSourceSelected =
@@ -202,7 +205,7 @@ const CreateImageWizard = () => {
     detailsValidation.disabledNext ||
     activationKeyStatus !== 'VALID' ||
     registrationErrors.length > 0 ||
-    snapshotValidation.disabledNext ||
+    contentErrors.length > 0 ||
     imagePullValidation.disabledNext ||
     hasPendingInputs;
 
