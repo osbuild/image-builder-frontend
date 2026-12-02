@@ -11,7 +11,7 @@ export const selectBlueprintMode = (state: RootState) => {
 };
 
 export const selectBlueprintId = (state: RootState) => {
-  return state.wizard.details.blueprintId;
+  return state.wizard.details.blueprint.id;
 };
 
 export const selectBlueprintName = (state: RootState) => {
@@ -35,3 +35,7 @@ export const selectIsImageMode = createSelector(
   [selectBlueprintMode],
   (mode) => mode === 'image',
 );
+
+export const selectDetailsSlice = (state: RootState) => {
+  return state.wizard.details;
+};

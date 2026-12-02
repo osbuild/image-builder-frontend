@@ -7,6 +7,7 @@ import {
   selectBlueprintName,
   selectCloudSlice,
   selectContentSlice,
+  selectDetailsSlice,
   selectFilesystemSlice,
   selectImageSource,
   selectImageTypes,
@@ -16,6 +17,7 @@ import {
   selectUsersSlice,
   validateCloudSlice,
   validateContentSlice,
+  validateDetailsSlice,
   validateFilesystemSlice,
   validateRegistrationSlice,
   validateSystemSlice,
@@ -45,7 +47,6 @@ type BlueprintValidation = {
 
 export function useBlueprintValidation(): BlueprintValidation {
   const blueprintMode = useAppSelector(selectBlueprintMode);
-  const details = useDetailsValidation();
   const verification = useWizardVerification();
   const targetEnvironments = useAppSelector(selectImageTypes);
   const isImageMode = useAppSelector(selectIsImageMode);
@@ -54,6 +55,9 @@ export function useBlueprintValidation(): BlueprintValidation {
   const { restrictions } = useCustomizationRestrictions({
     selectedImageTypes: targetEnvironments,
   });
+
+  const details = useAppSelector(selectDetailsSlice);
+  const { errors: detailsErrors } = validateDetailsSlice(details);
 
   const cloud = useAppSelector(selectCloudSlice);
   const { errors: cloudErrors } = validateCloudSlice(cloud);
@@ -88,8 +92,7 @@ export function useBlueprintValidation(): BlueprintValidation {
   const baseSettingsInvalid =
     targetEnvironments.length === 0 ||
     (isImageMode && !imageSource) ||
-    details.disabledNext ||
-    details.isPending ||
+    detailsErrors.length > 0 ||
     verification.base.invalid ||
     registrationErrors.length > 0 ||
     contentErrors.length > 0 ||
@@ -101,15 +104,18 @@ export function useBlueprintValidation(): BlueprintValidation {
     systemErrors.length > 0 ||
     usersErrors.length > 0;
 
-  const isValid = !baseSettingsInvalid && !advancedSettingsInvalid;
+  if (!baseSettingsInvalid && !advancedSettingsInvalid) {
+    return {
+      isValid: true,
+      firstErrorStepId: null,
+    };
+  }
 
   return {
-    isValid,
-    firstErrorStepId: !isValid
-      ? baseSettingsInvalid
-        ? WIZARD_STEP_IDS.BASE_SETTINGS
-        : WIZARD_STEP_IDS.ADVANCED_SETTINGS
-      : null,
+    isValid: false,
+    firstErrorStepId: baseSettingsInvalid
+      ? WIZARD_STEP_IDS.BASE_SETTINGS
+      : WIZARD_STEP_IDS.ADVANCED_SETTINGS,
   };
 }
 

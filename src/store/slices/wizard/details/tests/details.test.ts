@@ -55,7 +55,10 @@ describe('details submodule', () => {
       const state = createMockState({
         details: {
           ...initialState.details,
-          blueprintId: 'bp-456',
+          blueprint: {
+            ...initialState.details.blueprint,
+            id: 'bp-456',
+          },
         },
       });
 
@@ -167,7 +170,7 @@ describe('details submodule', () => {
       expect(initialState.details.blueprint.mode).toBe('package');
       expect(initialState.details.blueprint.isCustomName).toBe(false);
       expect(initialState.details.blueprint.description).toBe('');
-      expect(initialState.details.blueprintId).toBeUndefined();
+      expect(initialState.details.blueprint.id).toBeUndefined();
       expect(initialState.details.metadata).toBeUndefined();
     });
 

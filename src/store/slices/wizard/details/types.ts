@@ -1,23 +1,8 @@
-export type WizardModeOptions = 'create' | 'edit';
+import z from 'zod';
 
-export type BlueprintModeOptions = 'image' | 'package';
+import { detailsSliceSchema } from './schemas';
 
-type Blueprint = {
-  name: string;
-  isCustomName: boolean;
-  description: string;
-  mode: BlueprintModeOptions;
-};
+export type DetailsSlice = z.infer<typeof detailsSliceSchema>;
 
-type Metadata = {
-  parent_id: string | null;
-  exported_at: string;
-  is_on_prem: boolean;
-};
-
-export type DetailsSlice = {
-  blueprintId?: string;
-  mode: WizardModeOptions;
-  blueprint: Blueprint;
-  metadata?: Metadata | undefined;
-};
+export type WizardModeOptions = DetailsSlice['mode'];
+export type BlueprintModeOptions = DetailsSlice['blueprint']['mode'];
