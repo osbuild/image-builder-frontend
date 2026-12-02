@@ -36,9 +36,8 @@ const parseMetadata = ({ metadata }: Blueprint): DetailsSlice['metadata'] => {
 };
 
 const parseRequestDetails = (request: Request): DetailsSlice => ({
-  blueprintId: request.id,
   mode: 'edit',
-  blueprint: parseBlueprint(request),
+  blueprint: { ...parseBlueprint(request), id: request.id },
 });
 
 const parseBlueprintDetails = (blueprint: Blueprint): DetailsSlice => ({

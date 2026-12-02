@@ -191,8 +191,11 @@ describe('Details Component', () => {
       const { store } = renderDetailsStep({
         details: {
           ...initialState.details,
-          blueprintId: id,
-          blueprint: { ...initialState.details.blueprint, name },
+          blueprint: {
+            ...initialState.details.blueprint,
+            id: id,
+            name,
+          },
         },
       });
 

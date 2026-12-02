@@ -133,9 +133,9 @@ describe('wizardSlice core reducers', () => {
         details: {
           ...initialState.details,
           mode: 'edit',
-          blueprintId: 'bp-123',
           blueprint: {
             ...initialState.details.blueprint,
+            id: 'bp-123',
             name: 'loaded-blueprint',
             mode: 'image',
           },
@@ -157,7 +157,7 @@ describe('wizardSlice core reducers', () => {
       );
       expect(result.compliance.fips.enabled).toBe(true);
       expect(result.details.mode).toBe('edit');
-      expect(result.details.blueprintId).toBe('bp-123');
+      expect(result.details.blueprint.id).toBe('bp-123');
       expect(result.details.blueprint.name).toBe('loaded-blueprint');
       expect(result.details.blueprint.mode).toBe('image');
     });

@@ -54,7 +54,7 @@ describe('parseDetailsFromRequest', () => {
       const result = parseDetailsFromRequest(
         createMinimalBlueprint({ id: 'bp-999' }),
       );
-      expect(result.blueprintId).toBe('bp-999');
+      expect(result.blueprint.id).toBe('bp-999');
     });
 
     it('maps blueprint name', () => {
@@ -118,7 +118,7 @@ describe('parseDetailsFromRequest', () => {
 
     it('does not set blueprintId', () => {
       const result = parseDetailsFromRequest(createMinimalExport());
-      expect(result.blueprintId).toBeUndefined();
+      expect(result.blueprint.id).toBeUndefined();
     });
 
     it('maps blueprint name', () => {

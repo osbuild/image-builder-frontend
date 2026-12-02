@@ -59,6 +59,7 @@ import {
   selectBlueprintMode,
   selectCloudSlice,
   selectContentSlice,
+  selectDetailsSlice,
   selectDistribution,
   selectFilesystemSlice,
   selectImageSource,
@@ -71,6 +72,7 @@ import {
   selectUsersSlice,
   validateCloudSlice,
   validateContentSlice,
+  validateDetailsSlice,
   validateFilesystemSlice,
   validateRegistrationSlice,
   validateSystemSlice,
@@ -110,7 +112,6 @@ import RepeatableBuildStep from '../CreateImageWizard/steps/Snapshot';
 import TimezoneStep from '../CreateImageWizard/steps/Timezone';
 import UserGroupsStep from '../CreateImageWizard/steps/UserGroups';
 import UsersStep from '../CreateImageWizard/steps/Users';
-import { useDetailsValidation } from '../CreateImageWizard/utilities/useValidation';
 
 export const getStepStatus = ({
   invalid,
@@ -163,12 +164,14 @@ const CreateImageWizard = () => {
   const targetEnvironments = useAppSelector(selectImageTypes);
 
   // Validation hooks
-  const detailsValidation = useDetailsValidation();
   const verification = useWizardVerification();
 
   const { restrictions } = useCustomizationRestrictions({
     selectedImageTypes: targetEnvironments,
   });
+
+  const details = useAppSelector(selectDetailsSlice);
+  const { errors: detailsErrors } = validateDetailsSlice(details);
 
   const cloud = useAppSelector(selectCloudSlice);
   const { errors: cloudErrors } = validateCloudSlice(cloud);
@@ -208,14 +211,11 @@ const CreateImageWizard = () => {
   const baseSettingsInvalid =
     targetEnvironments.length === 0 ||
     (isImageMode && !imageSource) ||
+    detailsErrors.length > 0 ||
     cloudErrors.length > 0 ||
-    detailsValidation.disabledNext ||
     verification.base.invalid ||
     registrationErrors.length > 0 ||
     contentErrors.length > 0;
-
-  const baseSettingsPending =
-    !!detailsValidation.isPending || verification.base.pending;
 
   const advancedSettingsInvalid =
     filesystemErrors.length > 0 ||
@@ -459,7 +459,7 @@ const CreateImageWizard = () => {
         isBaseSettingsStep ||
         (hasVisitedBaseSettings &&
           !baseSettingsInvalid &&
-          !baseSettingsPending));
+          !verification.base.pending));
 
     return (
       <WizardNavItem
@@ -528,7 +528,7 @@ const CreateImageWizard = () => {
               disableBack={true}
               status={getStepStatus({
                 invalid: baseSettingsInvalid,
-                pending: baseSettingsPending,
+                pending: verification.base.pending,
                 unavailable: localImageSourceSelected,
               })}
             />

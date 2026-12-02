@@ -2,11 +2,13 @@ import { useAppSelector } from '@/store/hooks';
 import { selectHasPendingInputs } from '@/store/slices';
 
 import { useActivationKeyVerification } from './useActivationKeyVerification';
+import { useBlueprintNameVerification } from './useBlueprintNameVerification';
 import { useFilesystemVerification } from './useFilesystemVerification';
 import { useImagePullVerification } from './useImagePullVerification';
 
 export const useWizardVerification = () => {
   // base settings
+  const nameVerification = useBlueprintNameVerification();
   const imagePullVerification = useImagePullVerification();
   const activationKeyVerification = useActivationKeyVerification();
 
@@ -20,15 +22,16 @@ export const useWizardVerification = () => {
 
   const base = {
     pending:
-      // TODO: add bp name verification with details migration
-      imagePullVerification.pending || activationKeyVerification.pending,
+      nameVerification.pending ||
+      imagePullVerification.pending ||
+      activationKeyVerification.pending,
     invalid:
-      // TODO: add bp name verification with details migration
+      nameVerification.invalid ||
       imagePullVerification.invalid ||
       activationKeyVerification.invalid ||
       hasPendingInputs,
     errors: [
-      // TODO: add bp name verification with details migration
+      ...nameVerification.errors,
       ...imagePullVerification.errors,
       ...activationKeyVerification.errors,
     ],
