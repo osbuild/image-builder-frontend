@@ -99,12 +99,16 @@ test('Cockpit AWS cloud upload', async ({ page, cleanup }) => {
 
     await frame.getByRole('button', { name: 'Base settings' }).click();
     await expect(frame.getByRole('heading', { name: 'Details' })).toBeVisible();
-    await frame
-      .getByRole('textbox', { name: 'blueprint name' })
-      .fill(blueprintName);
+    const blueprintNameInput = frame.getByRole('textbox', {
+      name: 'blueprint name',
+    });
+    await blueprintNameInput.fill(blueprintName);
+    await expect(blueprintNameInput).toHaveValue(blueprintName);
+    await blueprintNameInput.press('Tab');
+    // The unvisited sidebar step stays disabled until the name lookup finishes.
     await expect(
-      frame.getByRole('textbox', { name: 'blueprint name' }),
-    ).toHaveValue(blueprintName);
+      frame.getByRole('button', { name: 'Repositories and packages' }),
+    ).toBeEnabled();
     await frame.getByRole('button', { name: 'Review image' }).click();
 
     await frame.getByRole('button', { name: 'Create blueprint' }).click();

@@ -2,9 +2,7 @@ import { WIZARD_STEP_IDS, WizardStepId } from '@/constants';
 import { useCustomizationRestrictions } from '@/store/api/distributions/hooks';
 import { useAppSelector } from '@/store/hooks';
 import {
-  selectBlueprintDescription,
   selectBlueprintMode,
-  selectBlueprintName,
   selectCloudSlice,
   selectContentSlice,
   selectDetailsSlice,
@@ -24,11 +22,7 @@ import {
   validateUsersSlice,
 } from '@/store/slices/wizard';
 
-import { isBlueprintNameValid } from '../validators';
-import {
-  useBlueprintNameVerification,
-  useWizardVerification,
-} from '../verification';
+import { useWizardVerification } from '../verification';
 
 export type StepValidation = {
   errors: {
@@ -121,36 +115,4 @@ export function useBlueprintValidation(): BlueprintValidation {
 
 export function useIsBlueprintValid(): boolean {
   return useBlueprintValidation().isValid;
-}
-
-export function useDetailsValidation(): StepValidation {
-  const name = useAppSelector(selectBlueprintName);
-  const description = useAppSelector(selectBlueprintDescription);
-  const nameVerification = useBlueprintNameVerification();
-
-  let nameError = '';
-  if (!name) {
-    nameError = 'Blueprint name is required';
-  } else if (!isBlueprintNameValid(name)) {
-    nameError = 'Invalid blueprint name';
-  } else {
-    nameError = nameVerification.errors[0]?.message ?? '';
-  }
-
-  let descriptionError = '';
-  const maxDescriptionLength = 250;
-  if (description.length > maxDescriptionLength) {
-    descriptionError = `Description is too long (max ${maxDescriptionLength} characters)`;
-  }
-
-  return {
-    errors: {
-      name: nameError,
-      description: descriptionError,
-    },
-    disabledNext: !!nameError || !!descriptionError,
-    // Reported separately from disabledNext: nothing is known to be wrong yet,
-    // so the step should wait for the answer rather than report an error.
-    isPending: nameVerification.pending,
-  };
 }

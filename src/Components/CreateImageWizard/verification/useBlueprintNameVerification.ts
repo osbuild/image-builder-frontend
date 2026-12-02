@@ -10,23 +10,16 @@ import useDebounce from '@/Utilities/useDebounce';
 
 import { VERIFICATION_DELAY } from './constants';
 
-import { isBlueprintNameValid } from '../validators';
-
 export const useBlueprintNameVerification = (): VerificationResult => {
   const name = useAppSelector(selectBlueprintName);
   const blueprintId = useAppSelector(selectBlueprintId);
-  const nameValid = isBlueprintNameValid(name);
   const debouncedName = useDebounce(name, VERIFICATION_DELAY);
   const isDebouncing = debouncedName !== name;
 
   const { currentData, isFetching, isError } = useGetBlueprintsQuery(
     { name: debouncedName },
-    { skip: !nameValid || isDebouncing },
+    { skip: isDebouncing || name.trim() === '' },
   );
-
-  if (!nameValid) {
-    return { pending: false, errors: [], invalid: false };
-  }
 
   const pending = isDebouncing || isFetching;
   const errors: ValidationIssue[] = [];

@@ -542,7 +542,11 @@ test('Create a blueprint with Users customization', async ({
     if (!isHosted()) {
       await registerLater(frame);
     }
-    await frame.getByRole('textbox', { name: 'Blueprint name' }).fill('tmp');
+    const blueprintNameInput = frame.getByRole('textbox', {
+      name: 'Blueprint name',
+    });
+    await blueprintNameInput.fill('tmp');
+    await blueprintNameInput.press('Tab');
     await frame.getByRole('button', { name: 'Advanced settings' }).click();
 
     // Verify users are preserved
@@ -744,7 +748,11 @@ test('Create a blueprint with Groups customization', async ({
     if (!isHosted()) {
       await registerLater(frame);
     }
-    await frame.getByRole('textbox', { name: 'Blueprint name' }).fill('tmp');
+    const blueprintNameInput = frame.getByRole('textbox', {
+      name: 'Blueprint name',
+    });
+    await blueprintNameInput.fill('tmp');
+    await blueprintNameInput.press('Tab');
     await frame.getByRole('button', { name: 'Advanced settings' }).click();
 
     const groupNameInputs = frame.getByPlaceholder('Set group name');

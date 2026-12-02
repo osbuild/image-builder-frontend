@@ -6,12 +6,12 @@ export const blueprintNameSchema = z
   .min(1, 'Name is required')
   .min(2, 'Name must be at least 2 characters')
   .max(100, 'Name cannot be more than 100 characters')
-  .regex(/\w+/, 'xxx');
+  .regex(/\w+/, 'Invalid blueprint name');
 
-const blueprintDescriptionSchema = z
+export const blueprintDescriptionSchema = z
   .string()
   .trim()
-  .max(256, 'Description cannot be more than 256 characters');
+  .max(250, 'Description is too long (max 250 characters)');
 
 export const blueprintSchema = z.object({
   id: z.string().optional(),
