@@ -223,7 +223,11 @@ test('Create a blueprint with Timezone customization', async ({
     if (!isHosted()) {
       await registerLater(frame);
     }
-    await frame.getByRole('textbox', { name: 'Blueprint name' }).fill('tmp');
+    const blueprintNameInput = frame.getByRole('textbox', {
+      name: 'Blueprint name',
+    });
+    await blueprintNameInput.fill('tmp');
+    await blueprintNameInput.press('Tab');
     await frame.getByRole('button', { name: 'Advanced settings' }).click();
     await expect(frame.getByText('Europe/Oslo', { exact: true })).toBeVisible();
     await expect(frame.getByText('0.nl.pool.ntp.org')).toBeVisible();

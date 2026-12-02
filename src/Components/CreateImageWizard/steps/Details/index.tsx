@@ -1,9 +1,15 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { Content, FormGroup, Title } from '@patternfly/react-core';
 
-import { useDetailsValidation } from '@/Components/CreateImageWizard/utilities/useValidation';
-import { ValidatedInputAndTextArea } from '@/Components/ValidatedInputs';
+import {
+  useBlueprintNameVerification,
+  useMergeErrors,
+} from '@/Components/CreateImageWizard/verification';
+import {
+  ValidatedTextArea,
+  ValidatedTextInput,
+} from '@/Components/ValidatedInputs';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   changeBlueprintDescription,
@@ -11,29 +17,28 @@ import {
   selectBlueprintDescription,
   selectBlueprintName,
   setIsCustomName,
+  validateBlueprintDescription,
+  validateBlueprintName,
 } from '@/store/slices/wizard';
 
 const DetailsStep = () => {
   const dispatch = useAppDispatch();
   const blueprintName = useAppSelector(selectBlueprintName);
   const blueprintDescription = useAppSelector(selectBlueprintDescription);
+  const [draft, setDraft] = useState(blueprintName);
 
-  const handleNameChange = (
-    _event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>,
-    name: string,
-  ) => {
-    dispatch(changeBlueprintName(name));
-    dispatch(setIsCustomName());
-  };
+  useEffect(() => {
+    // Syncs redux state to the local input draft
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft(blueprintName);
+  }, [blueprintName]);
 
-  const handleDescriptionChange = (
-    _event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>,
-    description: string,
-  ) => {
-    dispatch(changeBlueprintDescription(description));
-  };
-
-  const stepValidation = useDetailsValidation();
+  const validation = validateBlueprintName(blueprintName);
+  const verification = useBlueprintNameVerification();
+  const { errors, message } = useMergeErrors(
+    validation.errors,
+    verification.errors,
+  );
 
   return (
     <>
@@ -46,29 +51,42 @@ const DetailsStep = () => {
         </Content>
       </Content>
       <FormGroup isRequired label='Name' fieldId='blueprint-name'>
-        <ValidatedInputAndTextArea
+        <ValidatedTextInput
           ariaLabel='blueprint name'
-          dataTestId='blueprint'
-          value={blueprintName}
-          onChange={handleNameChange}
+          value={draft}
+          validator={() => ({ ...validation, errors })}
+          showErrors={Boolean(message)}
+          onChange={(_, value) => setDraft(value)}
+          onBlur={(event) => {
+            const value = event.target.value.trim();
+            setDraft(value);
+            dispatch(changeBlueprintName(value));
+            if (value !== blueprintName) {
+              dispatch(setIsCustomName());
+            }
+          }}
           placeholder='Add blueprint name'
-          stepValidation={stepValidation}
-          fieldName='name'
-          isRequired={true}
-          handleClear={() => dispatch(changeBlueprintName(''))}
+          id='blueprint-name'
+          handleClear={() => {
+            setDraft('');
+            dispatch(changeBlueprintName(''));
+          }}
         />
       </FormGroup>
 
       <FormGroup label='Description' fieldId='blueprint-description-name'>
-        <ValidatedInputAndTextArea
+        <ValidatedTextArea
           ariaLabel='blueprint description'
-          dataTestId='blueprint description'
           value={blueprintDescription}
-          onChange={handleDescriptionChange}
+          validator={validateBlueprintDescription}
+          onChange={(_, value) => dispatch(changeBlueprintDescription(value))}
+          onCommit={(candidate) => {
+            if (!candidate) return;
+            dispatch(changeBlueprintDescription(candidate));
+          }}
           placeholder='Add description'
-          stepValidation={stepValidation}
-          fieldName='description'
-          handleClear={() => dispatch(changeBlueprintDescription(''))}
+          id='blueprint-description'
+          onClear={() => dispatch(changeBlueprintDescription(''))}
         />
       </FormGroup>
     </>

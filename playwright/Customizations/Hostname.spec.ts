@@ -104,7 +104,11 @@ test('Create a blueprint with Hostname customization', async ({
     if (!isHosted()) {
       await registerLater(frame);
     }
-    await frame.getByRole('textbox', { name: 'Blueprint name' }).fill('tmp');
+    const blueprintNameInput = frame.getByRole('textbox', {
+      name: 'Blueprint name',
+    });
+    await blueprintNameInput.fill('tmp');
+    await blueprintNameInput.press('Tab');
     await frame.getByRole('button', { name: 'Advanced settings' }).click();
     await expect(
       frame.getByRole('textbox', { name: 'hostname input' }),
