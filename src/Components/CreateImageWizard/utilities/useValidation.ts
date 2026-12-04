@@ -1,18 +1,9 @@
-import {
-  UNIQUE_VALIDATION_DELAY,
-  WIZARD_STEP_IDS,
-  WizardStepId,
-} from '@/constants';
-import {
-  useGetBlueprintQuery,
-  useGetBlueprintsQuery,
-  useSecuritySummary,
-} from '@/store/api/backend';
+import { WIZARD_STEP_IDS, WizardStepId } from '@/constants';
+import { useSecuritySummary } from '@/store/api/backend';
 import { useCustomizationRestrictions } from '@/store/api/distributions/hooks';
 import { useAppSelector } from '@/store/hooks';
 import {
   selectBlueprintDescription,
-  selectBlueprintId,
   selectBlueprintMode,
   selectBlueprintName,
   selectCloudSlice,
@@ -32,11 +23,11 @@ import {
   validateSystemSlice,
   validateUsersSlice,
 } from '@/store/slices/wizard';
-import useDebounce from '@/Utilities/useDebounce';
 
 import { isBlueprintNameValid } from '../validators';
 import {
   useActivationKeyVerification,
+  useBlueprintNameVerification,
   useImagePullVerification,
 } from '../verification';
 
@@ -139,50 +130,15 @@ export function useIsBlueprintValid(): boolean {
 export function useDetailsValidation(): StepValidation {
   const name = useAppSelector(selectBlueprintName);
   const description = useAppSelector(selectBlueprintDescription);
-  const blueprintId = useAppSelector(selectBlueprintId);
-
-  const nameValid = isBlueprintNameValid(name);
-
-  // Already cached by the wizard, which fetches the same blueprint in edit mode
-  const { data: savedBlueprint } = useGetBlueprintQuery(
-    { id: blueprintId || '' },
-    { skip: !blueprintId },
-  );
-
-  // A name that hasn't been edited cannot collide with anything, so skip the
-  // lookup rather than spending a round trip to confirm it.
-  const isUnchangedName = !!blueprintId && name === savedBlueprint?.name;
-  const skipUniqueCheck = !name || !nameValid || isUnchangedName;
-
-  // Debouncing the query argument rather than the request itself lets RTK Query
-  // own the caching. Every call site of this hook then shares one cache entry
-  // and one in-flight request, and a remount reads the cached answer instead of
-  // restarting the check from scratch.
-  const debouncedName = useDebounce(name, UNIQUE_VALIDATION_DELAY);
-
-  const { data, isFetching, isError } = useGetBlueprintsQuery(
-    { name: debouncedName },
-    { skip: skipUniqueCheck || !debouncedName },
-  );
-
-  let isUniqueName: boolean | null;
-  if (skipUniqueCheck || isError) {
-    // A check we could not run is not evidence of a collision, so fail open
-    // rather than block the user on it.
-    isUniqueName = true;
-  } else if (debouncedName !== name || isFetching || !data) {
-    isUniqueName = null;
-  } else {
-    isUniqueName = data.meta.count === 0 || data.data[0]?.id === blueprintId;
-  }
+  const nameVerification = useBlueprintNameVerification();
 
   let nameError = '';
   if (!name) {
     nameError = 'Blueprint name is required';
-  } else if (!nameValid) {
+  } else if (!isBlueprintNameValid(name)) {
     nameError = 'Invalid blueprint name';
-  } else if (isUniqueName === false) {
-    nameError = 'Blueprint with this name already exists';
+  } else {
+    nameError = nameVerification.errors[0]?.message ?? '';
   }
 
   let descriptionError = '';
@@ -199,6 +155,6 @@ export function useDetailsValidation(): StepValidation {
     disabledNext: !!nameError || !!descriptionError,
     // Reported separately from disabledNext: nothing is known to be wrong yet,
     // so the step should wait for the answer rather than report an error.
-    isPending: isUniqueName === null,
+    isPending: nameVerification.pending,
   };
 }
