@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import {
   Button,
@@ -11,20 +11,15 @@ import {
   Radio,
 } from '@patternfly/react-core';
 
-import {
-  isSnapshotDateValid,
-  isSnapshotValid,
-} from '@/Components/CreateImageWizard/validators';
 import { TEMPLATES_URL } from '@/constants';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   changeSnapshotDate,
-  changeTemplate,
-  changeUseLatest,
+  changeSnapshotMode,
   selectForceShowErrors,
+  selectSnapshot,
   selectSnapshotDate,
-  selectTemplate,
-  selectUseLatest,
+  validateSnapshotDate,
 } from '@/store/slices/wizard';
 import { yyyyMMddFormat } from '@/Utilities/time';
 
@@ -32,38 +27,13 @@ import Templates from './Templates';
 
 const Snapshot = () => {
   const dispatch = useAppDispatch();
+  const snapshot = useAppSelector(selectSnapshot);
   const snapshotDate = useAppSelector(selectSnapshotDate);
+
   const forceShowErrors = useAppSelector(selectForceShowErrors);
-
-  const showDateError =
-    (forceShowErrors || !!snapshotDate) && !isSnapshotValid(snapshotDate);
-
-  const useLatest = useAppSelector(selectUseLatest);
-  const templateUuid = useAppSelector(selectTemplate);
-  const [selectedOption, setSelectedOption] = useState<
-    'latest' | 'snapshotDate' | 'template'
-  >(useLatest ? 'latest' : templateUuid ? 'template' : 'snapshotDate');
-
-  const handleOptionChange = (
-    option: 'latest' | 'snapshotDate' | 'template',
-  ): void => {
-    setSelectedOption(option);
-    switch (option) {
-      case 'latest':
-        dispatch(changeUseLatest(true));
-        dispatch(changeTemplate(''));
-        dispatch(changeSnapshotDate(''));
-        break;
-      case 'snapshotDate':
-        dispatch(changeUseLatest(false));
-        dispatch(changeTemplate(''));
-        break;
-      case 'template':
-        dispatch(changeUseLatest(false));
-        dispatch(changeSnapshotDate(''));
-        break;
-    }
-  };
+  const { errors } = validateSnapshotDate(snapshotDate, snapshot.mode);
+  const blankDateError =
+    forceShowErrors && !snapshotDate ? errors[0]?.message : undefined;
 
   return (
     <FormGroup>
@@ -72,8 +42,8 @@ const Snapshot = () => {
         name='snapshot-type'
         label='Disable repeatable build'
         description='Use the newest repository content available.'
-        isChecked={selectedOption === 'latest'}
-        onChange={() => handleOptionChange('latest')}
+        isChecked={snapshot.mode === 'latest'}
+        onChange={() => dispatch(changeSnapshotMode('latest'))}
         className='pf-v6-u-pb-sm'
       />
       <Radio
@@ -81,11 +51,11 @@ const Snapshot = () => {
         name='snapshot-type'
         label='Enable repeatable build'
         description='Use the repository content of a selected date.'
-        isChecked={selectedOption === 'snapshotDate'}
-        onChange={() => handleOptionChange('snapshotDate')}
+        isChecked={snapshot.mode === 'snapshot'}
+        onChange={() => dispatch(changeSnapshotMode('snapshot'))}
         className='pf-v6-u-pb-sm'
         body={
-          selectedOption === 'snapshotDate' && (
+          snapshot.mode === 'snapshot' && (
             <>
               <FormGroup label='Snapshot date' isRequired>
                 <Flex
@@ -97,17 +67,16 @@ const Snapshot = () => {
                     name='pick-snapshot-date'
                     value={snapshotDate ? snapshotDate.split('T')[0] : ''}
                     inputProps={{
-                      validated: showDateError ? 'error' : 'default',
+                      'aria-describedby': blankDateError
+                        ? 'snapshot-date-error'
+                        : undefined,
+                      validated:
+                        forceShowErrors && errors.length > 0
+                          ? 'error'
+                          : 'default',
                     }}
                     placeholder='YYYY-MM-DD'
-                    validators={[
-                      (date: Date) => {
-                        if (!isSnapshotDateValid(date)) {
-                          return 'Cannot set a date in the future';
-                        }
-                        return '';
-                      },
-                    ]}
+                    validators={errors.map((error) => () => error.message)}
                     onChange={(_, val) => dispatch(changeSnapshotDate(val))}
                   />
                   <Button
@@ -131,11 +100,11 @@ const Snapshot = () => {
                     Clear date
                   </Button>
                 </Flex>
-                {forceShowErrors && !snapshotDate && (
+                {blankDateError && (
                   <FormHelperText>
-                    <HelperText>
+                    <HelperText id='snapshot-date-error'>
                       <HelperTextItem variant='error'>
-                        Date cannot be blank
+                        {blankDateError}
                       </HelperTextItem>
                     </HelperText>
                   </FormHelperText>
@@ -173,10 +142,14 @@ const Snapshot = () => {
             </Button>
           </>
         }
-        isChecked={selectedOption === 'template'}
-        onChange={() => handleOptionChange('template')}
+        isChecked={snapshot.mode === 'template'}
+        onChange={() => dispatch(changeSnapshotMode('template'))}
         className='pf-v6-u-pb-sm'
-        body={selectedOption === 'template' && <Templates />}
+        body={
+          snapshot.mode === 'template' && (
+            <Templates template={snapshot.template} />
+          )
+        }
       />
     </FormGroup>
   );

@@ -37,7 +37,6 @@ import {
   useSecuritySummary,
 } from '@/store/api/backend';
 import { useCustomizationRestrictions } from '@/store/api/distributions/hooks';
-import { useVerifyActivationKey } from '@/store/api/rhsm';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   selectSelectedBlueprintId,
@@ -60,6 +59,7 @@ import {
   parseStateFromRequest,
   selectBlueprintMode,
   selectCloudSlice,
+  selectContentSlice,
   selectDistribution,
   selectFilesystemSlice,
   selectHasPendingInputs,
@@ -72,6 +72,7 @@ import {
   selectTimezone,
   selectUsersSlice,
   validateCloudSlice,
+  validateContentSlice,
   validateFilesystemSlice,
   validateRegistrationSlice,
   validateSystemSlice,
@@ -89,6 +90,10 @@ import { useGetEnvironment } from '@/Utilities/useGetEnvironment';
 
 import CustomWizardFooter from './components/CustomWizardFooter';
 import ReviewWizardFooter from './components/ReviewWizardFooter';
+import {
+  useActivationKeyVerification,
+  useImagePullVerification,
+} from './verification';
 
 import DetailsStep from '../CreateImageWizard/steps/Details';
 import FileSystemStep from '../CreateImageWizard/steps/FileSystem';
@@ -108,11 +113,7 @@ import RepeatableBuildStep from '../CreateImageWizard/steps/Snapshot';
 import TimezoneStep from '../CreateImageWizard/steps/Timezone';
 import UserGroupsStep from '../CreateImageWizard/steps/UserGroups';
 import UsersStep from '../CreateImageWizard/steps/Users';
-import {
-  useDetailsValidation,
-  useImagePullValidation,
-  useSnapshotValidation,
-} from '../CreateImageWizard/utilities/useValidation';
+import { useDetailsValidation } from '../CreateImageWizard/utilities/useValidation';
 
 const CreateImageWizard = () => {
   const dispatch = useAppDispatch();
@@ -151,9 +152,8 @@ const CreateImageWizard = () => {
 
   // Validation hooks
   const detailsValidation = useDetailsValidation();
-  const snapshotValidation = useSnapshotValidation();
-  const imagePullValidation = useImagePullValidation();
-  const activationKeyStatus = useVerifyActivationKey();
+  const imagePullVerification = useImagePullVerification();
+  const activationKeyVerification = useActivationKeyVerification();
 
   const hasPendingInputs = useAppSelector(selectHasPendingInputs);
 
@@ -190,6 +190,9 @@ const CreateImageWizard = () => {
     restrictions.aap.shouldHide,
   );
 
+  const contentSlice = useAppSelector(selectContentSlice);
+  const { errors: contentErrors } = validateContentSlice(contentSlice);
+
   // The "Local images" source is a fake door: it only shows a coming-soon
   // note, so the wizard must not proceed past base settings.
   const localImageSourceSelected =
@@ -200,13 +203,16 @@ const CreateImageWizard = () => {
     (isImageMode && !imageSource) ||
     cloudErrors.length > 0 ||
     detailsValidation.disabledNext ||
-    activationKeyStatus !== 'VALID' ||
+    activationKeyVerification.errors.length > 0 ||
     registrationErrors.length > 0 ||
-    snapshotValidation.disabledNext ||
-    imagePullValidation.disabledNext ||
+    contentErrors.length > 0 ||
+    imagePullVerification.errors.length > 0 ||
     hasPendingInputs;
 
-  const baseSettingsIsPending = !!detailsValidation.isPending;
+  const isVerificationPending =
+    activationKeyVerification.pending || imagePullVerification.pending;
+  const baseSettingsIsPending =
+    !!detailsValidation.isPending || isVerificationPending;
 
   const advancedSettingsHasErrors =
     filesystemErrors.length > 0 ||
@@ -448,7 +454,9 @@ const CreateImageWizard = () => {
       (mode === 'edit' ||
         step.isVisited ||
         isBaseSettingsStep ||
-        (hasVisitedBaseSettings && !baseSettingsHasErrors));
+        (hasVisitedBaseSettings &&
+          !baseSettingsHasErrors &&
+          !isVerificationPending));
 
     return (
       <WizardNavItem

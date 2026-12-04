@@ -1,6 +1,6 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 
-import { initialState } from '@/store/slices/wizard';
+import { initialState, setForceShowErrors } from '@/store/slices/wizard';
 import { clickWithWait, createUser } from '@/test/testUtils';
 
 import { renderRegistrationStep } from './helpers';
@@ -216,6 +216,25 @@ describe('Activation Keys List', () => {
   });
 
   describe('Error Handling', () => {
+    test('shows a failed activation key lookup when wizard errors are forced', async () => {
+      fetchMock.mockResponse((request) => {
+        if (request.url.endsWith('/activation_keys/activation-key-1')) {
+          return Promise.resolve({ status: 404, body: '{}' });
+        }
+        return Promise.resolve(createDefaultFetchHandler(request));
+      });
+
+      const { store } = renderRegistrationStep();
+
+      act(() => {
+        store.dispatch(setForceShowErrors());
+      });
+
+      expect(
+        await screen.findByText('Invalid activation key'),
+      ).toBeInTheDocument();
+    });
+
     test('shows error alert when activation keys fail to load', async () => {
       fetchMock.mockReject(new Error('Failed to fetch activation keys'));
 

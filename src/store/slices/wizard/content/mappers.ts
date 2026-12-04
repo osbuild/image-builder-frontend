@@ -9,9 +9,9 @@ import {
   selectPackages,
   selectPayloadRepositories,
   selectSnapshotDate,
+  selectSnapshotMode,
   selectTemplate,
   selectTemplateName,
-  selectUseLatest,
   selectVerifiedLocaleLangpacks,
 } from './selectors';
 
@@ -107,11 +107,9 @@ const mapTemplateName = createSelector([selectTemplateName], (name) => {
 });
 
 const mapSnapshotDate = createSelector(
-  [selectUseLatest, selectTemplate, selectSnapshotDate],
-  (useLatest, template, snapshot) => {
-    // Only include snapshot_date when using snapshot mode (not latest or template)
-    // Convert empty strings to undefined
-    if (useLatest || template || !snapshot) {
+  [selectSnapshotMode, selectSnapshotDate],
+  (mode, snapshot) => {
+    if (mode !== 'snapshot') {
       return undefined;
     }
 

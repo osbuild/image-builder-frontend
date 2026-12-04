@@ -1,48 +1,35 @@
-import {
-  UNIQUE_VALIDATION_DELAY,
-  WIZARD_STEP_IDS,
-  WizardStepId,
-} from '@/constants';
-import {
-  useGetBlueprintQuery,
-  useGetBlueprintsQuery,
-  useGetImageExistsQuery,
-  useGetRegistryAuthStatusQuery,
-  useSecuritySummary,
-} from '@/store/api/backend';
-import { IMAGE_REGISTRY_HOST } from '@/store/api/backend/onprem/constants';
+import { WIZARD_STEP_IDS, WizardStepId } from '@/constants';
+import { useSecuritySummary } from '@/store/api/backend';
 import { useCustomizationRestrictions } from '@/store/api/distributions/hooks';
-import { useVerifyActivationKey } from '@/store/api/rhsm';
 import { useAppSelector } from '@/store/hooks';
-import { selectIsOnPremise } from '@/store/slices/env';
 import {
   selectBlueprintDescription,
-  selectBlueprintId,
   selectBlueprintMode,
   selectBlueprintName,
   selectCloudSlice,
+  selectContentSlice,
   selectFilesystemSlice,
   selectHasPendingInputs,
   selectImageSource,
   selectImageTypes,
   selectIsImageMode,
-  selectIsOfficialImage,
-  selectIsoPayloadReference,
   selectRegistrationSlice,
-  selectSnapshotDate,
   selectSystem,
-  selectTemplate,
-  selectUseLatest,
   selectUsersSlice,
   validateCloudSlice,
+  validateContentSlice,
   validateFilesystemSlice,
   validateRegistrationSlice,
   validateSystemSlice,
   validateUsersSlice,
 } from '@/store/slices/wizard';
-import useDebounce from '@/Utilities/useDebounce';
 
-import { isBlueprintNameValid, isSnapshotValid } from '../validators';
+import { isBlueprintNameValid } from '../validators';
+import {
+  useActivationKeyVerification,
+  useBlueprintNameVerification,
+  useImagePullVerification,
+} from '../verification';
 
 export type StepValidation = {
   errors: {
@@ -61,10 +48,9 @@ type BlueprintValidation = {
 
 export function useBlueprintValidation(): BlueprintValidation {
   const blueprintMode = useAppSelector(selectBlueprintMode);
-  const snapshot = useSnapshotValidation();
   const details = useDetailsValidation();
-  const imagePull = useImagePullValidation();
-  const activationKeyStatus = useVerifyActivationKey();
+  const imagePull = useImagePullVerification();
+  const activationKeyVerification = useActivationKeyVerification();
   const targetEnvironments = useAppSelector(selectImageTypes);
   const isImageMode = useAppSelector(selectIsImageMode);
   const imageSource = useAppSelector(selectImageSource);
@@ -102,6 +88,9 @@ export function useBlueprintValidation(): BlueprintValidation {
     restrictions.aap.shouldHide,
   );
 
+  const contentSlice = useAppSelector(selectContentSlice);
+  const { errors: contentErrors } = validateContentSlice(contentSlice);
+
   const hasPendingInputs = useAppSelector(selectHasPendingInputs);
 
   const baseSettingsInvalid =
@@ -109,10 +98,10 @@ export function useBlueprintValidation(): BlueprintValidation {
     (isImageMode && !imageSource) ||
     details.disabledNext ||
     details.isPending ||
-    activationKeyStatus !== 'VALID' ||
+    activationKeyVerification.blocking ||
     registrationErrors.length > 0 ||
-    snapshot.disabledNext ||
-    imagePull.disabledNext ||
+    contentErrors.length > 0 ||
+    imagePull.blocking ||
     cloudErrors.length > 0 ||
     hasPendingInputs;
 
@@ -138,67 +127,18 @@ export function useIsBlueprintValid(): boolean {
   return useBlueprintValidation().isValid;
 }
 
-export function useSnapshotValidation(): StepValidation {
-  const snapshotDate = useAppSelector(selectSnapshotDate);
-  const useLatest = useAppSelector(selectUseLatest);
-  const template = useAppSelector(selectTemplate);
-
-  if (!useLatest && !isSnapshotValid(snapshotDate) && template === '') {
-    return {
-      errors: { snapshotDate: 'Invalid snapshot date' },
-      disabledNext: true,
-    };
-  }
-  return { errors: {}, disabledNext: false };
-}
-
 export function useDetailsValidation(): StepValidation {
   const name = useAppSelector(selectBlueprintName);
   const description = useAppSelector(selectBlueprintDescription);
-  const blueprintId = useAppSelector(selectBlueprintId);
-
-  const nameValid = isBlueprintNameValid(name);
-
-  // Already cached by the wizard, which fetches the same blueprint in edit mode
-  const { data: savedBlueprint } = useGetBlueprintQuery(
-    { id: blueprintId || '' },
-    { skip: !blueprintId },
-  );
-
-  // A name that hasn't been edited cannot collide with anything, so skip the
-  // lookup rather than spending a round trip to confirm it.
-  const isUnchangedName = !!blueprintId && name === savedBlueprint?.name;
-  const skipUniqueCheck = !name || !nameValid || isUnchangedName;
-
-  // Debouncing the query argument rather than the request itself lets RTK Query
-  // own the caching. Every call site of this hook then shares one cache entry
-  // and one in-flight request, and a remount reads the cached answer instead of
-  // restarting the check from scratch.
-  const debouncedName = useDebounce(name, UNIQUE_VALIDATION_DELAY);
-
-  const { data, isFetching, isError } = useGetBlueprintsQuery(
-    { name: debouncedName },
-    { skip: skipUniqueCheck || !debouncedName },
-  );
-
-  let isUniqueName: boolean | null;
-  if (skipUniqueCheck || isError) {
-    // A check we could not run is not evidence of a collision, so fail open
-    // rather than block the user on it.
-    isUniqueName = true;
-  } else if (debouncedName !== name || isFetching || !data) {
-    isUniqueName = null;
-  } else {
-    isUniqueName = data.meta.count === 0 || data.data[0]?.id === blueprintId;
-  }
+  const nameVerification = useBlueprintNameVerification();
 
   let nameError = '';
   if (!name) {
     nameError = 'Blueprint name is required';
-  } else if (!nameValid) {
+  } else if (!isBlueprintNameValid(name)) {
     nameError = 'Invalid blueprint name';
-  } else if (isUniqueName === false) {
-    nameError = 'Blueprint with this name already exists';
+  } else {
+    nameError = nameVerification.errors[0]?.message ?? '';
   }
 
   let descriptionError = '';
@@ -215,63 +155,6 @@ export function useDetailsValidation(): StepValidation {
     disabledNext: !!nameError || !!descriptionError,
     // Reported separately from disabledNext: nothing is known to be wrong yet,
     // so the step should wait for the answer rather than report an error.
-    isPending: isUniqueName === null,
+    isPending: nameVerification.pending,
   };
 }
-
-export const useImagePullValidation = (): StepValidation => {
-  const isOnPremise = useAppSelector(selectIsOnPremise);
-  const isOfficialImage = useAppSelector(selectIsOfficialImage);
-  const imageSource = useAppSelector(selectImageSource);
-  // Only set when the container installer is selected; the installer
-  // needs its payload container in local storage too.
-  const isoPayloadReference = useAppSelector(selectIsoPayloadReference);
-
-  const { data: imageExists, isLoading } = useGetImageExistsQuery(
-    { reference: imageSource! },
-    { skip: !isOnPremise || !isOfficialImage },
-  );
-  const { data: payloadExists, isLoading: isPayloadLoading } =
-    useGetImageExistsQuery(
-      { reference: isoPayloadReference! },
-      { skip: !isOnPremise || !isOfficialImage || !isoPayloadReference },
-    );
-  const { data: authStatus } = useGetRegistryAuthStatusQuery(undefined, {
-    skip: !isOnPremise || !isOfficialImage,
-  });
-  const isAuthenticated = authStatus?.status === 'authenticated';
-
-  if (!isOnPremise || !isOfficialImage) {
-    return { errors: {}, disabledNext: false };
-  }
-
-  const needsPayload = !!isoPayloadReference;
-
-  if (isLoading || (needsPayload && isPayloadLoading)) {
-    return { errors: {}, disabledNext: true };
-  }
-
-  if (imageExists !== true) {
-    return {
-      errors: {
-        imagePull: isAuthenticated
-          ? 'Bootc container must be pulled before proceeding'
-          : `Bootc container is not in local storage. Log in to ${IMAGE_REGISTRY_HOST} to pull it.`,
-      },
-      disabledNext: true,
-    };
-  }
-
-  if (needsPayload && payloadExists !== true) {
-    return {
-      errors: {
-        imagePull: isAuthenticated
-          ? 'Payload container must be pulled before proceeding'
-          : `Payload container is not in local storage. Log in to ${IMAGE_REGISTRY_HOST} to pull it.`,
-      },
-      disabledNext: true,
-    };
-  }
-
-  return { errors: {}, disabledNext: false };
-};

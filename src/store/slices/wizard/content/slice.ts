@@ -22,29 +22,52 @@ export const contentSlice = createSlice({
   name: 'wizard/content',
   initialState,
   reducers: {
-    changeUseLatest: (state, action: PayloadAction<boolean>) => {
-      if (!action.payload && state.snapshotting.snapshotDate === '') {
-        state.snapshotting.snapshotDate = `${yyyyMMddFormat(new Date())}T00:00:00.000Z`;
+    changeSnapshotMode: (
+      state,
+      action: PayloadAction<'template' | 'latest' | 'snapshot'>,
+    ) => {
+      if (action.payload === state.snapshotting.mode) return;
+      if (action.payload === 'latest') {
+        state.snapshotting = {
+          mode: action.payload,
+        };
+        return;
       }
 
-      state.snapshotting.useLatest = action.payload;
+      if (action.payload === 'template') {
+        state.snapshotting = {
+          mode: 'template',
+          template: '',
+          name: '',
+        };
+        return;
+      }
+
+      state.snapshotting = {
+        mode: 'snapshot',
+        date: `${yyyyMMddFormat(new Date())}T00:00:00.000Z`,
+      };
     },
     changeSnapshotDate: (state, action: PayloadAction<string>) => {
+      if (state.snapshotting.mode !== 'snapshot') return;
+      // TODO: we could use the schema to handle this transformation
       // Store DatePicker's YYYY-MM-DD format as RFC3339 e.g. "2025-11-26T00:00:00.000Z" in state
       const yyyyMMDDRegex = /^\d{4}-\d{2}-\d{2}$/;
       const date = new Date(action.payload);
       if (yyyyMMDDRegex.test(action.payload) && !isNaN(date.getTime())) {
-        state.snapshotting.snapshotDate = date.toISOString();
+        state.snapshotting.date = date.toISOString();
       } else {
         // For empty strings or already-ISO formatted strings, store as-is
-        state.snapshotting.snapshotDate = action.payload;
+        state.snapshotting.date = action.payload;
       }
     },
     changeTemplate: (state, action: PayloadAction<string>) => {
+      if (state.snapshotting.mode !== 'template') return;
       state.snapshotting.template = action.payload;
     },
     changeTemplateName: (state, action: PayloadAction<string>) => {
-      state.snapshotting.templateName = action.payload;
+      if (state.snapshotting.mode !== 'template') return;
+      state.snapshotting.name = action.payload;
     },
     changeRedHatRepositories: (state, action: PayloadAction<Repository[]>) => {
       state.repositories.redHatRepositories = action.payload;
@@ -202,7 +225,7 @@ export const contentSlice = createSlice({
 });
 
 export const {
-  changeUseLatest,
+  changeSnapshotMode,
   changeSnapshotDate,
   changeTemplate,
   changeTemplateName,

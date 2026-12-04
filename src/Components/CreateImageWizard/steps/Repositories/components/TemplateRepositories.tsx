@@ -10,11 +10,10 @@ import {
   useListRepositoriesQuery,
   useListRepositoryParametersQuery,
 } from '@/store/api/contentSources';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { useAppDispatch } from '@/store/hooks';
 import {
   changeRedHatRepositories,
   convertSchemaToIBPayloadRepo,
-  selectTemplate,
   setRepositoriesFromContentSources,
 } from '@/store/slices/wizard';
 
@@ -25,9 +24,12 @@ import RepositoryColumns from './RepositoryColumns';
 
 const EMPTY_REPOS: ApiRepositoryResponseRead[] = [];
 
-const TemplateRepositories = () => {
+const TemplateRepositories = ({
+  template: templateUuid,
+}: {
+  template: string;
+}) => {
   const dispatch = useAppDispatch();
-  const templateUuid = useAppSelector(selectTemplate);
 
   const { data: repositoryParameters } = useListRepositoryParametersQuery();
 

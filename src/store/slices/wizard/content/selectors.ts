@@ -2,20 +2,31 @@ import { createSelector } from '@reduxjs/toolkit';
 
 import { RootState } from '@/store';
 
+export const selectSnapshotMode = (state: RootState) => {
+  return state.wizard.content.snapshotting.mode;
+};
+
+export const selectSnapshot = (state: RootState) => {
+  return state.wizard.content.snapshotting;
+};
+
 export const selectUseLatest = (state: RootState) => {
-  return state.wizard.content.snapshotting.useLatest;
+  return state.wizard.content.snapshotting.mode === 'latest';
 };
 
 export const selectSnapshotDate = (state: RootState) => {
-  return state.wizard.content.snapshotting.snapshotDate;
+  if (state.wizard.content.snapshotting.mode !== 'snapshot') return;
+  return state.wizard.content.snapshotting.date;
 };
 
 export const selectTemplate = (state: RootState) => {
+  if (state.wizard.content.snapshotting.mode !== 'template') return '';
   return state.wizard.content.snapshotting.template;
 };
 
 export const selectTemplateName = (state: RootState) => {
-  return state.wizard.content.snapshotting.templateName;
+  if (state.wizard.content.snapshotting.mode !== 'template') return;
+  return state.wizard.content.snapshotting.name;
 };
 
 export const selectCustomRepositories = (state: RootState) => {
@@ -61,3 +72,7 @@ export const selectAllRepositoryIds = createSelector(
       ]),
     ),
 );
+
+export const selectContentSlice = (state: RootState) => {
+  return state.wizard.content;
+};
