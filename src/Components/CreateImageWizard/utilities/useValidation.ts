@@ -12,7 +12,6 @@ import {
 } from '@/store/api/backend';
 import { IMAGE_REGISTRY_HOST } from '@/store/api/backend/onprem/constants';
 import { useCustomizationRestrictions } from '@/store/api/distributions/hooks';
-import { useVerifyActivationKey } from '@/store/api/rhsm';
 import { useAppSelector } from '@/store/hooks';
 import { selectIsOnPremise } from '@/store/slices/env';
 import {
@@ -42,6 +41,7 @@ import {
 import useDebounce from '@/Utilities/useDebounce';
 
 import { isBlueprintNameValid } from '../validators';
+import { useActivationKeyVerification } from '../verification';
 
 export type StepValidation = {
   errors: {
@@ -62,7 +62,7 @@ export function useBlueprintValidation(): BlueprintValidation {
   const blueprintMode = useAppSelector(selectBlueprintMode);
   const details = useDetailsValidation();
   const imagePull = useImagePullValidation();
-  const activationKeyStatus = useVerifyActivationKey();
+  const activationKeyVerification = useActivationKeyVerification();
   const targetEnvironments = useAppSelector(selectImageTypes);
   const isImageMode = useAppSelector(selectIsImageMode);
   const imageSource = useAppSelector(selectImageSource);
@@ -110,7 +110,7 @@ export function useBlueprintValidation(): BlueprintValidation {
     (isImageMode && !imageSource) ||
     details.disabledNext ||
     details.isPending ||
-    activationKeyStatus !== 'VALID' ||
+    activationKeyVerification.invalid ||
     registrationErrors.length > 0 ||
     contentErrors.length > 0 ||
     imagePull.disabledNext ||

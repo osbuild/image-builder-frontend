@@ -37,7 +37,6 @@ import {
   useSecuritySummary,
 } from '@/store/api/backend';
 import { useCustomizationRestrictions } from '@/store/api/distributions/hooks';
-import { useVerifyActivationKey } from '@/store/api/rhsm';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   selectSelectedBlueprintId,
@@ -91,6 +90,7 @@ import { useGetEnvironment } from '@/Utilities/useGetEnvironment';
 
 import CustomWizardFooter from './components/CustomWizardFooter';
 import ReviewWizardFooter from './components/ReviewWizardFooter';
+import { useActivationKeyVerification } from './verification';
 
 import DetailsStep from '../CreateImageWizard/steps/Details';
 import FileSystemStep from '../CreateImageWizard/steps/FileSystem';
@@ -153,7 +153,7 @@ const CreateImageWizard = () => {
   // Validation hooks
   const detailsValidation = useDetailsValidation();
   const imagePullValidation = useImagePullValidation();
-  const activationKeyStatus = useVerifyActivationKey();
+  const activationKeyVerification = useActivationKeyVerification();
 
   const hasPendingInputs = useAppSelector(selectHasPendingInputs);
 
@@ -203,13 +203,14 @@ const CreateImageWizard = () => {
     (isImageMode && !imageSource) ||
     cloudErrors.length > 0 ||
     detailsValidation.disabledNext ||
-    activationKeyStatus !== 'VALID' ||
+    activationKeyVerification.errors.length > 0 ||
     registrationErrors.length > 0 ||
     contentErrors.length > 0 ||
     imagePullValidation.disabledNext ||
     hasPendingInputs;
 
-  const baseSettingsIsPending = !!detailsValidation.isPending;
+  const baseSettingsIsPending =
+    !!detailsValidation.isPending || activationKeyVerification.pending;
 
   const advancedSettingsHasErrors =
     filesystemErrors.length > 0 ||
@@ -451,7 +452,9 @@ const CreateImageWizard = () => {
       (mode === 'edit' ||
         step.isVisited ||
         isBaseSettingsStep ||
-        (hasVisitedBaseSettings && !baseSettingsHasErrors));
+        (hasVisitedBaseSettings &&
+          !baseSettingsHasErrors &&
+          !activationKeyVerification.pending));
 
     return (
       <WizardNavItem

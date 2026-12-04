@@ -15,7 +15,7 @@ import {
 import { ValidationResult } from '../types';
 import { validateSchema } from '../validators';
 
-export const validateActivationKey = (key: string) => {
+export const validateActivationKey = (key: string | undefined) => {
   const { data, issues } = validateSchema(activationKeySchema, key);
 
   return {
