@@ -119,7 +119,7 @@ export {
 } from './onprem';
 
 // On-prem only — no hosted equivalent. Needs a conditional export because
-// useImagePullValidation calls it unconditionally (hooks can't be conditional)
+// useImagePullVerification calls it unconditionally (hooks can't be conditional)
 // and the hosted store doesn't include composerApi middleware.
 export const useGetImageExistsQuery = (
   process.env.IS_ON_PREMISE
