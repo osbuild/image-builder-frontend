@@ -24,8 +24,8 @@ jobs:
     tmt_plan: /plans/all/main
     targets:
       - centos-stream-10
-      - fedora-43
       - fedora-44
+      - fedora-45
 
   - job: copr_build
     trigger: pull_request
