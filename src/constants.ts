@@ -188,7 +188,6 @@ export const EPEL_10_REPO_DEFINITION = {
 };
 
 export const DEBOUNCED_SEARCH_WAIT_TIME = 500;
-export const UNIQUE_VALIDATION_DELAY: number = 300;
 
 export const FIRST_BOOT_SERVICE_DATA = btoa(`[Unit]
 Description=Custom first boot script
