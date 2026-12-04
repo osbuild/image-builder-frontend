@@ -526,9 +526,13 @@ export type Fips = {
   /** Enables the system FIPS mode */
   enabled?: boolean | undefined;
 };
+export type Kickstart = {
+  contents: string;
+};
 export type Installer = {
   unattended?: boolean | undefined;
   'sudo-nopasswd'?: string[] | undefined;
+  kickstart?: Kickstart | undefined;
 };
 export type ImportKeys = {
   files?: string[] | undefined;
