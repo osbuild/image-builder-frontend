@@ -594,6 +594,7 @@ export type Distributions =
   | 'fedora-43'
   | 'fedora-44'
   | 'fedora-45'
+  | 'fedora-46'
   | 'hummingbird';
 export type ListResponseMeta = {
   count: number;
