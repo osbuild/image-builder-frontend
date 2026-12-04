@@ -62,6 +62,8 @@ const Release = ({ release }: ReleaseProps) => {
     'fedora-42': 'Fedora 42',
     'fedora-43': 'Fedora 43',
     'fedora-44': 'Fedora 44',
+    'fedora-45': 'Fedora 45',
+    'fedora-46': 'Fedora 46',
     hummingbird: 'Fedora Hummingbird',
   };
 
