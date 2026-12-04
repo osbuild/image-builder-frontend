@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 
+import { imageBuilderApi } from '@/store/api/backend';
 import { initialState } from '@/store/slices/wizard';
 import { clearWithWait, createUser, typeWithWait } from '@/test/testUtils';
 
@@ -166,31 +167,44 @@ describe('Details Component', () => {
       ).toBeInTheDocument();
     });
 
-    test('allows duplicate name in edit mode when editing same blueprint', async () => {
+    test.each([
+      { title: 'allows the edited blueprint to keep its name', collisions: 0 },
+      { title: 'rejects a name shared by another blueprint', collisions: 1 },
+    ])('$title', async ({ collisions }) => {
+      const [editedBlueprint] = duplicateBlueprintsResponse.data;
+      const { id, name } = editedBlueprint;
+      const data = [editedBlueprint];
+      if (collisions > 0) {
+        data.push({ ...editedBlueprint, id: 'another-blueprint-id' });
+      }
+
       fetchMock.mockResponse(
         createFetchHandler({
-          blueprintsResponse: duplicateBlueprintsResponse,
+          blueprintsResponse: {
+            ...duplicateBlueprintsResponse,
+            data,
+            meta: { count: data.length },
+          },
         }),
       );
 
-      // When editing, the blueprintId matches the returned blueprint's id
-      renderDetailsStep({
+      const { store } = renderDetailsStep({
         details: {
           ...initialState.details,
-          blueprintId: 'existing-blueprint-id',
-          blueprint: {
-            ...initialState.details.blueprint,
-            name: 'Existing Blueprint',
-          },
+          blueprintId: id,
+          blueprint: { ...initialState.details.blueprint, name },
         },
       });
 
-      // In edit mode, the same name is allowed since we're editing the same blueprint
-      await screen.findByRole('textbox', { name: /blueprint name/i });
-
-      expect(
-        screen.queryByText(/Blueprint with this name already exists/i),
-      ).not.toBeInTheDocument();
+      await waitFor(() => {
+        const lookup = imageBuilderApi.endpoints.getBlueprints.select({ name })(
+          store.getState(),
+        );
+        expect(lookup.isSuccess).toBe(true);
+        expect(
+          screen.queryAllByText(/Blueprint with this name already exists/i),
+        ).toHaveLength(collisions);
+      });
     });
   });
 

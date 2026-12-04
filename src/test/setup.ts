@@ -53,14 +53,15 @@ vi.mock('@redhat-cloud-services/frontend-components/useChrome', () => ({
   }),
 }));
 
-vi.mock(import('@/constants'), async (importOriginal) => {
-  const mod = await importOriginal(); // type is inferred
-  return {
-    ...mod,
-    // replace some exports
-    UNIQUE_VALIDATION_DELAY: 0,
-  };
-});
+vi.mock(
+  import('@/Components/CreateImageWizard/verification/constants'),
+  async () => {
+    return {
+      // replace some exports
+      VERIFICATION_DELAY: 0,
+    };
+  },
+);
 
 vi.mock('@unleash/proxy-client-react', () => ({
   useUnleashContext: () => vi.fn(),
