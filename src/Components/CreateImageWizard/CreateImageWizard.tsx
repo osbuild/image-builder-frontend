@@ -90,7 +90,10 @@ import { useGetEnvironment } from '@/Utilities/useGetEnvironment';
 
 import CustomWizardFooter from './components/CustomWizardFooter';
 import ReviewWizardFooter from './components/ReviewWizardFooter';
-import { useActivationKeyVerification } from './verification';
+import {
+  useActivationKeyVerification,
+  useImagePullVerification,
+} from './verification';
 
 import DetailsStep from '../CreateImageWizard/steps/Details';
 import FileSystemStep from '../CreateImageWizard/steps/FileSystem';
@@ -110,10 +113,7 @@ import RepeatableBuildStep from '../CreateImageWizard/steps/Snapshot';
 import TimezoneStep from '../CreateImageWizard/steps/Timezone';
 import UserGroupsStep from '../CreateImageWizard/steps/UserGroups';
 import UsersStep from '../CreateImageWizard/steps/Users';
-import {
-  useDetailsValidation,
-  useImagePullValidation,
-} from '../CreateImageWizard/utilities/useValidation';
+import { useDetailsValidation } from '../CreateImageWizard/utilities/useValidation';
 
 const CreateImageWizard = () => {
   const dispatch = useAppDispatch();
@@ -152,7 +152,7 @@ const CreateImageWizard = () => {
 
   // Validation hooks
   const detailsValidation = useDetailsValidation();
-  const imagePullValidation = useImagePullValidation();
+  const imagePullVerification = useImagePullVerification();
   const activationKeyVerification = useActivationKeyVerification();
 
   const hasPendingInputs = useAppSelector(selectHasPendingInputs);
@@ -206,11 +206,13 @@ const CreateImageWizard = () => {
     activationKeyVerification.errors.length > 0 ||
     registrationErrors.length > 0 ||
     contentErrors.length > 0 ||
-    imagePullValidation.disabledNext ||
+    imagePullVerification.errors.length > 0 ||
     hasPendingInputs;
 
+  const isVerificationPending =
+    activationKeyVerification.pending || imagePullVerification.pending;
   const baseSettingsIsPending =
-    !!detailsValidation.isPending || activationKeyVerification.pending;
+    !!detailsValidation.isPending || isVerificationPending;
 
   const advancedSettingsHasErrors =
     filesystemErrors.length > 0 ||
@@ -454,7 +456,7 @@ const CreateImageWizard = () => {
         isBaseSettingsStep ||
         (hasVisitedBaseSettings &&
           !baseSettingsHasErrors &&
-          !activationKeyVerification.pending));
+          !isVerificationPending));
 
     return (
       <WizardNavItem

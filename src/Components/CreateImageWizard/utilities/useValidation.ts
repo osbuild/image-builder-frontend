@@ -6,14 +6,10 @@ import {
 import {
   useGetBlueprintQuery,
   useGetBlueprintsQuery,
-  useGetImageExistsQuery,
-  useGetRegistryAuthStatusQuery,
   useSecuritySummary,
 } from '@/store/api/backend';
-import { IMAGE_REGISTRY_HOST } from '@/store/api/backend/onprem/constants';
 import { useCustomizationRestrictions } from '@/store/api/distributions/hooks';
 import { useAppSelector } from '@/store/hooks';
-import { selectIsOnPremise } from '@/store/slices/env';
 import {
   selectBlueprintDescription,
   selectBlueprintId,
@@ -26,8 +22,6 @@ import {
   selectImageSource,
   selectImageTypes,
   selectIsImageMode,
-  selectIsOfficialImage,
-  selectIsoPayloadReference,
   selectRegistrationSlice,
   selectSystem,
   selectUsersSlice,
@@ -41,7 +35,10 @@ import {
 import useDebounce from '@/Utilities/useDebounce';
 
 import { isBlueprintNameValid } from '../validators';
-import { useActivationKeyVerification } from '../verification';
+import {
+  useActivationKeyVerification,
+  useImagePullVerification,
+} from '../verification';
 
 export type StepValidation = {
   errors: {
@@ -61,7 +58,7 @@ type BlueprintValidation = {
 export function useBlueprintValidation(): BlueprintValidation {
   const blueprintMode = useAppSelector(selectBlueprintMode);
   const details = useDetailsValidation();
-  const imagePull = useImagePullValidation();
+  const imagePull = useImagePullVerification();
   const activationKeyVerification = useActivationKeyVerification();
   const targetEnvironments = useAppSelector(selectImageTypes);
   const isImageMode = useAppSelector(selectIsImageMode);
@@ -113,7 +110,7 @@ export function useBlueprintValidation(): BlueprintValidation {
     activationKeyVerification.blocking ||
     registrationErrors.length > 0 ||
     contentErrors.length > 0 ||
-    imagePull.disabledNext ||
+    imagePull.blocking ||
     cloudErrors.length > 0 ||
     hasPendingInputs;
 
@@ -205,60 +202,3 @@ export function useDetailsValidation(): StepValidation {
     isPending: isUniqueName === null,
   };
 }
-
-export const useImagePullValidation = (): StepValidation => {
-  const isOnPremise = useAppSelector(selectIsOnPremise);
-  const isOfficialImage = useAppSelector(selectIsOfficialImage);
-  const imageSource = useAppSelector(selectImageSource);
-  // Only set when the container installer is selected; the installer
-  // needs its payload container in local storage too.
-  const isoPayloadReference = useAppSelector(selectIsoPayloadReference);
-
-  const { data: imageExists, isLoading } = useGetImageExistsQuery(
-    { reference: imageSource! },
-    { skip: !isOnPremise || !isOfficialImage },
-  );
-  const { data: payloadExists, isLoading: isPayloadLoading } =
-    useGetImageExistsQuery(
-      { reference: isoPayloadReference! },
-      { skip: !isOnPremise || !isOfficialImage || !isoPayloadReference },
-    );
-  const { data: authStatus } = useGetRegistryAuthStatusQuery(undefined, {
-    skip: !isOnPremise || !isOfficialImage,
-  });
-  const isAuthenticated = authStatus?.status === 'authenticated';
-
-  if (!isOnPremise || !isOfficialImage) {
-    return { errors: {}, disabledNext: false };
-  }
-
-  const needsPayload = !!isoPayloadReference;
-
-  if (isLoading || (needsPayload && isPayloadLoading)) {
-    return { errors: {}, disabledNext: true };
-  }
-
-  if (imageExists !== true) {
-    return {
-      errors: {
-        imagePull: isAuthenticated
-          ? 'Bootc container must be pulled before proceeding'
-          : `Bootc container is not in local storage. Log in to ${IMAGE_REGISTRY_HOST} to pull it.`,
-      },
-      disabledNext: true,
-    };
-  }
-
-  if (needsPayload && payloadExists !== true) {
-    return {
-      errors: {
-        imagePull: isAuthenticated
-          ? 'Payload container must be pulled before proceeding'
-          : `Payload container is not in local storage. Log in to ${IMAGE_REGISTRY_HOST} to pull it.`,
-      },
-      disabledNext: true,
-    };
-  }
-
-  return { errors: {}, disabledNext: false };
-};
