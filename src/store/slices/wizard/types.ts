@@ -23,9 +23,10 @@ export type ValidationResult<T = unknown> = {
 };
 
 export type VerificationResult = {
+  pending: boolean;
+  errors: ValidationIssue[];
   // This will be a combination of `isPending` & `errors.length > 0`
   blocking: boolean;
-  errors: ValidationIssue[];
 };
 
 type BlueprintWithImageRequests = BlueprintExportResponse & {
