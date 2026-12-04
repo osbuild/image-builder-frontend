@@ -22,11 +22,14 @@ import { InfoCircleIcon } from '@patternfly/react-icons';
 import { useAddNotification } from '@redhat-cloud-services/frontend-components-notifications/hooks';
 
 import ExternalLinkButton from '@/Components/CreateImageWizard/utilities/ExternalLinkButton';
+import {
+  useActivationKeyVerification,
+  useMergeErrors,
+} from '@/Components/CreateImageWizard/verification';
 import { ACTIVATION_KEYS_URL, CDN_PROD_URL, CDN_STAGE_URL } from '@/constants';
 import {
   useCreateActivationKeysMutation,
   useListActivationKeysQuery,
-  useVerifyActivationKey,
 } from '@/store/api/rhsm';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
@@ -36,8 +39,8 @@ import {
   changeServerUrl,
   selectActivationKey,
   selectRegistrationType,
+  validateActivationKey,
 } from '@/store/slices/wizard';
-import { selectForceShowErrors } from '@/store/slices/wizard/validation/selectors';
 import { getErrorMessage } from '@/Utilities/getErrorMessage';
 import sortfn from '@/Utilities/sortfn';
 import { useGetEnvironment } from '@/Utilities/useGetEnvironment';
@@ -52,7 +55,6 @@ const ActivationKeysList = ({ onErrorChange }: RegistrationProps) => {
 
   const activationKey = useAppSelector(selectActivationKey);
   const registrationType = useAppSelector(selectRegistrationType);
-  const forceShowErrors = useAppSelector(selectForceShowErrors);
 
   const defaultActivationKeyName = crypto.randomUUID();
 
@@ -69,7 +71,13 @@ const ActivationKeysList = ({ onErrorChange }: RegistrationProps) => {
     refetch,
   } = useListActivationKeysQuery();
 
-  const keyStatus = useVerifyActivationKey();
+  const validation = validateActivationKey(activationKey ?? '');
+  const verification = useActivationKeyVerification();
+  const keyError = useMergeErrors(
+    validation.errors,
+    verification.errors,
+    registrationType === 'register-now',
+  );
 
   useEffect(() => {
     onErrorChange(isErrorActivationKeys);
@@ -349,10 +357,8 @@ const ActivationKeysList = ({ onErrorChange }: RegistrationProps) => {
         </Flex>
         <FormHelperText>
           <HelperText>
-            {forceShowErrors && keyStatus !== 'VALID' ? (
-              <HelperTextItem variant='error'>
-                {keyStatus === 'INVALID' && 'Invalid activation key'}
-              </HelperTextItem>
+            {keyError ? (
+              <HelperTextItem variant='error'>{keyError}</HelperTextItem>
             ) : (
               <HelperTextItem>
                 Image Builder provides and defaults to a no-cost activation key
