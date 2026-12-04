@@ -22,6 +22,12 @@ export type ValidationResult<T = unknown> = {
   data?: T | undefined;
 };
 
+export type VerificationResult = {
+  pending: boolean;
+  errors: ValidationIssue[];
+  invalid: boolean;
+};
+
 type BlueprintWithImageRequests = BlueprintExportResponse & {
   image_requests?: ImageRequest[] | undefined;
 };
