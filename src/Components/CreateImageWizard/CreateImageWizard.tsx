@@ -87,7 +87,9 @@ import {
 } from '@/store/slices/wizardModal';
 import { useGetEnvironment } from '@/Utilities/useGetEnvironment';
 
-import CustomWizardFooter from './components/CustomWizardFooter';
+import CustomWizardFooter, {
+  StepStatus,
+} from './components/CustomWizardFooter';
 import ReviewWizardFooter from './components/ReviewWizardFooter';
 import {
   useActivationKeyVerification,
@@ -114,6 +116,21 @@ import TimezoneStep from '../CreateImageWizard/steps/Timezone';
 import UserGroupsStep from '../CreateImageWizard/steps/UserGroups';
 import UsersStep from '../CreateImageWizard/steps/Users';
 import { useDetailsValidation } from '../CreateImageWizard/utilities/useValidation';
+
+export const getStepStatus = ({
+  invalid,
+  pending,
+  unavailable = false,
+}: {
+  invalid: boolean;
+  pending: boolean;
+  unavailable?: boolean;
+}): StepStatus => {
+  if (unavailable) return 'disabled';
+  if (invalid) return 'invalid';
+  if (pending) return 'disabled';
+  return 'ready';
+};
 
 const CreateImageWizard = () => {
   const dispatch = useAppDispatch();
@@ -197,7 +214,7 @@ const CreateImageWizard = () => {
   const localImageSourceSelected =
     isOnPremise && isImageMode && imageSourceType === 'local';
 
-  const baseSettingsHasErrors =
+  const baseSettingsInvalid =
     targetEnvironments.length === 0 ||
     (isImageMode && !imageSource) ||
     cloudErrors.length > 0 ||
@@ -208,12 +225,12 @@ const CreateImageWizard = () => {
     imagePullVerification.errors.length > 0 ||
     hasPendingInputs;
 
-  const isVerificationPending =
-    activationKeyVerification.pending || imagePullVerification.pending;
-  const baseSettingsIsPending =
-    !!detailsValidation.isPending || isVerificationPending;
+  const baseSettingsPending =
+    !!detailsValidation.isPending ||
+    activationKeyVerification.pending ||
+    imagePullVerification.pending;
 
-  const advancedSettingsHasErrors =
+  const advancedSettingsInvalid =
     filesystemErrors.length > 0 ||
     filesystemVerification.errors.length > 0 ||
     systemErrors.length > 0 ||
@@ -455,8 +472,8 @@ const CreateImageWizard = () => {
         step.isVisited ||
         isBaseSettingsStep ||
         (hasVisitedBaseSettings &&
-          !baseSettingsHasErrors &&
-          !isVerificationPending));
+          !baseSettingsInvalid &&
+          !baseSettingsPending));
 
     return (
       <WizardNavItem
@@ -519,14 +536,15 @@ const CreateImageWizard = () => {
           name='Base settings'
           id={WIZARD_STEP_IDS.BASE_SETTINGS}
           navItem={CustomStatusNavItem}
-          status={baseSettingsHasErrors ? 'error' : 'default'}
+          status={baseSettingsInvalid ? 'error' : 'default'}
           footer={
             <CustomWizardFooter
               disableBack={true}
-              disableNext={localImageSourceSelected}
-              hasErrors={baseSettingsHasErrors}
-              isPending={baseSettingsIsPending}
-              isOnPremise={isOnPremise}
+              status={getStepStatus({
+                invalid: baseSettingsInvalid,
+                pending: baseSettingsPending,
+                unavailable: localImageSourceSelected,
+              })}
             />
           }
         >
@@ -577,9 +595,7 @@ const CreateImageWizard = () => {
             restrictions.repositories.shouldHide &&
             restrictions.packages.shouldHide
           }
-          footer={
-            <CustomWizardFooter hasErrors={false} isOnPremise={isOnPremise} />
-          }
+          footer={<CustomWizardFooter status='ready' />}
         >
           <Form onSubmit={handleFormSubmit}>
             <Content>
@@ -603,7 +619,7 @@ const CreateImageWizard = () => {
           name='Advanced settings'
           id={WIZARD_STEP_IDS.ADVANCED_SETTINGS}
           navItem={CustomStatusNavItem}
-          status={advancedSettingsHasErrors ? 'error' : 'default'}
+          status={advancedSettingsInvalid ? 'error' : 'default'}
           isHidden={
             restrictions.filesystem.shouldHide &&
             restrictions.timezone.shouldHide &&
@@ -617,8 +633,10 @@ const CreateImageWizard = () => {
           }
           footer={
             <CustomWizardFooter
-              hasErrors={advancedSettingsHasErrors}
-              isOnPremise={isOnPremise}
+              status={getStepStatus({
+                invalid: advancedSettingsInvalid,
+                pending: filesystemVerification.pending,
+              })}
             />
           }
         >

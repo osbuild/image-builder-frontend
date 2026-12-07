@@ -10,7 +10,8 @@ import useChrome from '@redhat-cloud-services/frontend-components/useChrome';
 import { flushSync } from 'react-dom';
 
 import { AMPLITUDE_MODULE_NAME, WIZARD_STEP_IDS } from '@/constants';
-import { useAppDispatch } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { selectIsOnPremise } from '@/store/slices/env';
 import {
   clearPendingInputs,
   resetForceShowErrors,
@@ -19,39 +20,29 @@ import {
 
 import { scrollToFirstError } from '../utilities/scrollToFirstError';
 
+export type StepStatus = 'ready' | 'invalid' | 'disabled';
+
 type CustomWizardFooterPropType = {
   disableBack?: boolean;
-  disableNext?: boolean;
-  hasErrors: boolean;
-  isPending?: boolean;
+  status: StepStatus;
   beforeNext?: () => boolean;
-  isOnPremise: boolean;
 };
 
 export const CustomWizardFooter = ({
   disableBack,
-  disableNext = false,
-  hasErrors,
-  isPending,
+  status,
   beforeNext,
-  isOnPremise,
 }: CustomWizardFooterPropType) => {
   const { goToNextStep, goToPrevStep, goToStepById, close, activeStep } =
     useWizardContext();
   const { analytics } = useChrome();
   const dispatch = useAppDispatch();
+  const isOnPremise = useAppSelector(selectIsOnPremise);
   const reviewAndFinishBtnID = 'wizard-review-and-finish-btn';
   const cancelBtnID = 'wizard-cancel-btn';
 
-  // While a check is still running there is no error to show, so clicking would
-  // do nothing at all. Disable instead: an enabled button that silently
-  // discards the click is indistinguishable from a broken page, both to a user
-  // and to anything automating one. Real errors keep their enabled button so
-  // that clicking still reveals them.
-  const isWaitingOnValidation = !!isPending && !hasErrors;
-
   const handleNext = () => {
-    if (hasErrors) {
+    if (status === 'invalid') {
       flushSync(() => {
         dispatch(setForceShowErrors());
       });
@@ -65,7 +56,7 @@ export const CustomWizardFooter = ({
   };
 
   const handleReview = () => {
-    if (hasErrors) {
+    if (status === 'invalid') {
       flushSync(() => {
         dispatch(setForceShowErrors());
       });
@@ -105,14 +96,14 @@ export const CustomWizardFooter = ({
         <Button
           variant='secondary'
           onClick={handleNext}
-          isDisabled={disableNext || isWaitingOnValidation}
+          isDisabled={status === 'disabled'}
         >
           Next
         </Button>
         <Button
           variant='primary'
           onClick={handleReview}
-          isDisabled={disableNext || isWaitingOnValidation}
+          isDisabled={status === 'disabled'}
         >
           Review image
         </Button>
