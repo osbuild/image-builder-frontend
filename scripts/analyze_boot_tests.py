@@ -38,8 +38,26 @@ def request_openrouter(path, body=None):
         with build_opener(NoRedirects()).open(request, timeout=120) as response:
             result = json.load(response)
     except HTTPError as error:
+        reason = ""
+        if error.code == 401:
+            try:
+                message = json.load(error)["error"]["message"]
+                # Only print known authentication messages, never arbitrary response data.
+                if message in (
+                    "Invalid API key: this is not an OpenRouter API key",
+                    "No API key in the Authorization header",
+                    "Missing Authentication header",
+                    "Malformed authentication credential",
+                    "API key expired",
+                    "Invalid API key",
+                    "User not found.",
+                    "No cookie auth credentials found",
+                ):
+                    reason = f" ({message})"
+            except (ValueError, KeyError, TypeError):
+                pass
         error.close()
-        raise SystemExit(f"STOP: OpenRouter HTTP {error.code}; no retry or fallback.") from None
+        raise SystemExit(f"STOP: OpenRouter HTTP {error.code} on {path}{reason}; no retry or fallback.") from None
     except (URLError, OSError, ValueError):
         raise SystemExit("STOP: OpenRouter response unavailable or invalid.") from None
     if not isinstance(result, dict) or "error" in result:
