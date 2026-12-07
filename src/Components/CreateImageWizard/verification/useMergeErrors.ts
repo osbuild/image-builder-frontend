@@ -8,16 +8,17 @@ export const useMergeErrors = (
   validationErrors: ValidationIssue[],
   verificationErrors: ValidationIssue[],
   isApplicable = true,
-): string | undefined => {
+) => {
   const forceShowErrors = useAppSelector(selectForceShowErrors);
 
-  if (!forceShowErrors || !isApplicable) {
-    return undefined;
+  if (!isApplicable) {
+    return { errors: [], message: undefined };
   }
 
-  if (validationErrors.length > 0) {
-    return validationErrors[0].message;
-  }
-
-  return verificationErrors[0]?.message;
+  const errors =
+    validationErrors.length > 0 ? validationErrors : verificationErrors;
+  return {
+    errors,
+    message: forceShowErrors ? errors[0]?.message : undefined,
+  };
 };

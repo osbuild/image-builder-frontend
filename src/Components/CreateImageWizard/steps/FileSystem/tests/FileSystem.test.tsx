@@ -992,9 +992,9 @@ describe('FileSystem Component', () => {
       ).toBeEnabled();
     });
 
-    test('shows validation error when size is below OSCAP minimum', async () => {
+    test('shows draft size errors and only commits a valid size', async () => {
       const user = createUser();
-      renderWithOscapPartitions();
+      const { store } = renderWithOscapPartitions();
 
       const table = await screen.findByRole('grid', {
         name: /file system table/i,
@@ -1014,13 +1014,30 @@ describe('FileSystem Component', () => {
         name: /minimum partition size/i,
       });
 
+      const committedSize = () =>
+        getBasicPartitions(store.getState().wizard.filesystem).find(
+          (partition) => partition.mountpoint === '/var',
+        )?.min_size;
+
       await clickWithWait(user, sizeInput);
       await clearWithWait(user, sizeInput);
-      await typeWithWait(user, sizeInput, '1');
+      expect(sizeInput).toHaveAccessibleDescription(
+        /Partition size is required.*Minsize should be positive and non-zero/,
+      );
 
-      expect(
-        await screen.findByText('Minimum size must be at least 5 GiB'),
-      ).toBeInTheDocument();
+      await typeWithWait(user, sizeInput, '1');
+      expect(sizeInput).toHaveAccessibleDescription(
+        /Minimum size must be at least 5 GiB/,
+      );
+      await tabWithWait(user);
+      expect(committedSize()).toBe('5');
+      expect(store.getState().wizard.validation.pendingInputs).toHaveLength(1);
+
+      await clearWithWait(user, sizeInput);
+      await typeWithWait(user, sizeInput, '6{Enter}');
+      expect(committedSize()).toBe('6');
+      expect(sizeInput).not.toHaveAttribute('aria-invalid');
+      expect(store.getState().wizard.validation.pendingInputs).toHaveLength(0);
     });
 
     test('no validation error when size meets OSCAP minimum', async () => {

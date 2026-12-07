@@ -8,25 +8,31 @@ import { createTestStore } from '@/test/testUtils';
 
 import { useMergeErrors } from '..';
 
-const validationErrors = [{ message: 'Required field' }];
+const validationErrors = [
+  { message: 'Required field' },
+  { message: 'Must be positive' },
+];
 const verificationErrors = [{ message: 'Verification failed' }];
 
 test.each([
   {
     name: 'prefers validation errors when both checks fail',
     forceShowErrors: true,
-    expected: 'Required field',
+    expectedErrors: validationErrors,
+    message: 'Required field',
   },
   {
-    name: 'hides errors until they are forced',
+    name: 'keeps blocking issues without forcing the first message to show',
     forceShowErrors: false,
+    expectedErrors: validationErrors,
   },
   {
-    name: 'hides errors for fields that do not apply',
+    name: 'ignores errors for fields that do not apply',
     forceShowErrors: true,
     isApplicable: false,
+    expectedErrors: [],
   },
-])('$name', ({ forceShowErrors, isApplicable, expected }) => {
+])('$name', ({ forceShowErrors, isApplicable, expectedErrors, message }) => {
   const store = createTestStore({
     validation: { ...initialState.validation, forceShowErrors },
   });
@@ -39,5 +45,5 @@ test.each([
     },
   );
 
-  expect(result.current).toBe(expected);
+  expect(result.current).toEqual({ errors: expectedErrors, message });
 });

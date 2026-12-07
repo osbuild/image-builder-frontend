@@ -1,5 +1,3 @@
-import { Filesystem as ApiFilesystem } from '@/store/api/backend';
-
 import {
   createFilesystemSchema,
   FilesystemSlice,
@@ -19,8 +17,6 @@ import { validateList, validateSchema } from '../validators';
 
 export const validateRequiredMinsize = (
   partition: Partition,
-  requiredPartitions: ApiFilesystem[],
-  mode: 'package' | 'image',
 ): ValidationResult<Minsize> => {
   const parsed = validateSchema(requiredMinsizeSchema, partition.min_size);
   const { issues: warnings } = validateSchema(
@@ -28,26 +24,9 @@ export const validateRequiredMinsize = (
     partition.unit,
   );
 
-  // Only disk partitions have the `type` field
-  if ('type' in partition) {
-    return {
-      data: parsed.data,
-      errors: parsed.issues,
-      warnings,
-    };
-  }
-
-  const { filesystemPartitionSchema } = createFilesystemSchema(
-    mode,
-    requiredPartitions,
-  );
-  const { issues } = validateSchema(filesystemPartitionSchema, partition);
-
   return {
     data: parsed.data,
-    errors: issues.filter(
-      (issue) => issue.path && issue.path[0] === 'min_size',
-    ),
+    errors: parsed.issues,
     warnings,
   };
 };
@@ -128,7 +107,6 @@ export const validateMountpointList = (
 export const validateFilesystemSlice = (
   filesystem: FilesystemSlice,
   mode: 'package' | 'image',
-  requiredPartitions: ApiFilesystem[] = [],
   shouldHide: boolean = false,
 ): ValidationResult<FilesystemSlice> => {
   if (shouldHide) {
@@ -137,10 +115,7 @@ export const validateFilesystemSlice = (
     };
   }
 
-  const { filesystemSliceSchema } = createFilesystemSchema(
-    mode,
-    requiredPartitions,
-  );
+  const { filesystemSliceSchema } = createFilesystemSchema(mode);
   const result = validateSchema(filesystemSliceSchema, filesystem);
 
   return {

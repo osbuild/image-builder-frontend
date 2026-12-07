@@ -1,7 +1,5 @@
 import z from 'zod';
 
-import { UNIT_GIB } from '@/constants';
-import { Filesystem as ApiFilesystem } from '@/store/api/backend';
 import { uniqueBy } from '@/store/slices/wizard/utilities';
 
 import {
@@ -14,8 +12,6 @@ import {
   packageModeMountpointSchema,
 } from './mountpoints';
 import { uniqueMountpoints } from './utilities';
-
-import { convertToBytes } from '../utilities';
 
 const automaticSchema = z.object({
   mode: z.literal('automatic'),
@@ -67,36 +63,13 @@ const diskPartitionFieldSchema = z.object({
 
 const filesystemSchemaBuilder = (
   mountpointSchema: z.ZodType<string, string>,
-  requiredPartitions: ApiFilesystem[] = [],
 ) => {
-  const filesystemPartitionSchema = z
-    .object({
-      id: z.string(),
-      mountpoint: mountpointSchema,
-      min_size: requiredMinsizeSchema,
-      unit: unitsSchema,
-    })
-    // NOTE: we need to cross validate mountpoint minsize
-    // against OpenSCAP/Compliance minsizes
-    .superRefine((partition, ctx) => {
-      if (requiredPartitions.length === 0) return;
-
-      const required = requiredPartitions.find(
-        (p) => p.mountpoint === partition.mountpoint,
-      );
-
-      if (
-        required &&
-        required.min_size > convertToBytes(partition.min_size, partition.unit)
-      ) {
-        const minimum = required.min_size / UNIT_GIB;
-        ctx.addIssue({
-          code: 'custom',
-          message: `Minimum size must be at least ${minimum} GiB`,
-          path: ['min_size'],
-        });
-      }
-    });
+  const filesystemPartitionSchema = z.object({
+    id: z.string(),
+    mountpoint: mountpointSchema,
+    min_size: requiredMinsizeSchema,
+    unit: unitsSchema,
+  });
 
   const filesystemPartitionListSchema = z
     .array(filesystemPartitionSchema)
@@ -258,17 +231,10 @@ const filesystemSchemaBuilder = (
   };
 };
 
-export const createFilesystemSchema = (
-  mode: 'package' | 'image',
-  requiredPartitions: ApiFilesystem[] = [],
-) => {
+export const createFilesystemSchema = (mode: 'package' | 'image') => {
   if (mode === 'image') {
-    // image mode doesn't have OpenSCAP/Compliance customizations
     return filesystemSchemaBuilder(imageModeMountpointSchema);
   }
 
-  return filesystemSchemaBuilder(
-    packageModeMountpointSchema,
-    requiredPartitions,
-  );
+  return filesystemSchemaBuilder(packageModeMountpointSchema);
 };
