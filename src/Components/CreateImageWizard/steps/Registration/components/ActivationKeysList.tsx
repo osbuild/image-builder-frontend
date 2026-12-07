@@ -73,7 +73,7 @@ const ActivationKeysList = ({ onErrorChange }: RegistrationProps) => {
 
   const validation = validateActivationKey(activationKey ?? '');
   const verification = useActivationKeyVerification();
-  const keyError = useMergeErrors(
+  const { message: keyError } = useMergeErrors(
     validation.errors,
     verification.errors,
     registrationType === 'register-now',

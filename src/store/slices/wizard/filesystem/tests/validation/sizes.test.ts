@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { UNIT_GIB } from '@/constants';
 import {
   type DiskPartition,
   validateFilesystemSlice,
@@ -44,20 +43,6 @@ const validateDiskMinSize = (minsize: string) =>
     'image',
   );
 
-const validateBasicMinSizeAgainstRequirement = (min_size: string) =>
-  validateFilesystemSlice(
-    {
-      mode: 'basic',
-      filesystem: {
-        partitions: [
-          createBasicPartition({ id: 'root', mountpoint: '/', min_size }),
-        ],
-      },
-    },
-    'package',
-    [{ mountpoint: '/', min_size: 10 * UNIT_GIB }],
-  );
-
 const getIssueDetails = (
   errors: ReturnType<typeof validateFilesystemSlice>['errors'],
 ) => errors.map(({ message, path }) => ({ message, path }));
@@ -87,23 +72,6 @@ describe('filesystem size validation', () => {
           path: ['filesystem', 'partitions', 0, 'min_size'],
         },
       ]);
-    });
-  });
-
-  describe('selected filesystem minimum size', () => {
-    it('rejects an untouched partition below the selected minimum', () => {
-      expect(
-        getIssueDetails(validateBasicMinSizeAgainstRequirement('5').errors),
-      ).toEqual([
-        {
-          message: 'Minimum size must be at least 10 GiB',
-          path: ['filesystem', 'partitions', 0, 'min_size'],
-        },
-      ]);
-    });
-
-    it('accepts a partition at the selected minimum', () => {
-      expect(validateBasicMinSizeAgainstRequirement('10').errors).toEqual([]);
     });
   });
 

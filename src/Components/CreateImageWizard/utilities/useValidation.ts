@@ -1,5 +1,4 @@
 import { WIZARD_STEP_IDS, WizardStepId } from '@/constants';
-import { useSecuritySummary } from '@/store/api/backend';
 import { useCustomizationRestrictions } from '@/store/api/distributions/hooks';
 import { useAppSelector } from '@/store/hooks';
 import {
@@ -28,6 +27,7 @@ import { isBlueprintNameValid } from '../validators';
 import {
   useActivationKeyVerification,
   useBlueprintNameVerification,
+  useFilesystemVerification,
   useImagePullVerification,
 } from '../verification';
 
@@ -51,6 +51,7 @@ export function useBlueprintValidation(): BlueprintValidation {
   const details = useDetailsValidation();
   const imagePull = useImagePullVerification();
   const activationKeyVerification = useActivationKeyVerification();
+  const filesystemVerification = useFilesystemVerification();
   const targetEnvironments = useAppSelector(selectImageTypes);
   const isImageMode = useAppSelector(selectIsImageMode);
   const imageSource = useAppSelector(selectImageSource);
@@ -63,11 +64,9 @@ export function useBlueprintValidation(): BlueprintValidation {
   const { errors: cloudErrors } = validateCloudSlice(cloud);
 
   const filesystem = useAppSelector(selectFilesystemSlice);
-  const { filesystem: requiredFilesystem } = useSecuritySummary();
   const { errors: filesystemErrors } = validateFilesystemSlice(
     filesystem,
     blueprintMode,
-    requiredFilesystem,
     restrictions.filesystem.shouldHide,
   );
 
@@ -107,6 +106,7 @@ export function useBlueprintValidation(): BlueprintValidation {
 
   const advancedSettingsInvalid =
     filesystemErrors.length > 0 ||
+    filesystemVerification.invalid ||
     systemErrors.length > 0 ||
     usersErrors.length > 0 ||
     hasPendingInputs;

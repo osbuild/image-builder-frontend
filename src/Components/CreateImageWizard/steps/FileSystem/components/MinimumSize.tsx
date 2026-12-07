@@ -2,14 +2,16 @@ import React, { useEffect, useState } from 'react';
 
 import { Tooltip } from '@patternfly/react-core';
 
+import {
+  useFilesystemMinimumSizeVerification,
+  useMergeErrors,
+} from '@/Components/CreateImageWizard/verification';
 import { ValidatedTextInput } from '@/Components/ValidatedInputs';
-import { useSecuritySummary } from '@/store/api/backend';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectComplianceType } from '@/store/slices';
 import {
   changePartitionMinSize,
   type Partition,
-  selectBlueprintMode,
   validateRequiredMinsize,
 } from '@/store/slices/wizard';
 
@@ -27,8 +29,10 @@ const MinimumSize = ({
   const dispatch = useAppDispatch();
   const [minsize, setMinsize] = useState(partition.min_size);
   const complianceType = useAppSelector(selectComplianceType);
-  const blueprintMode = useAppSelector(selectBlueprintMode);
-  const { filesystem: requiredFilesystem } = useSecuritySummary();
+  const draft = { ...partition, min_size: minsize };
+  const validation = validateRequiredMinsize(draft);
+  const verification = useFilesystemMinimumSizeVerification(draft);
+  const { errors } = useMergeErrors(validation.errors, verification.errors);
 
   useEffect(() => {
     // Reset the minsize when the partition changes externally.
@@ -52,16 +56,7 @@ const MinimumSize = ({
       value={minsize}
       isDisabled={partition.unit === 'B'}
       onChange={(_, value) => setMinsize(value)}
-      validator={(value) =>
-        validateRequiredMinsize(
-          {
-            ...partition,
-            min_size: value,
-          },
-          requiredFilesystem,
-          blueprintMode,
-        )
-      }
+      validator={() => ({ ...validation, errors })}
       onCommit={(candidate) => {
         if (!candidate) return;
 

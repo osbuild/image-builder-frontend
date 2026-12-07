@@ -34,7 +34,6 @@ import {
   getHostArch,
   getHostDistro,
   useGetBlueprintQuery,
-  useSecuritySummary,
 } from '@/store/api/backend';
 import { useCustomizationRestrictions } from '@/store/api/distributions/hooks';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -92,6 +91,7 @@ import CustomWizardFooter from './components/CustomWizardFooter';
 import ReviewWizardFooter from './components/ReviewWizardFooter';
 import {
   useActivationKeyVerification,
+  useFilesystemVerification,
   useImagePullVerification,
 } from './verification';
 
@@ -154,6 +154,7 @@ const CreateImageWizard = () => {
   const detailsValidation = useDetailsValidation();
   const imagePullVerification = useImagePullVerification();
   const activationKeyVerification = useActivationKeyVerification();
+  const filesystemVerification = useFilesystemVerification();
 
   const hasPendingInputs = useAppSelector(selectHasPendingInputs);
 
@@ -165,11 +166,9 @@ const CreateImageWizard = () => {
   const { errors: cloudErrors } = validateCloudSlice(cloud);
 
   const filesystem = useAppSelector(selectFilesystemSlice);
-  const { filesystem: requiredFilesystem } = useSecuritySummary();
   const { errors: filesystemErrors } = validateFilesystemSlice(
     filesystem,
     blueprintMode,
-    requiredFilesystem,
     restrictions.filesystem.shouldHide,
   );
 
@@ -216,6 +215,7 @@ const CreateImageWizard = () => {
 
   const advancedSettingsHasErrors =
     filesystemErrors.length > 0 ||
+    filesystemVerification.errors.length > 0 ||
     systemErrors.length > 0 ||
     userErrors.length > 0 ||
     hasPendingInputs;
