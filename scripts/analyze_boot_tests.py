@@ -299,6 +299,7 @@ def analyze_results(artifacts, prompt, run_url, input_limit, output_limit):
     request_body = {
         "model": MODEL,
         "messages": messages,
+        "response_format": {"type": "json_object"},
         "max_tokens": output_limit,
         "reasoning": {"enabled": False},
         "stream": False,
@@ -306,6 +307,7 @@ def analyze_results(artifacts, prompt, run_url, input_limit, output_limit):
         "provider": {
             "only": ["nvidia"],
             "allow_fallbacks": False,
+            "require_parameters": True,
             "max_price": {"prompt": 0, "completion": 0, "request": 0, "image": 0},
         },
     }
