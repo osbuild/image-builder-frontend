@@ -61,7 +61,6 @@ import {
   selectContentSlice,
   selectDistribution,
   selectFilesystemSlice,
-  selectHasPendingInputs,
   selectImageSource,
   selectImageSourceType,
   selectImageTypes,
@@ -91,11 +90,7 @@ import CustomWizardFooter, {
   StepStatus,
 } from './components/CustomWizardFooter';
 import ReviewWizardFooter from './components/ReviewWizardFooter';
-import {
-  useActivationKeyVerification,
-  useFilesystemVerification,
-  useImagePullVerification,
-} from './verification';
+import { useWizardVerification } from './verification';
 
 import DetailsStep from '../CreateImageWizard/steps/Details';
 import FileSystemStep from '../CreateImageWizard/steps/FileSystem';
@@ -169,11 +164,7 @@ const CreateImageWizard = () => {
 
   // Validation hooks
   const detailsValidation = useDetailsValidation();
-  const imagePullVerification = useImagePullVerification();
-  const activationKeyVerification = useActivationKeyVerification();
-  const filesystemVerification = useFilesystemVerification();
-
-  const hasPendingInputs = useAppSelector(selectHasPendingInputs);
+  const verification = useWizardVerification();
 
   const { restrictions } = useCustomizationRestrictions({
     selectedImageTypes: targetEnvironments,
@@ -219,23 +210,18 @@ const CreateImageWizard = () => {
     (isImageMode && !imageSource) ||
     cloudErrors.length > 0 ||
     detailsValidation.disabledNext ||
-    activationKeyVerification.errors.length > 0 ||
+    verification.base.invalid ||
     registrationErrors.length > 0 ||
-    contentErrors.length > 0 ||
-    imagePullVerification.errors.length > 0 ||
-    hasPendingInputs;
+    contentErrors.length > 0;
 
   const baseSettingsPending =
-    !!detailsValidation.isPending ||
-    activationKeyVerification.pending ||
-    imagePullVerification.pending;
+    !!detailsValidation.isPending || verification.base.pending;
 
   const advancedSettingsInvalid =
     filesystemErrors.length > 0 ||
-    filesystemVerification.errors.length > 0 ||
+    verification.advanced.invalid ||
     systemErrors.length > 0 ||
-    userErrors.length > 0 ||
-    hasPendingInputs;
+    userErrors.length > 0;
 
   useEffect(() => {
     const hasUrlParams =
@@ -635,7 +621,7 @@ const CreateImageWizard = () => {
             <CustomWizardFooter
               status={getStepStatus({
                 invalid: advancedSettingsInvalid,
-                pending: filesystemVerification.pending,
+                pending: verification.advanced.pending,
               })}
             />
           }

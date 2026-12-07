@@ -8,7 +8,6 @@ import {
   selectCloudSlice,
   selectContentSlice,
   selectFilesystemSlice,
-  selectHasPendingInputs,
   selectImageSource,
   selectImageTypes,
   selectIsImageMode,
@@ -25,10 +24,8 @@ import {
 
 import { isBlueprintNameValid } from '../validators';
 import {
-  useActivationKeyVerification,
   useBlueprintNameVerification,
-  useFilesystemVerification,
-  useImagePullVerification,
+  useWizardVerification,
 } from '../verification';
 
 export type StepValidation = {
@@ -49,9 +46,7 @@ type BlueprintValidation = {
 export function useBlueprintValidation(): BlueprintValidation {
   const blueprintMode = useAppSelector(selectBlueprintMode);
   const details = useDetailsValidation();
-  const imagePull = useImagePullVerification();
-  const activationKeyVerification = useActivationKeyVerification();
-  const filesystemVerification = useFilesystemVerification();
+  const verification = useWizardVerification();
   const targetEnvironments = useAppSelector(selectImageTypes);
   const isImageMode = useAppSelector(selectIsImageMode);
   const imageSource = useAppSelector(selectImageSource);
@@ -90,26 +85,21 @@ export function useBlueprintValidation(): BlueprintValidation {
   const contentSlice = useAppSelector(selectContentSlice);
   const { errors: contentErrors } = validateContentSlice(contentSlice);
 
-  const hasPendingInputs = useAppSelector(selectHasPendingInputs);
-
   const baseSettingsInvalid =
     targetEnvironments.length === 0 ||
     (isImageMode && !imageSource) ||
     details.disabledNext ||
     details.isPending ||
-    activationKeyVerification.invalid ||
+    verification.base.invalid ||
     registrationErrors.length > 0 ||
     contentErrors.length > 0 ||
-    imagePull.invalid ||
-    cloudErrors.length > 0 ||
-    hasPendingInputs;
+    cloudErrors.length > 0;
 
   const advancedSettingsInvalid =
     filesystemErrors.length > 0 ||
-    filesystemVerification.invalid ||
+    verification.advanced.invalid ||
     systemErrors.length > 0 ||
-    usersErrors.length > 0 ||
-    hasPendingInputs;
+    usersErrors.length > 0;
 
   const isValid = !baseSettingsInvalid && !advancedSettingsInvalid;
 
