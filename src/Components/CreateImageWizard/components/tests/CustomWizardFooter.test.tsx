@@ -15,9 +15,7 @@ const renderFooter = (
       <WizardStep
         name='Test step'
         id='test-step'
-        footer={
-          <CustomWizardFooter hasErrors={false} isOnPremise={true} {...props} />
-        }
+        footer={<CustomWizardFooter status='ready' {...props} />}
       >
         Step content
       </WizardStep>
@@ -33,8 +31,8 @@ describe('CustomWizardFooter', () => {
     expect(screen.getByRole('button', { name: 'Review image' })).toBeEnabled();
   });
 
-  test('Next and Review image are disabled when disableNext is set', async () => {
-    renderFooter({ disableNext: true });
+  test('Next and Review image are disabled when status is disabled', async () => {
+    renderFooter({ status: 'disabled' });
 
     expect(await screen.findByRole('button', { name: 'Next' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Review image' })).toBeDisabled();
@@ -49,7 +47,7 @@ describe('CustomWizardFooter', () => {
         <WizardStep
           name='Current step'
           id='current-step'
-          footer={<CustomWizardFooter hasErrors={false} isOnPremise />}
+          footer={<CustomWizardFooter status='ready' />}
         >
           Current step
         </WizardStep>
