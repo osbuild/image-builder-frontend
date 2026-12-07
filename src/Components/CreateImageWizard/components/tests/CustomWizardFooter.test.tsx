@@ -38,6 +38,19 @@ describe('CustomWizardFooter', () => {
     expect(screen.getByRole('button', { name: 'Review image' })).toBeDisabled();
   });
 
+  test.each(['Next', 'Review image'])(
+    '%s reveals blocking issues when status is invalid',
+    async (name) => {
+      const { store } = renderFooter({ status: 'invalid' });
+
+      const button = await screen.findByRole('button', { name });
+      expect(button).toBeEnabled();
+      fireEvent.click(button);
+
+      expect(store.getState().wizard.validation.forceShowErrors).toBe(true);
+    },
+  );
+
   test('Back clears pending inputs', async () => {
     const { store } = renderWithRedux(
       <Wizard startIndex={2}>

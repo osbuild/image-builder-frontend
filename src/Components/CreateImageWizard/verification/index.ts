@@ -7,3 +7,4 @@ export {
   useFilesystemVerification,
 } from './useFilesystemVerification';
 export { useImagePullVerification } from './useImagePullVerification';
+export { useWizardVerification } from './useWizardVerification';
