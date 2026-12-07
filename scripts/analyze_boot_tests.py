@@ -321,19 +321,27 @@ def save_report(result, run_url):
     try:
         choices = result["choices"]
         if len(choices) != 1:
-            raise ValueError()
+            raise ValueError("Expected exactly one model response")
         choice = choices[0]
         if choice["finish_reason"] != "stop":
-            raise ValueError()
+            raise ValueError("Model response did not finish normally")
         report = json.loads(choice["message"]["content"])
         classification = report["classification"]
         text = report["report"]
-        if classification not in CLASSIFICATIONS or not isinstance(text, str):
-            raise ValueError()
-        if run_url not in text or len(text.encode()) > 39_000:
-            raise ValueError()
-    except (KeyError, TypeError, ValueError):
-        raise SystemExit("STOP: Incomplete or invalid report; nothing will be posted.") from None
+        if classification not in CLASSIFICATIONS:
+            raise ValueError("Report classification is not one of the allowed values")
+        if not isinstance(text, str):
+            raise ValueError("Report must be text")
+        if run_url not in text:
+            raise ValueError("Report is missing the supplied GitHub run URL")
+        if len(text.encode()) > 39_000:
+            raise ValueError("Report exceeds 39,000 bytes")
+    except json.JSONDecodeError:
+        raise SystemExit("STOP: Model response is not valid JSON; nothing will be posted.") from None
+    except (KeyError, TypeError):
+        raise SystemExit("STOP: Model response has missing fields or incorrect field types; nothing will be posted.") from None
+    except ValueError as error:
+        raise SystemExit(f"STOP: {error}; nothing will be posted.") from None
 
     output = Path("boot-test-reports")
     output.mkdir()  # Refuse to reuse stale reports.

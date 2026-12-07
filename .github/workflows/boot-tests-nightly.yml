@@ -274,7 +274,7 @@ jobs:
           JOB_ID=$(gh api "repos/${{ github.repository }}/actions/runs/${RUN_ID}/jobs" \
             --jq '.jobs[] | select(.name == "boot-tests") | .id')
           if [ -n "$JOB_ID" ]; then
-            gh api "repos/${{ github.repository }}/actions/jobs/${JOB_ID}/logs" > ci-logs.txt
+            gh api --allow-escape-sequences "repos/${{ github.repository }}/actions/jobs/${JOB_ID}/logs" > ci-logs.txt
           else
             echo "Could not find boot-tests job" > ci-logs.txt
           fi
