@@ -4,6 +4,8 @@ React/TypeScript frontend for console.redhat.com, also built as an on-premises C
 
 Before changing store code, how components consume store state/APIs, or API generation (`api/`), read [src/store/AGENTS.md](src/store/AGENTS.md) for architecture and code-generation rules. Do not assume nested guidance is loaded automatically.
 
+Before changing wizard validation, verification, or how either affects navigation, read the [wizard verification guidance](src/Components/CreateImageWizard/verification/AGENTS.md).
+
 ## Commands
 
 ```bash
