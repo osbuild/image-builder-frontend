@@ -8,6 +8,7 @@ import { parseComplianceFromRequest } from './compliance';
 import { parseContentFromRequest } from './content';
 import { parseDetailsFromRequest } from './details';
 import { parseFilesystemFromRequest } from './filesystem';
+import { parseInstallerFromRequest } from './installer';
 import { parseOutputFromRequest } from './output';
 import { parseRegistrationFromRequest } from './registration';
 import type { WizardState } from './slice';
@@ -22,6 +23,7 @@ export const parseStateFromRequest = (
   system: parseSystemFromRequest(request),
   users: parseUsersFromRequest(request),
   filesystem: parseFilesystemFromRequest(request),
+  installer: parseInstallerFromRequest(request),
   compliance: parseComplianceFromRequest(request),
   content: parseContentFromRequest(request),
   output: parseOutputFromRequest(request),
