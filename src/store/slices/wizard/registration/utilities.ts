@@ -1,5 +1,5 @@
 import { jwtDecode } from 'jwt-decode';
-import { pem, pki } from 'node-forge';
+import forge from 'node-forge';
 import z from 'zod';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -10,7 +10,7 @@ export const decodeCertificateString = (
   ctx: z.RefinementCtx,
 ) => {
   try {
-    const blocks = pem.decode(certificate);
+    const blocks = forge.pem.decode(certificate);
 
     // so we get to the catch block
     if (blocks.length === 0) throw new Error();
@@ -27,7 +27,7 @@ export const decodeCertificateString = (
 };
 
 export const checkPemBlocks = (
-  blocks: pem.ObjectPEM[],
+  blocks: forge.pem.ObjectPEM[],
   ctx: z.RefinementCtx,
 ) => {
   for (const [index, block] of blocks.entries()) {
@@ -42,12 +42,14 @@ export const checkPemBlocks = (
 };
 
 export const normalizeCertificates = (
-  blocks: pem.ObjectPEM[],
+  blocks: forge.pem.ObjectPEM[],
   ctx: z.RefinementCtx,
 ) => {
   try {
     return blocks.map((block) =>
-      pki.certificateToPem(pki.certificateFromPem(pem.encode(block))),
+      forge.pki.certificateToPem(
+        forge.pki.certificateFromPem(forge.pem.encode(block)),
+      ),
     );
   } catch {
     ctx.addIssue({
