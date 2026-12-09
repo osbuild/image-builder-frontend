@@ -19,8 +19,9 @@ const mapUsers = createSelector([selectUsers], (users) => {
       const result: ApiUser = {
         name: user.name,
       };
-      if (user.uid !== undefined) {
-        result.uid = user.uid;
+      const uid = user.uid?.trim();
+      if (uid) {
+        result.uid = Number(uid);
       }
       if (user.password) {
         result.password = user.password;
