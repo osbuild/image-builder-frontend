@@ -929,7 +929,12 @@ export type Fips = {
   /** Enables the system FIPS mode */
   enabled?: boolean | undefined;
 };
+export type Kickstart = {
+  /** Raw kickstart content */
+  contents: string;
+};
 export type Installer = {
+  kickstart?: Kickstart | undefined;
   /** Create a kickstart file for a fully automated installation
    */
   unattended?: boolean | undefined;
