@@ -7,17 +7,15 @@ import {
   userSchema,
   usersSliceSchema,
   usersSliceWarningSchema,
-  userUidInputSchema,
+  userUidSchema,
 } from './schemas';
 import type { Group, GroupInput, User, UsersSlice } from './types';
 
 import type { ValidationResult } from '../types';
 import { validateList, validateSchema } from '../validators';
 
-export const validateUserUidInput = (
-  uid?: string,
-): ValidationResult<number> => {
-  const result = validateSchema(userUidInputSchema, uid);
+export const validateUserUid = (uid?: string) => {
+  const result = validateSchema(userUidSchema, uid);
 
   return {
     data: result.data,

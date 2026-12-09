@@ -56,7 +56,7 @@ describe('user reducers', () => {
   describe('upsertUser', () => {
     it('should clear uid when it is explicitly undefined', () => {
       const state = createUserState([
-        createDefaultUser({ name: 'admin', uid: 1001 }),
+        createDefaultUser({ name: 'admin', uid: '1001' }),
       ]);
 
       const result = wizardReducer(

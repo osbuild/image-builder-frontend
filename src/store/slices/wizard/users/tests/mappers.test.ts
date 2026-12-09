@@ -40,7 +40,7 @@ describe('mapUsersCustomizations', () => {
         users: [
           {
             name: 'admin',
-            uid: 1001,
+            uid: '1001',
             groups: [],
             hasPassword: false,
           },
@@ -55,7 +55,7 @@ describe('mapUsersCustomizations', () => {
         users: [
           {
             name: 'root',
-            uid: 0,
+            uid: '0',
             groups: [],
             hasPassword: false,
           },

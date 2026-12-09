@@ -11,7 +11,6 @@ import {
 import {
   User,
   validateUserInput,
-  validateUserUidInput,
   ValidationResult,
 } from '@/store/slices/wizard';
 
@@ -37,7 +36,7 @@ type UserDraft = {
 
 const createDraft = (user?: User): UserDraft => ({
   name: user?.name ?? emptyUser.name,
-  uid: String(user?.uid ?? ''),
+  uid: user?.uid ?? emptyUser.uid,
   password: user?.password ?? emptyUser.password,
   ssh_key: user?.ssh_key ?? emptyUser.ssh_key,
   groups: user?.groups ?? emptyUser.groups,
@@ -80,17 +79,8 @@ const UserRow = ({
     field: 'name' | 'uid' | 'password' | 'ssh_key' | 'groups',
     groups: string[] = draft.groups,
   ) => {
-    const uidParsed = validateUserUidInput(draft.uid);
-
-    if (field === 'uid' && uidParsed.errors.length > 0) {
-      return {
-        errors: uidParsed.errors,
-      };
-    }
-
     const candidate = {
       ...draft,
-      uid: uidParsed.errors.length > 0 ? user?.uid : uidParsed.data,
       groups,
     };
     const parsed = validateUserInput(candidate);

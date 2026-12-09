@@ -111,7 +111,7 @@ describe('Users Component', () => {
       });
       await typeWithWait(user, uidInput, '1500{Enter}');
 
-      expect(store.getState().wizard.users.users[0].uid).toBe(1500);
+      expect(store.getState().wizard.users.users[0].uid).toBe('1500');
     });
 
     test('pressing Enter in password input does not trigger page reload', async () => {

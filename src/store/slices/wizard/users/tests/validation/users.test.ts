@@ -70,7 +70,7 @@ describe('user validation', () => {
 
     it('rejects duplicate user ids', () => {
       const { errors } = validateUserList(
-        [getUser('admin', { uid: 1001 }), getUser('deploy', { uid: 1001 })],
+        [getUser('admin', { uid: '1001' }), getUser('deploy', { uid: '1001' })],
         [],
       );
 
