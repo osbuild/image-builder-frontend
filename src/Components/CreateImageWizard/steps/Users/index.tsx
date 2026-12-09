@@ -7,6 +7,7 @@ import { useAppSelector } from '@/store/hooks';
 import { selectIsOnPremise } from '@/store/slices/env';
 
 import UserInfo from './components/UserInfo';
+import { Users } from './components/Users';
 
 type UsersStepProps = {
   attemptedNext?: boolean | undefined;
@@ -37,7 +38,8 @@ const UsersStep = ({ attemptedNext }: UsersStepProps) => {
           )}
         </Content>
       </Content>
-      <UserInfo attemptedNext={attemptedNext} />
+      {false && <UserInfo attemptedNext={attemptedNext} />}
+      <Users />
     </>
   );
 };
