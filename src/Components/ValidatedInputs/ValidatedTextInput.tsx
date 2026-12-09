@@ -25,7 +25,8 @@ type ValidatedTextInputProps<T> = Omit<
   value: string;
   ariaLabel: string;
   validator: (value: string) => ValidationResult<T>;
-  onCommit: (data: T | undefined) => void;
+  onCommit?: (data: T | undefined) => void;
+  onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
   // Keep stable while mounted; visibility state initializes from this value.
   kind?: 'text' | 'password';
   helperText?: React.ReactNode;
@@ -46,6 +47,7 @@ export const ValidatedTextInput = <T,>({
   handleClear,
   clearButtonAriaLabel = 'Clear input',
   isDisabled = false,
+  onBlur,
   onChange,
   onFocus,
   inputProps,
@@ -66,8 +68,13 @@ export const ValidatedTextInput = <T,>({
   const showValidationErrors = !isPristine || showErrors;
   const displayedErrors = showValidationErrors ? errors : [];
 
-  const handleBlur = () => {
+  const handleBlur = (event: React.FocusEvent<HTMLInputElement>) => {
     setIsPristine(false);
+    if (!onCommit) {
+      onBlur?.(event);
+      dispatch(removePendingInput(helperTextId));
+      return;
+    }
 
     const result = validator(value);
     // NOTE: A duplicate is a conflict between committed values, not a bad value.
@@ -111,9 +118,9 @@ export const ValidatedTextInput = <T,>({
             }
             onChange?.(event, nextValue);
           }}
-          onBlur={() => {
+          onBlur={(event) => {
             setHideText(kind === 'password');
-            handleBlur();
+            handleBlur(event);
           }}
           inputProps={{
             ...inputProps,
