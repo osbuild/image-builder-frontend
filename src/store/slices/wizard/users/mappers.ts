@@ -17,7 +17,7 @@ const mapUsers = createSelector([selectUsers], (users) => {
     )
     .map((user: User) => {
       const result: ApiUser = {
-        name: user.name,
+        name: user.name.trim(),
       };
       const uid = user.uid?.trim();
       if (uid) {
@@ -27,7 +27,7 @@ const mapUsers = createSelector([selectUsers], (users) => {
         result.password = user.password;
       }
       if (user.ssh_key) {
-        result.ssh_key = user.ssh_key;
+        result.ssh_key = user.ssh_key.trim();
       }
       if (user.groups.length > 0) {
         result.groups = user.groups;
