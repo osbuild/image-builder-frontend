@@ -13,10 +13,13 @@ export const validateSchema = <Output, Input = Output>(
 
   return {
     issues: result.error.issues.map((i): ValidationIssue => {
-      if (i.code === 'custom' && i.params?.type === 'duplicate') {
+      if (
+        i.code === 'custom' &&
+        (i.params?.type === 'duplicate' || i.params?.type === 'conflict')
+      ) {
         return {
           message: i.message,
-          kind: 'duplicate',
+          kind: i.params.type,
           value: i.params.value,
           path: i.path,
         };
@@ -43,10 +46,13 @@ export const validateList = <T>(
 
   return {
     issues: result.error.issues.map((i): ValidationIssue => {
-      if (i.code === 'custom' && i.params?.type === 'duplicate') {
+      if (
+        i.code === 'custom' &&
+        (i.params?.type === 'duplicate' || i.params?.type === 'conflict')
+      ) {
         return {
           message: i.message,
-          kind: 'duplicate',
+          kind: i.params.type,
           value: i.params.value,
           path: i.path,
         };
