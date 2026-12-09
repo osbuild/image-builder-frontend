@@ -79,13 +79,19 @@ export const userUidSchema = z
 
 export const userNameSchema = z
   .string()
-  .max(32, 'User name must be 32 characters or fewer')
-  .regex(/^(?!\d+$)/, 'User name cannot only contain numbers')
-  .regex(
-    // TODO: we could probably break this down even further
-    // and make the errors more atomic
-    /^[a-zA-Z0-9][a-zA-Z0-9_.-]*[a-zA-Z0-9_$]$/,
-    'Invalid user name format',
+  .trim()
+  .min(1, 'User name is required')
+  .pipe(
+    z
+      .string()
+      .max(32, 'User name must be 32 characters or fewer')
+      .regex(/^(?!\d+$)/, 'User name cannot only contain numbers')
+      .regex(
+        // TODO: we could probably break this down even further
+        // and make the errors more atomic
+        /^[a-zA-Z0-9][a-zA-Z0-9_.-]*[a-zA-Z0-9_$]$/,
+        'Invalid user name format',
+      ),
   );
 
 const encryptedPasswordSchema = z
@@ -128,6 +134,7 @@ export const sshKeySchema = z.union([
   z.literal(''),
   z
     .string()
+    .trim()
     .regex(
       // Key types: ssh-rsa, ssh-dss, ssh-ed25519, or ecdsa-sha2-nistp(256|384|521).
       /^(ssh-rsa|ssh-dss|ssh-ed25519|ecdsa-sha2-nistp(?:256|384|521))\s/,
@@ -159,6 +166,7 @@ export const userSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['groups'],
+        params: { type: 'conflict', value: user.name },
         message: 'User cannot be a member of a group with the same name',
       });
     }
@@ -174,7 +182,7 @@ export const userListSchema = z
     }),
   );
 
-const uidWarningSchema = z
+export const uidWarningSchema = z
   .string()
   .trim()
   .refine((value) => {
@@ -219,10 +227,7 @@ export const usersSliceWarningSchema = z
       if (unknownGroups.length > 0) {
         ctx.addIssue({
           code: 'custom',
-          // NOTE: we are just returning the user index here to make
-          // essentially, this is a user validation but we are checking
-          // the user group lists against the list of known groups
-          path: [index, 'groups'],
+          path: ['users', index, 'groups'],
           message: `User assigned to undefined group(s): ${unknownGroups.join(', ')}. Ensure these groups exist on the system through a package or define them in the 'Groups' section above.`,
         });
       }
