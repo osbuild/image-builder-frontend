@@ -11,7 +11,7 @@ import { isEmptyUser, selectForceShowErrors } from '@/store/slices';
 
 import { type UserProps } from './types';
 
-export const UserHeader = ({ user, issues }: Omit<UserProps, 'onRemove'>) => {
+export const UserHeader = ({ user, issues }: UserProps) => {
   const showErrors = useAppSelector(selectForceShowErrors);
 
   return (
