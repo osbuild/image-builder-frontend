@@ -6,14 +6,9 @@ import { CustomizationLabels } from '@/Components/sharedComponents/Customization
 import { useAppSelector } from '@/store/hooks';
 import { selectIsOnPremise } from '@/store/slices/env';
 
-import UserInfo from './components/UserInfo';
 import { Users } from './components/Users';
 
-type UsersStepProps = {
-  attemptedNext?: boolean | undefined;
-};
-
-const UsersStep = ({ attemptedNext }: UsersStepProps) => {
+const UsersStep = () => {
   const isOnPremise = useAppSelector(selectIsOnPremise);
   return (
     <>
@@ -38,7 +33,6 @@ const UsersStep = ({ attemptedNext }: UsersStepProps) => {
           )}
         </Content>
       </Content>
-      {false && <UserInfo attemptedNext={attemptedNext} />}
       <Users />
     </>
   );
