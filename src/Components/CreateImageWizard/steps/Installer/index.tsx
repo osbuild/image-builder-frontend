@@ -2,6 +2,8 @@ import React from 'react';
 
 import { Content, Title } from '@patternfly/react-core';
 
+import UnattendedSwitch from './components/UnattendedSwitch';
+
 const InstallerStep = () => {
   return (
     <>
@@ -13,6 +15,7 @@ const InstallerStep = () => {
           Configure installer options for your image.
         </Content>
       </Content>
+      <UnattendedSwitch />
     </>
   );
 };
