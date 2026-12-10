@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 
 import { initialState } from '@/store/slices/wizard';
 import {
@@ -43,16 +43,10 @@ describe('Users Component', () => {
         screen.getAllByRole('button', { name: 'Remove user' })[1],
       );
 
-      let dialog = screen.getByRole('dialog');
+      await clickWithWait(user, screen.getByRole('button', { name: 'Cancel' }));
       expect(
-        within(dialog).getByText('Remove user seconduser?'),
-      ).toBeInTheDocument();
-      expect(screen.getAllByRole('dialog')).toHaveLength(1);
-
-      await clickWithWait(
-        user,
-        within(dialog).getByRole('button', { name: 'Cancel' }),
-      );
+        screen.queryByRole('button', { name: 'Remove user confirmation' }),
+      ).not.toBeInTheDocument();
       expect(
         store.getState().wizard.users.users.map(({ name }) => name),
       ).toEqual(['firstuser', 'seconduser']);
@@ -61,10 +55,9 @@ describe('Users Component', () => {
         user,
         screen.getAllByRole('button', { name: 'Remove user' })[1],
       );
-      dialog = screen.getByRole('dialog');
       await clickWithWait(
         user,
-        within(dialog).getByRole('button', { name: 'Remove user' }),
+        screen.getByRole('button', { name: 'Remove user confirmation' }),
       );
 
       expect(

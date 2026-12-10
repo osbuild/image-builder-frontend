@@ -51,10 +51,10 @@ test('Create a blueprint with Users customization', async ({
     name: 'Remove user',
     exact: true,
   });
-  const confirmRemoval = frame
-    .getByRole('dialog')
-    .filter({ hasText: /Remove user .*\?/ })
-    .getByRole('button', { name: 'Remove user', exact: true });
+  const confirmRemoval = frame.getByRole('button', {
+    name: 'Remove user confirmation',
+    exact: true,
+  });
 
   await test.step('Open Wizard', async () => {
     await openWizard(frame);
@@ -367,7 +367,6 @@ test('Create a blueprint with Users customization', async ({
 
   await test.step('Confirm removal of both populated and empty users', async () => {
     await removeButtons.last().click();
-    await expect(frame.getByText('Remove user poweruser?')).toBeVisible();
     await confirmRemoval.click();
     await expect(frame.getByText('poweruser', { exact: true })).toBeHidden();
 
