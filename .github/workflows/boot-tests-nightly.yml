@@ -124,7 +124,7 @@ jobs:
           FRONTEND: ${{ vars.SLACK_FRONTEND_CHANNEL_ID }}
 
   # Post success/failure notifications to Slack.
-  # Isolated from Claude analysis — secrets here are NOT accessible to the analyze-failures job.
+  # Isolated from AI analysis — secrets here are NOT accessible to the analyze-failures job.
   # Uses a matrix to post to all target channels without duplicating steps.
   notify-slack:
     runs-on: ubuntu-latest
@@ -219,9 +219,9 @@ jobs:
                       type: mrkdwn
                       text: "<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/ | :stars: Nightly boot test run>: ~*FAILED*~ *PASSED on retry* :partymeow:"
 
-  # Analyze test failures with Claude Code (via Vertex AI) — only on first run, not reruns
-  # SECURITY: This job only has Vertex AI secrets — no Slack tokens, no other credentials.
-  # Claude runs here and cannot access secrets from other jobs.
+  # Analyze failures using a free OpenRouter endpoint — only on first run, not reruns.
+  # The analysis step has only the OpenRouter key; GitHub tokens are scoped to downloads.
+  # One request summarizes test artifacts; Slack credentials remain in separate jobs.
   analyze-failures:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -238,6 +238,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Download test results JSON
         uses: actions/download-artifact@v8
@@ -248,8 +250,17 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
         continue-on-error: true # Fallback for runs before JSON reporter was added
 
+      - name: Check test results JSON
+        id: check-results
+        run: |
+          if python3 scripts/analyze_boot_tests.py --check-json; then
+            echo "usable=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "usable=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Download playwright report (fallback)
-        if: ${{ hashFiles('test-results.json') == '' }}
+        if: ${{ steps.check-results.outputs.usable != 'true' }}
         uses: actions/download-artifact@v8
         with:
           name: playwright-report
@@ -263,7 +274,7 @@ jobs:
           JOB_ID=$(gh api "repos/${{ github.repository }}/actions/runs/${RUN_ID}/jobs" \
             --jq '.jobs[] | select(.name == "boot-tests") | .id')
           if [ -n "$JOB_ID" ]; then
-            gh api "repos/${{ github.repository }}/actions/jobs/${JOB_ID}/logs" > ci-logs.txt
+            gh api --allow-escape-sequences "repos/${{ github.repository }}/actions/jobs/${JOB_ID}/logs" > ci-logs.txt
           else
             echo "Could not find boot-tests job" > ci-logs.txt
           fi
@@ -272,30 +283,11 @@ jobs:
           RUN_ID: ${{ github.event.inputs.run_id || github.run_id }}
         continue-on-error: true
 
-      - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code
-
-      - name: Set up GCP credentials
-        run: |
-          echo '${{ secrets.ANTHROPIC_VERTEX_CREDENTIALS }}' > /tmp/gcp-credentials.json
-
       - name: Analyze test failures
-        run: |
-          mkdir -p boot-test-reports
-          cat boot-test-instructions.md > /tmp/prompt.md
-          echo "" >> /tmp/prompt.md
-          echo "The GitHub Actions run URL is: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/" >> /tmp/prompt.md
-          echo "This is attempt ${{ github.run_attempt }}." >> /tmp/prompt.md
-          cat /tmp/prompt.md | claude --print --verbose \
-            --output-format stream-json \
-            --model "${MODEL:-claude-sonnet-4-6}" \
-            --allowedTools "Read,Glob,Grep,Write" \
-            --disallowedTools "Bash,Agent,WebFetch,WebSearch,Edit,NotebookEdit"
+        run: python3 scripts/analyze_boot_tests.py
         env:
-          CLAUDE_CODE_USE_VERTEX: "1"
-          CLOUD_ML_REGION: us-east5
-          ANTHROPIC_VERTEX_PROJECT_ID: ${{ secrets.ANTHROPIC_VERTEX_PROJECT_ID }}
-          GOOGLE_APPLICATION_CREDENTIALS: /tmp/gcp-credentials.json
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ANALYSIS_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.event.inputs.run_id || github.run_id }}/
 
       - name: Upload analysis reports
         uses: actions/upload-artifact@v7
@@ -305,7 +297,7 @@ jobs:
           path: boot-test-reports/
           retention-days: 10
 
-  # Post Claude's analysis to Slack and trigger rerun for flaky tests (first run),
+  # Post the analysis to Slack and trigger rerun for flaky tests (first run),
   # or post a short "retry also failed" thread reply (rerun).
   # Uses the same channel matrix as notify-slack to avoid step duplication.
   # NOTE: When dispatched with run_id only (no slack_channel_id), this job is
@@ -328,7 +320,7 @@ jobs:
         channel: ${{ fromJSON(needs.prepare-channels.outputs.channels) }}
 
     steps:
-      # --- First run: post Claude's analysis and trigger rerun if flake ---
+      # --- First run: post the analysis and trigger rerun if flake ---
       - name: Download analysis reports
         if: ${{ github.event.inputs.rerun_of == '' && needs.analyze-failures.result == 'success' }}
         uses: actions/download-artifact@v8
@@ -356,7 +348,7 @@ jobs:
         if: ${{ github.event.inputs.rerun_of == '' && needs.analyze-failures.result == 'success' && steps.slack-ts.outputs.ts }}
         run: |
           if [ ! -f boot-test-reports/latest.md ]; then
-            echo "::warning::Claude did not produce boot-test-reports/latest.md"
+            echo "::warning::Analysis did not produce boot-test-reports/latest.md"
             exit 0
           fi
           # Truncate to stay under Slack's 40k character limit
