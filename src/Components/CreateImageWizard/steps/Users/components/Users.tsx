@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 
 import { Accordion, Button, Content } from '@patternfly/react-core';
 import { AddCircleOIcon } from '@patternfly/react-icons';
@@ -7,7 +7,6 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   dropIssuePathFirstItem,
   isEmptyUser,
-  removeUser,
   selectForceShowErrors,
   selectUserGroups,
   selectUsers,
@@ -16,7 +15,6 @@ import {
 } from '@/store/slices';
 
 import { emptyUser } from './constants';
-import RemoveUserModal from './RemoveUserModal';
 import { UserItem } from './User';
 
 export const Users = () => {
@@ -24,8 +22,6 @@ export const Users = () => {
   const users = useAppSelector(selectUsers);
   const groups = useAppSelector(selectUserGroups);
   const showErrors = useAppSelector(selectForceShowErrors);
-  const [currentIndex, setCurrentIndex] = useState(-1);
-  const [modalOpen, setModalOpen] = useState(false);
   const { errors, warnings } = validateUserList(users, groups);
   const hasErrors = errors.length > 0;
 
@@ -53,29 +49,6 @@ export const Users = () => {
 
   return (
     <>
-      {
-        //TODO: this is a copy of the modal for now, but having a modal is not ideal
-        // we should address this in a follow up commit
-      }
-      <RemoveUserModal
-        isOpen={modalOpen}
-        userName={
-          currentIndex >= 0 && currentIndex < users.length
-            ? users[currentIndex].name
-            : ''
-        }
-        onClose={() => {
-          setModalOpen(false);
-          setCurrentIndex(-1);
-        }}
-        onRemove={() => {
-          if (currentIndex >= 0 && currentIndex < users.length) {
-            dispatch(removeUser(currentIndex));
-          }
-          setModalOpen(false);
-          setCurrentIndex(-1);
-        }}
-      />
       <Accordion
         displaySize='lg'
         style={
@@ -97,10 +70,6 @@ export const Users = () => {
               warnings: (warnings ?? [])
                 .filter((w) => w.path?.[0] === index)
                 .map(dropIssuePathFirstItem),
-            }}
-            onRemove={() => {
-              setCurrentIndex(index);
-              setModalOpen(true);
             }}
           />
         ))}

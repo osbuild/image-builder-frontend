@@ -10,7 +10,7 @@ import { UserForm } from './Form';
 import { UserHeader } from './Header';
 import { type UserProps } from './types';
 
-export const UserItem = ({ user, index, issues, onRemove }: UserProps) => {
+export const UserItem = ({ user, index, issues }: UserProps) => {
   const [expanded, setExpanded] = useState(true);
 
   return (
@@ -28,7 +28,6 @@ export const UserItem = ({ user, index, issues, onRemove }: UserProps) => {
         <UserForm
           index={index}
           user={user}
-          onRemove={onRemove}
           issues={{
             warnings: issues.warnings,
             errors: issues.errors.filter(

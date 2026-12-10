@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
 import {
-  Button,
   Content,
   Flex,
   FormGroup,
@@ -9,7 +8,6 @@ import {
   GridItem,
   Switch,
 } from '@patternfly/react-core';
-import { OutlinedTrashAltIcon } from '@patternfly/react-icons';
 
 import {
   ValidatedListInput,
@@ -27,6 +25,7 @@ import {
   validateUserUid,
 } from '@/store/slices';
 
+import { RemoveButton } from './RemoveButton';
 import { type UserProps } from './types';
 
 import { emptyUser } from '../constants';
@@ -49,7 +48,7 @@ const createDraft = (user?: User): UserDraft => ({
   hasPassword: user?.hasPassword || emptyUser.hasPassword,
 });
 
-export const UserForm = ({ index, user, issues, onRemove }: UserProps) => {
+export const UserForm = ({ index, user, issues }: UserProps) => {
   const dispatch = useAppDispatch();
   const showErrors = useAppSelector(selectForceShowErrors);
   const [draft, setDraft] = useState<UserDraft>(() => createDraft(user));
@@ -127,15 +126,7 @@ export const UserForm = ({ index, user, issues, onRemove }: UserProps) => {
               }
             />
           </FormGroup>
-          <Button
-            variant='secondary'
-            icon={<OutlinedTrashAltIcon />}
-            onClick={() => onRemove()}
-            aria-label='Remove user'
-            isDanger
-          >
-            Remove user
-          </Button>
+          <RemoveButton index={index} user={user} />
         </Flex>
       </GridItem>
       <GridItem span={6}>
