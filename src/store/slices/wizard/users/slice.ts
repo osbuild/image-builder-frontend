@@ -9,21 +9,10 @@ export const usersSlice = createSlice({
   name: 'wizard/users',
   initialState,
   reducers: {
-    addUser: (state) => {
-      const newUser = {
-        name: '',
-        password: '',
-        ssh_key: '',
-        groups: [],
-        hasPassword: false,
-      };
-
-      state.users.push(newUser);
-    },
+    clearUsersAndGroups: (_) => initialState,
     removeUser: (state, action: PayloadAction<number>) => {
       state.users = state.users.filter((_, index) => index !== action.payload);
     },
-    clearUsersAndGroups: (_) => initialState,
     upsertUser: (
       state,
       action: PayloadAction<
@@ -107,7 +96,6 @@ export const usersSlice = createSlice({
 export const {
   upsertUserGroup,
   removeUserGroup,
-  addUser,
   upsertUser,
   removeUser,
   clearUsersAndGroups,
