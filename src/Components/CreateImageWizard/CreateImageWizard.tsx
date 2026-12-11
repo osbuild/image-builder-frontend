@@ -205,6 +205,11 @@ const CreateImageWizard = () => {
   const contentSlice = useAppSelector(selectContentSlice);
   const { errors: contentErrors } = validateContentSlice(contentSlice);
 
+  // TODO: this will need to be integrated into useCustomizationRestrictions
+  const hasInstallerTarget = targetEnvironments.some((t) =>
+    t.includes('installer'),
+  );
+
   // The "Local images" source is a fake door: it only shows a coming-soon
   // note, so the wizard must not proceed past base settings.
   const localImageSourceSelected =
@@ -661,7 +666,9 @@ const CreateImageWizard = () => {
               ),
               !restrictions.users.shouldHide && <UsersStep key='users' />,
               !restrictions.users.shouldHide && <UserGroupsStep key='groups' />,
-              isInstallerEnabled && <InstallerStep key='installer' />,
+              isInstallerEnabled && hasInstallerTarget && (
+                <InstallerStep key='installer' />
+              ),
               !restrictions.firstboot.shouldHide && (
                 <FirstBootStep key='firstboot' />
               ),
