@@ -23,3 +23,11 @@ export const clickUnattendedSwitch = async (user: UserEventInstance) => {
   });
   await clickWithWait(user, toggle);
 };
+
+export const openSudoNopasswdSelect = async (user: UserEventInstance) => {
+  const input = await screen.findByRole('textbox', {
+    name: /Filter users and groups/i,
+  });
+  await clickWithWait(user, input);
+  return input;
+};
