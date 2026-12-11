@@ -159,6 +159,7 @@ export type ImageTypes =
   | 'edge-commit'
   | 'edge-container'
   | 'edge-installer'
+  | 'gce-3p'
   | 'gcp'
   | 'gcp-rhui'
   | 'guest-image'
