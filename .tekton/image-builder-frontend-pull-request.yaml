@@ -232,7 +232,7 @@ spec:
         - name: name
           value: buildah
         - name: bundle
-          value: quay.io/konflux-ci/tekton-catalog/task-buildah:0.16.1@sha256:6c6776d5232725fe0ef499f38ecac5d5dacf27b5309e128bcc065833bc4bd68c
+          value: quay.io/konflux-ci/tekton-catalog/task-buildah:0.16.2@sha256:2ea872f5a426c72ad1c3fba25946ac2fbced6b0a092ceec537fb014b0db2e85f
         - name: kind
           value: task
         resolver: bundles
