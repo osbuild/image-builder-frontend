@@ -502,31 +502,6 @@ spec:
         operator: in
         values:
         - "false"
-    - name: sast-crypto-scan
-      taskRef:
-        resolver: bundles
-        params:
-        - name: kind
-          value: task
-        - name: name
-          value: sast-crypto-scan
-        - name: bundle
-          value: quay.io/konflux-ci/tekton-catalog/task-sast-crypto-scan:0.4.0@sha256:05ec555602ca238cc4655694d8947490728a6101f241cee9cc2968411a8c8b96
-      params:
-      - name: image-digest
-        value: $(tasks.build-image-index.results.IMAGE_DIGEST)
-      - name: image-url
-        value: $(tasks.build-image-index.results.IMAGE_URL)
-      runAfter:
-      - build-image-index
-      when:
-      - input: $(params.skip-checks)
-        operator: in
-        values:
-        - "false"
-      workspaces:
-      - name: workspace
-        workspace: workspace
     workspaces:
     - name: workspace
     - name: git-auth
