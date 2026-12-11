@@ -218,7 +218,7 @@ spec:
         - name: name
           value: buildah
         - name: bundle
-          value: quay.io/konflux-ci/tekton-catalog/task-buildah:0.16.1@sha256:6c6776d5232725fe0ef499f38ecac5d5dacf27b5309e128bcc065833bc4bd68c
+          value: quay.io/konflux-ci/tekton-catalog/task-buildah:0.16.2@sha256:2ea872f5a426c72ad1c3fba25946ac2fbced6b0a092ceec537fb014b0db2e85f
         - name: kind
           value: task
         resolver: bundles
@@ -511,7 +511,7 @@ spec:
         - name: name
           value: sast-crypto-scan
         - name: bundle
-          value: quay.io/konflux-ci/tekton-catalog/task-sast-crypto-scan:0.4.0@sha256:c70c63c201f00b6fbbc1036938953643aeff51c8f80c85be1557302365e24634
+          value: quay.io/konflux-ci/tekton-catalog/task-sast-crypto-scan:0.4.0@sha256:05ec555602ca238cc4655694d8947490728a6101f241cee9cc2968411a8c8b96
       params:
       - name: image-digest
         value: $(tasks.build-image-index.results.IMAGE_DIGEST)
