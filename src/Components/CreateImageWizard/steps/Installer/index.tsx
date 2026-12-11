@@ -2,6 +2,7 @@ import React from 'react';
 
 import { Content, Title } from '@patternfly/react-core';
 
+import SudoNopasswd from './components/SudoNopasswd';
 import UnattendedSwitch from './components/UnattendedSwitch';
 
 const InstallerStep = () => {
@@ -16,6 +17,7 @@ const InstallerStep = () => {
         </Content>
       </Content>
       <UnattendedSwitch />
+      <SudoNopasswd />
     </>
   );
 };
