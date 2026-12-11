@@ -214,6 +214,26 @@ timezone = "${tz}"
 languages = [ "C.UTF-8" ]`;
 };
 
+export const exportedInstallerBP = (blueprintName: string): string => {
+  return `name = "${blueprintName}"
+
+[[customizations.user]]
+name = "testuser"
+key = ""
+groups = []
+password = ""
+
+[customizations.timezone]
+timezone = "${tz}"
+
+[customizations.locale]
+languages = [ "C.UTF-8" ]
+
+[customizations.installer]
+unattended = true
+sudo-nopasswd = [ "testuser" ]`;
+};
+
 export const exportedPackagesBP = (blueprintName: string): string => {
   return `name = "${blueprintName}"
 

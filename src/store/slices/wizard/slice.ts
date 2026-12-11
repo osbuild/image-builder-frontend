@@ -5,6 +5,7 @@ import { complianceSlice, complianceState } from './compliance';
 import { contentSlice, contentState } from './content';
 import { detailsSlice, detailsState } from './details';
 import { filesystemSlice, filesystemState } from './filesystem';
+import { installerSlice, installerState } from './installer';
 import { outputSlice, outputState } from './output';
 import { registrationSlice, registrationState } from './registration';
 import { systemSlice, systemState } from './system';
@@ -17,6 +18,7 @@ export const wizardReducer = combineSlices({
   content: contentSlice.reducer,
   details: detailsSlice.reducer,
   filesystem: filesystemSlice.reducer,
+  installer: installerSlice.reducer,
   output: outputSlice.reducer,
   registration: registrationSlice.reducer,
   system: systemSlice.reducer,
@@ -32,6 +34,7 @@ export const initialState: WizardState = {
   content: contentState,
   details: detailsState,
   filesystem: filesystemState,
+  installer: installerState,
   output: outputState,
   registration: registrationState,
   system: systemState,

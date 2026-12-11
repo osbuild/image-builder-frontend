@@ -20,6 +20,7 @@ import {
   selectMetadata,
 } from './details';
 import { mapFilesystemCustomizations } from './filesystem';
+import { mapInstallerCustomizations } from './installer';
 import {
   mapBootcOptions,
   OCI_UPLOAD_OPTIONS,
@@ -54,10 +55,20 @@ export const mapCustomizations = createSelector(
     mapContentCustomizations,
     mapComplianceCustomizations,
     mapFilesystemCustomizations,
+    mapInstallerCustomizations,
     mapSystemCustomizations,
     mapUsersCustomizations,
   ],
-  (files, subscription, content, compliance, filesystem, system, users) => ({
+  (
+    files,
+    subscription,
+    content,
+    compliance,
+    filesystem,
+    installer,
+    system,
+    users,
+  ) => ({
     customizations: {
       // first boot & satellite use file customizations
       ...files,
@@ -69,6 +80,8 @@ export const mapCustomizations = createSelector(
       ...compliance,
       // disk, filesystem + partition mode
       ...filesystem,
+      // installer options (unattended, sudo-nopasswd)
+      ...installer,
       // services, hostname, kernel, timezone, locale + firewall
       ...system,
       // users & groups

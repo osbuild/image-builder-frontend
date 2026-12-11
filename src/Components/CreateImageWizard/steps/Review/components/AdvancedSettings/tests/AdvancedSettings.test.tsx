@@ -1491,4 +1491,89 @@ echo 'Hello there, General Kenobi!'`;
       expect(screen.queryByText('Disabled services')).not.toBeInTheDocument();
     });
   });
+
+  describe('Installer', () => {
+    test('does not display installer section when nothing is configured', () => {
+      renderWithRedux(
+        <AdvancedSettingsOverview restrictions={createDefaultRestrictions()} />,
+        {
+          output: {
+            ...initialState.output,
+            imageTypes: ['guest-image'],
+          },
+          installer: { unattended: false, sudoNopasswd: [] },
+        },
+      );
+
+      expect(screen.queryByText('Installer')).not.toBeInTheDocument();
+    });
+
+    test('displays unattended as enabled when set', () => {
+      renderWithRedux(
+        <AdvancedSettingsOverview restrictions={createDefaultRestrictions()} />,
+        {
+          output: {
+            ...initialState.output,
+            imageTypes: ['guest-image'],
+          },
+          installer: { unattended: true, sudoNopasswd: [] },
+        },
+      );
+
+      expect(screen.getByText('Installer')).toBeInTheDocument();
+      expect(screen.getByText('Unattended installation')).toBeInTheDocument();
+      expect(screen.getByText('Enabled')).toBeInTheDocument();
+    });
+
+    test('displays unattended as disabled when only sudoNopasswd is set', () => {
+      renderWithRedux(
+        <AdvancedSettingsOverview restrictions={createDefaultRestrictions()} />,
+        {
+          output: {
+            ...initialState.output,
+            imageTypes: ['guest-image'],
+          },
+          installer: { unattended: false, sudoNopasswd: ['alice'] },
+        },
+      );
+
+      expect(screen.getByText('Installer')).toBeInTheDocument();
+      expect(screen.getByText('Disabled')).toBeInTheDocument();
+    });
+
+    test('displays sudo nopasswd entries as labels', () => {
+      renderWithRedux(
+        <AdvancedSettingsOverview restrictions={createDefaultRestrictions()} />,
+        {
+          output: {
+            ...initialState.output,
+            imageTypes: ['guest-image'],
+          },
+          installer: {
+            unattended: true,
+            sudoNopasswd: ['alice', '%wheel'],
+          },
+        },
+      );
+
+      expect(screen.getByText('Passwordless sudo')).toBeInTheDocument();
+      expect(screen.getByText('alice')).toBeInTheDocument();
+      expect(screen.getByText('%wheel')).toBeInTheDocument();
+    });
+
+    test('does not display passwordless sudo heading when list is empty', () => {
+      renderWithRedux(
+        <AdvancedSettingsOverview restrictions={createDefaultRestrictions()} />,
+        {
+          output: {
+            ...initialState.output,
+            imageTypes: ['guest-image'],
+          },
+          installer: { unattended: true, sudoNopasswd: [] },
+        },
+      );
+
+      expect(screen.queryByText('Passwordless sudo')).not.toBeInTheDocument();
+    });
+  });
 });

@@ -86,7 +86,7 @@ import {
   selectIsWizardModalOpen,
   selectWizardModalMode,
 } from '@/store/slices/wizardModal';
-import { useGetEnvironment } from '@/Utilities/useGetEnvironment';
+import { useFlag, useGetEnvironment } from '@/Utilities/useGetEnvironment';
 
 import CustomWizardFooter, {
   StepStatus,
@@ -100,6 +100,7 @@ import FirewallStep from '../CreateImageWizard/steps/Firewall';
 import FirstBootStep from '../CreateImageWizard/steps/FirstBoot';
 import HostnameStep from '../CreateImageWizard/steps/Hostname';
 import ImageOutputStep from '../CreateImageWizard/steps/ImageOutput';
+import InstallerStep from '../CreateImageWizard/steps/Installer';
 import KernelStep from '../CreateImageWizard/steps/Kernel';
 import LocaleStep from '../CreateImageWizard/steps/Locale';
 import OscapStep from '../CreateImageWizard/steps/Oscap';
@@ -133,6 +134,7 @@ const CreateImageWizard = () => {
   const navigate = useNavigate();
   const addNotification = useAddNotification();
   const { isProd } = useGetEnvironment();
+  const isInstallerEnabled = useFlag('image-builder.installer.enabled');
   const showWizardModal = useAppSelector(selectIsWizardModalOpen);
   const mode = useAppSelector(selectWizardModalMode);
   const blueprintId = useAppSelector(selectSelectedBlueprintId);
@@ -202,6 +204,11 @@ const CreateImageWizard = () => {
 
   const contentSlice = useAppSelector(selectContentSlice);
   const { errors: contentErrors } = validateContentSlice(contentSlice);
+
+  // TODO: this will need to be integrated into useCustomizationRestrictions
+  const hasInstallerTarget = targetEnvironments.some((t) =>
+    t.includes('installer'),
+  );
 
   // The "Local images" source is a fake door: it only shows a coming-soon
   // note, so the wizard must not proceed past base settings.
@@ -659,6 +666,9 @@ const CreateImageWizard = () => {
               ),
               !restrictions.users.shouldHide && <UsersStep key='users' />,
               !restrictions.users.shouldHide && <UserGroupsStep key='groups' />,
+              isInstallerEnabled && hasInstallerTarget && (
+                <InstallerStep key='installer' />
+              ),
               !restrictions.firstboot.shouldHide && (
                 <FirstBootStep key='firstboot' />
               ),
