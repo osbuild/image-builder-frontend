@@ -55,14 +55,14 @@ describe('parseUsersFromRequest', () => {
       const result = parseUsersFromRequest(
         withCustomizations({ users: [{ name: 'admin', uid: 1001 }] }),
       );
-      expect(result.users[0].uid).toBe(1001);
+      expect(result.users[0].uid).toBe('1001');
     });
 
     it('preserves a zero uid', () => {
       const result = parseUsersFromRequest(
         withCustomizations({ users: [{ name: 'root', uid: 0 }] }),
       );
-      expect(result.users[0].uid).toBe(0);
+      expect(result.users[0].uid).toBe('0');
     });
 
     it('omits uid when undefined', () => {

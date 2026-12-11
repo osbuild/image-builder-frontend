@@ -70,7 +70,7 @@ describe('user validation', () => {
 
     it('rejects duplicate user ids', () => {
       const { errors } = validateUserList(
-        [getUser('admin', { uid: 1001 }), getUser('deploy', { uid: 1001 })],
+        [getUser('admin', { uid: '1001' }), getUser('deploy', { uid: '1001' })],
         [],
       );
 
@@ -153,9 +153,10 @@ describe('user validation', () => {
 
       expect(errors).toEqual([
         expect.objectContaining({
-          kind: 'format',
+          kind: 'conflict',
           message: 'User cannot be a member of a group with the same name',
           path: [0, 'groups'],
+          value: 'admin',
         }),
       ]);
     });

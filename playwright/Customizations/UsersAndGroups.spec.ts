@@ -47,6 +47,14 @@ test('Create a blueprint with Users customization', async ({
   });
 
   const frame = ibFrame(page);
+  const removeButtons = frame.getByRole('button', {
+    name: 'Remove user',
+    exact: true,
+  });
+  const confirmRemoval = frame.getByRole('button', {
+    name: 'Remove user confirmation',
+    exact: true,
+  });
 
   await test.step('Open Wizard', async () => {
     await openWizard(frame);
@@ -135,18 +143,17 @@ test('Create a blueprint with Users customization', async ({
 
   await test.step('Create initial valid users', async () => {
     // Create admin user with correct password and wheel group
+    await frame.getByRole('button', { name: 'Add user', exact: true }).click();
     await frame
       .getByRole('textbox', { name: 'blueprint user name' })
       .fill('admin1');
-    await frame
-      .getByRole('textbox', { name: 'blueprint user password' })
-      .fill('AdminPass123');
+    await frame.getByLabel('blueprint user password').fill('AdminPass123');
     await frame.getByPlaceholder('Add user group').fill('wheel');
     await frame.getByPlaceholder('Add user group').press('Enter');
 
-    // Verify admin checkbox is automatically checked due to wheel group
+    // Adding wheel turns on the administrator switch
     await expect(
-      frame.getByRole('checkbox', { name: 'Administrator' }),
+      frame.getByRole('switch', { name: 'Administrator' }),
     ).toBeChecked();
 
     // Add second user with SSH key and custom group
@@ -164,10 +171,8 @@ test('Create a blueprint with Users customization', async ({
     await groupInputs.nth(1).fill('developers');
     await groupInputs.nth(1).press('Enter');
 
-    const adminCheckboxes = frame.getByRole('checkbox', {
-      name: 'Administrator',
-    });
-    await expect(adminCheckboxes.nth(1)).not.toBeChecked();
+    const adminSwitches = frame.getByRole('switch', { name: 'Administrator' });
+    await expect(adminSwitches.nth(1)).not.toBeChecked();
 
     // The 'developers' group is not defined in the Groups section and is not
     // a system group, so a warning should appear
@@ -197,9 +202,7 @@ test('Create a blueprint with Users customization', async ({
     await usernameInputs.nth(4).fill('testuser3');
     await usernameInputs.nth(4).press('Tab');
 
-    const passwordInputs = frame.getByRole('textbox', {
-      name: 'blueprint user password',
-    });
+    const passwordInputs = frame.getByLabel('blueprint user password');
     const sshInputs = frame.getByPlaceholder('Paste SSH key here');
     const groupInputs = frame.getByPlaceholder('Add user group');
 
@@ -224,6 +227,7 @@ test('Create a blueprint with Users customization', async ({
       frame.getByText('Duplicate user names: admin1').first(),
     ).toBeHidden();
     await usernameInputs.nth(3).fill('admin1');
+    await usernameInputs.nth(3).press('Tab');
     await expect(
       frame.getByText('Duplicate user names: admin1').first(),
     ).toBeVisible();
@@ -231,6 +235,8 @@ test('Create a blueprint with Users customization', async ({
     // Test 4: Empty username with password filled
     await usernameInputs.nth(4).fill('');
     await passwordInputs.nth(4).fill('password123');
+    await passwordInputs.nth(4).press('Tab');
+    await expect(frame.getByText('User name is required')).toBeVisible();
     // Next and Review image buttons should be enabled (validation happens on click)
     await expect(frame.getByRole('button', { name: 'Next' })).toBeEnabled();
     await expect(
@@ -287,11 +293,7 @@ test('Create a blueprint with Users customization', async ({
         name: 'blueprint user ID',
       })
       .nth(2);
-    const passwordInput = frame
-      .getByRole('textbox', {
-        name: 'blueprint user password',
-      })
-      .nth(2);
+    const passwordInput = frame.getByLabel('blueprint user password').nth(2);
     const sshInput = frame.getByPlaceholder('Paste SSH key here').nth(2);
     const groupInput = frame.getByPlaceholder('Add user group').nth(2);
 
@@ -310,34 +312,18 @@ test('Create a blueprint with Users customization', async ({
   });
 
   await test.step('Clean up erroneous users', async () => {
-    const removeButtons = frame.getByRole('button', {
-      name: 'Remove user',
-    });
-
-    // Remove all the test users with errors (users 2, 3, 4, 5)
-    // We'll remove them in reverse order to maintain indices
+    // Remove the three erroneous users in reverse order to preserve indices.
     for (let i = 4; i >= 2; i--) {
       await removeButtons.nth(i).click();
-      const modalVisible = await frame
-        .getByRole('button', { name: 'Remove user' })
-        .isVisible();
-      if (modalVisible) {
-        await frame.getByRole('button', { name: 'Remove user' }).click();
-      }
+      await confirmRemoval.click();
     }
 
-    // Verify only the original 2 valid users remain
     const remainingUsers = frame.getByRole('textbox', {
       name: 'blueprint user name',
     });
     await expect(remainingUsers).toHaveCount(2);
-
-    // Verify the remaining users are the correct ones
-    const remainingUsernameInputs = frame.getByRole('textbox', {
-      name: 'blueprint user name',
-    });
-    await expect(remainingUsernameInputs.nth(0)).toHaveValue('admin1');
-    await expect(remainingUsernameInputs.nth(1)).toHaveValue('sshuser');
+    await expect(remainingUsers.nth(0)).toHaveValue('admin1');
+    await expect(remainingUsers.nth(1)).toHaveValue('sshuser');
   });
 
   await test.step('Add final valid user and test wheel group behavior', async () => {
@@ -346,13 +332,15 @@ test('Create a blueprint with Users customization', async ({
     const usernameInputs = frame.getByRole('textbox', {
       name: 'blueprint user name',
     });
-    const passwordInputs = frame.getByRole('textbox', {
-      name: 'blueprint user password',
-    });
+    const passwordInputs = frame.getByLabel('blueprint user password');
     const sshInputs = frame.getByPlaceholder('Paste SSH key here');
     const groupInputs = frame.getByPlaceholder('Add user group');
-    const adminCheckboxes = frame.getByRole('checkbox', {
-      name: 'Administrator',
+    const adminSwitch = frame
+      .getByRole('switch', { name: 'Administrator' })
+      .nth(2);
+    const wheelChips = frame.getByRole('button', {
+      name: 'Remove wheel',
+      exact: true,
     });
 
     // Add user with both password and SSH key
@@ -364,42 +352,30 @@ test('Create a blueprint with Users customization', async ({
     await groupInputs.nth(2).fill('wheel');
     await groupInputs.nth(2).press('Enter');
 
-    // Admin checkbox should be checked automatically
-    await expect(adminCheckboxes.nth(2)).toBeChecked();
+    await expect(adminSwitch).toBeChecked();
+    await expect(wheelChips).toHaveCount(2);
 
-    // Try to uncheck admin - should remove wheel group
-    await adminCheckboxes.nth(2).uncheck();
-    await expect(frame.getByText('wheel').nth(1)).toBeHidden();
+    // Turning off administrator access removes the wheel group.
+    await adminSwitch.press('Space');
+    await expect(wheelChips).toHaveCount(1);
 
-    // Re-add wheel group and verify it stays checked
+    // Re-add wheel and verify the switch turns back on.
     await groupInputs.nth(2).fill('wheel');
     await groupInputs.nth(2).press('Enter');
-    await expect(adminCheckboxes.nth(2)).toBeChecked();
+    await expect(adminSwitch).toBeChecked();
   });
 
-  await test.step('Test user removal scenarios', async () => {
-    // Test removing user with data (should show confirmation modal)
-    const removeButtons = frame.getByRole('button', {
-      name: 'Remove user',
-    });
+  await test.step('Confirm removal of both populated and empty users', async () => {
     await removeButtons.last().click();
+    await confirmRemoval.click();
+    await expect(frame.getByText('poweruser', { exact: true })).toBeHidden();
 
-    // Confirm removal in modal
-    await expect(frame.getByText('Remove user poweruser?')).toBeVisible();
-    await frame.getByRole('button', { name: 'Remove user' }).click();
-
-    // Verify user is removed
-    await expect(frame.getByText('poweruser')).toBeHidden();
-
-    // Test removing empty user (should remove directly without modal)
     await frame.getByRole('button', { name: 'Add user', exact: true }).click();
-
-    const initialUserCount = await removeButtons.count();
     await removeButtons.last().click();
-
-    // Should remove directly without confirmation modal
-    const finalUserCount = removeButtons;
-    await expect(finalUserCount).toHaveCount(initialUserCount - 1);
+    await confirmRemoval.click();
+    await expect(
+      frame.getByRole('textbox', { name: 'blueprint user name' }),
+    ).toHaveCount(2);
   });
 
   await test.step('Verify users in Review step', async () => {
@@ -412,18 +388,16 @@ test('Create a blueprint with Users customization', async ({
       .nth(2)
       .fill('admin2');
     await frame
-      .getByRole('textbox', { name: 'blueprint user password' })
+      .getByLabel('blueprint user password')
       .nth(2)
       .fill('AdminPass123');
-    await frame.getByPlaceholder('Add user group').nth(2).fill('wheel');
-    await frame.getByPlaceholder('Add user group').nth(2).press('Enter');
-
-    // Verify admin checkbox is automatically checked due to wheel group
     await frame
-      .getByRole('checkbox', { name: 'Administrator' })
+      .getByRole('switch', { name: 'Administrator' })
       .nth(2)
-      .isChecked();
-    await expect(frame.getByText('wheel').nth(1)).toBeVisible(); // Group was added
+      .press('Space');
+    await expect(
+      frame.getByRole('button', { name: 'Remove wheel', exact: true }),
+    ).toHaveCount(2);
     await frame.getByRole('button', { name: 'Review image' }).click();
 
     const advancedSettingsCard = frame
@@ -464,9 +438,7 @@ test('Create a blueprint with Users customization', async ({
     await frame.getByRole('button', { name: 'Advanced settings' }).click();
 
     // Modify existing user
-    const passwordInputs = frame.getByRole('textbox', {
-      name: 'blueprint user password',
-    });
+    const passwordInputs = frame.getByLabel('blueprint user password');
     await passwordInputs.first().fill('NewAdminPass123');
 
     // Add new user
@@ -476,10 +448,7 @@ test('Create a blueprint with Users customization', async ({
     });
     await usernameInputs.last().fill('newuser');
 
-    const newPasswordInputs = frame.getByRole('textbox', {
-      name: 'blueprint user password',
-    });
-    await newPasswordInputs.last().fill('NewUserPass123');
+    await passwordInputs.last().fill('NewUserPass123');
 
     await frame.getByRole('button', { name: 'Review image' }).click();
     await frame
@@ -503,9 +472,7 @@ test('Create a blueprint with Users customization', async ({
     await expect(usernameInputs.nth(3)).toHaveValue('newuser');
 
     // Verify password was is not returned
-    const passwordInputs = frame.getByRole('textbox', {
-      name: 'blueprint user password',
-    });
+    const passwordInputs = frame.getByLabel('blueprint user password');
     await expect(passwordInputs.nth(0)).toHaveValue('');
     await expect(passwordInputs.nth(2)).toHaveValue('');
     await expect(passwordInputs.nth(3)).toHaveValue('');
@@ -684,12 +651,11 @@ test('Create a blueprint with Groups customization', async ({
   });
 
   await test.step('Add a user assigned to a group', async () => {
+    await frame.getByRole('button', { name: 'Add user', exact: true }).click();
     await frame
       .getByRole('textbox', { name: 'blueprint user name' })
       .fill('testuser');
-    await frame
-      .getByRole('textbox', { name: 'blueprint user password' })
-      .fill('TestPass123');
+    await frame.getByLabel('blueprint user password').fill('TestPass123');
 
     await frame.getByPlaceholder('Add user group').fill('developers');
     await frame.getByPlaceholder('Add user group').press('Enter');

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 
 import { initialState } from '@/store/slices/wizard';
 import {
@@ -43,16 +43,10 @@ describe('Users Component', () => {
         screen.getAllByRole('button', { name: 'Remove user' })[1],
       );
 
-      let dialog = screen.getByRole('dialog');
+      await clickWithWait(user, screen.getByRole('button', { name: 'Cancel' }));
       expect(
-        within(dialog).getByText('Remove user seconduser?'),
-      ).toBeInTheDocument();
-      expect(screen.getAllByRole('dialog')).toHaveLength(1);
-
-      await clickWithWait(
-        user,
-        within(dialog).getByRole('button', { name: 'Cancel' }),
-      );
+        screen.queryByRole('button', { name: 'Remove user confirmation' }),
+      ).not.toBeInTheDocument();
       expect(
         store.getState().wizard.users.users.map(({ name }) => name),
       ).toEqual(['firstuser', 'seconduser']);
@@ -61,10 +55,9 @@ describe('Users Component', () => {
         user,
         screen.getAllByRole('button', { name: 'Remove user' })[1],
       );
-      dialog = screen.getByRole('dialog');
       await clickWithWait(
         user,
-        within(dialog).getByRole('button', { name: 'Remove user' }),
+        screen.getByRole('button', { name: 'Remove user confirmation' }),
       );
 
       expect(
@@ -74,14 +67,19 @@ describe('Users Component', () => {
   });
 
   describe('Form submission', () => {
-    test('pressing Enter in username input does not trigger page reload', async () => {
+    test('adds a user and commits the username on Enter', async () => {
       const { store } = renderWithRedux(<UsersStep />);
-      expect(store.getState().wizard.users.users).toEqual([]);
-
       const user = createUser();
+      expect(
+        screen.queryByRole('textbox', { name: 'blueprint user name' }),
+      ).not.toBeInTheDocument();
 
-      const usernameInput = await screen.findByRole('textbox', {
-        name: /user name/i,
+      await clickWithWait(
+        user,
+        screen.getByRole('button', { name: 'Add user' }),
+      );
+      const usernameInput = screen.getByRole('textbox', {
+        name: 'blueprint user name',
       });
       await typeWithWait(user, usernameInput, 'testuser{Enter}');
 
@@ -111,7 +109,7 @@ describe('Users Component', () => {
       });
       await typeWithWait(user, uidInput, '1500{Enter}');
 
-      expect(store.getState().wizard.users.users[0].uid).toBe(1500);
+      expect(store.getState().wizard.users.users[0].uid).toBe('1500');
     });
 
     test('pressing Enter in password input does not trigger page reload', async () => {

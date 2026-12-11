@@ -7,7 +7,7 @@ import {
 export type ValidationIssue = {
   message: string;
   value?: string;
-  kind?: 'format' | 'duplicate';
+  kind?: 'format' | 'duplicate' | 'conflict';
   path?: PropertyKey[];
 };
 

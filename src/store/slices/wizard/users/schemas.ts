@@ -65,31 +65,33 @@ export const groupWarningSchema = z.object({
 
 export const groupListWarningsSchema = z.array(groupWarningSchema);
 
-export const userUidSchema = z.number().int().nonnegative().max(MAX_ID);
-
-export const userUidInputSchema = z
+export const userUidSchema = z
   .string()
   .trim()
-  .refine(
-    (value) => value === '' || /^\d+$/.test(value),
-    'User ID must contain only digits',
-  )
+  .refine((value) => value === '' || /^\d+$/.test(value), {
+    message: 'User ID must contain only digits',
+    abort: true,
+  })
   .refine(
     (value) => value === '' || Number(value) <= MAX_ID,
     'User ID is out of range',
-  )
-  .transform((value) => (value === '' ? undefined : Number(value)))
-  .pipe(userUidSchema.optional());
+  );
 
 export const userNameSchema = z
   .string()
-  .max(32, 'User name must be 32 characters or fewer')
-  .regex(/^(?!\d+$)/, 'User name cannot only contain numbers')
-  .regex(
-    // TODO: we could probably break this down even further
-    // and make the errors more atomic
-    /^[a-zA-Z0-9][a-zA-Z0-9_.-]*[a-zA-Z0-9_$]$/,
-    'Invalid user name format',
+  .trim()
+  .min(1, 'User name is required')
+  .pipe(
+    z
+      .string()
+      .max(32, 'User name must be 32 characters or fewer')
+      .regex(/^(?!\d+$)/, 'User name cannot only contain numbers')
+      .regex(
+        // TODO: we could probably break this down even further
+        // and make the errors more atomic
+        /^[a-zA-Z0-9][a-zA-Z0-9_.-]*[a-zA-Z0-9_$]$/,
+        'Invalid user name format',
+      ),
   );
 
 const encryptedPasswordSchema = z
@@ -132,6 +134,7 @@ export const sshKeySchema = z.union([
   z.literal(''),
   z
     .string()
+    .trim()
     .regex(
       // Key types: ssh-rsa, ssh-dss, ssh-ed25519, or ecdsa-sha2-nistp(256|384|521).
       /^(ssh-rsa|ssh-dss|ssh-ed25519|ecdsa-sha2-nistp(?:256|384|521))\s/,
@@ -163,6 +166,7 @@ export const userSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['groups'],
+        params: { type: 'conflict', value: user.name },
         message: 'User cannot be a member of a group with the same name',
       });
     }
@@ -171,14 +175,30 @@ export const userSchema = z
 export const userListSchema = z
   .array(userSchema)
   .superRefine(uniqueBy('user names', 'name', (user) => user.name))
-  .superRefine(uniqueBy('user ids', 'uid', (user) => user.uid));
+  .superRefine(
+    uniqueBy('user ids', 'uid', (user) => {
+      if (!user.uid) return undefined;
+      return Number(user.uid);
+    }),
+  );
+
+export const uidWarningSchema = z
+  .string()
+  .trim()
+  .refine((value) => {
+    if (value === '') return true;
+    if (Number.isNaN(Number(value))) return true;
+    return Number(value) > MIN_REGULAR_UID;
+  }, `Standard UID should be above ${MIN_REGULAR_UID}`)
+  .refine((value) => {
+    if (value === '') return true;
+    if (Number.isNaN(Number(value))) return true;
+    return Number(value) < MAX_REGULAR_UID;
+  }, `Standard UID should be below ${MAX_REGULAR_UID}`);
 
 export const userWarningSchema = z.object({
   name: z.string().optional(),
-  uid: userUidSchema
-    .min(MIN_REGULAR_UID, `Standard UID should be above ${MIN_REGULAR_UID}`)
-    .max(MAX_REGULAR_UID, `Standard UID should be below ${MAX_REGULAR_UID}`)
-    .optional(),
+  uid: uidWarningSchema.optional(),
   password: z.string().optional(),
   sshKey: z.string().optional(),
   hasPassword: z.boolean(),
@@ -207,10 +227,7 @@ export const usersSliceWarningSchema = z
       if (unknownGroups.length > 0) {
         ctx.addIssue({
           code: 'custom',
-          // NOTE: we are just returning the user index here to make
-          // essentially, this is a user validation but we are checking
-          // the user group lists against the list of known groups
-          path: [index, 'groups'],
+          path: ['users', index, 'groups'],
           message: `User assigned to undefined group(s): ${unknownGroups.join(', ')}. Ensure these groups exist on the system through a package or define them in the 'Groups' section above.`,
         });
       }
