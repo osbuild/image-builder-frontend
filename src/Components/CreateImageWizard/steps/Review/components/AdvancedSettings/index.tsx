@@ -13,6 +13,8 @@ import {
   selectKeyboard,
   selectLanguages,
   selectServices,
+  selectSudoNopasswd,
+  selectUnattended,
 } from '@/store/slices';
 
 import {
@@ -20,6 +22,7 @@ import {
   Firewall,
   Firstboot,
   Hostname,
+  Installer,
   Kernel,
   Locale,
   Services,
@@ -57,7 +60,10 @@ const AdvancedSettingsOverview = ({
   const services = useAppSelector(selectServices);
   const firewallEnabled = useAppSelector(selectFirewallEnabled);
   const firstBootScript = useAppSelector(selectFirstBootScript);
+  const unattended = useAppSelector(selectUnattended);
+  const sudoNopasswd = useAppSelector(selectSudoNopasswd);
 
+  const hasInstallerConfig = unattended || sudoNopasswd.length > 0;
   const hasKernelConfig =
     kernel.name || kernel.append.length > 0 || oscapKernelArgs.length > 0;
   const hasServicesConfig =
@@ -109,6 +115,7 @@ const AdvancedSettingsOverview = ({
           !restrictions.firstboot.shouldHide && firstBootScript && (
             <Firstboot key='firstboot' />
           ),
+          hasInstallerConfig && <Installer key='installer' />,
         ]
           .filter(Boolean)
           .flatMap((component, index, array) =>
