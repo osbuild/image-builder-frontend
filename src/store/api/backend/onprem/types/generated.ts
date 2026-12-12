@@ -626,6 +626,10 @@ export type Disk = {
    */
   type?: ('gpt' | 'dos') | undefined;
   minsize?: Minsize | undefined;
+  /** Logical sector size in bytes for the disk image. Must be a power
+    of 2 (commonly 512 or 4096). Defaults to 512 when not specified.
+     */
+  sector_size?: number | undefined;
   partitions: Partition[];
 };
 export type DnfConfig = {
