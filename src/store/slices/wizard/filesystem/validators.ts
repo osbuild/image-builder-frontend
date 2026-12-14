@@ -104,6 +104,33 @@ export const validateMountpointList = (
   };
 };
 
+export const validatePartitionMountpoint = (
+  candidate: string,
+  partitionId: string,
+  mountpoints: MountpointEntry[],
+  mode: 'package' | 'image',
+): ValidationResult<string> => {
+  const parsed = validateMountpoint(candidate, mode);
+  if (parsed.data === undefined || parsed.errors.length > 0) {
+    return { data: parsed.data, errors: parsed.errors };
+  }
+
+  const { errors } = validateMountpointList(
+    [
+      ...mountpoints.filter((entry) => entry.id !== partitionId),
+      { id: partitionId, mountpoint: parsed.data },
+    ],
+    mode,
+  );
+
+  return {
+    data: parsed.data,
+    errors: errors.filter(
+      (issue) => issue.path && issue.path[0] === partitionId,
+    ),
+  };
+};
+
 export const validateFilesystemSlice = (
   filesystem: FilesystemSlice,
   mode: 'package' | 'image',
