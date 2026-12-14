@@ -16,6 +16,7 @@ import {
 } from './cloud/slice';
 import { selectIsImageMode } from './details';
 import { changeFscMode, selectFscMode } from './filesystem';
+import { clearInstaller } from './installer';
 import {
   changeDistribution,
   changeImageSource,
@@ -206,6 +207,17 @@ export const clearUnsupportedFilesystem: WizardListenerEffect = (
 
   if (selectFscMode(state) === 'basic') {
     listenerApi.dispatch(changeFscMode('automatic'));
+  }
+};
+
+export const clearUnsupportedInstaller: WizardListenerEffect = (
+  _action,
+  listenerApi,
+) => {
+  const imageTypes = selectImageTypes(listenerApi.getState());
+
+  if (imageTypes.length > 0 && !imageTypes.includes('image-installer')) {
+    listenerApi.dispatch(clearInstaller());
   }
 };
 

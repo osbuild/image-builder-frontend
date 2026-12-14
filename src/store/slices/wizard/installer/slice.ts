@@ -24,6 +24,7 @@ export const installerSlice = createSlice({
         state.sudoNopasswd.splice(index, 1);
       }
     },
+    clearInstaller: () => initialState,
   },
   extraReducers: (builder) => {
     builder
@@ -41,5 +42,9 @@ export const installerSlice = createSlice({
   },
 });
 
-export const { changeUnattended, addSudoNopasswd, removeSudoNopasswd } =
-  installerSlice.actions;
+export const {
+  changeUnattended,
+  addSudoNopasswd,
+  removeSudoNopasswd,
+  clearInstaller,
+} = installerSlice.actions;

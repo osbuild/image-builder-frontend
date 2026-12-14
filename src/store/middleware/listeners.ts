@@ -14,6 +14,7 @@ import {
 import {
   clearSatelliteRegistrationService,
   clearUnsupportedFilesystem,
+  clearUnsupportedInstaller,
   clearUnsupportedRegistration,
   clearUnsupportedUsersAndGroups,
   filterImageTypes,
@@ -57,6 +58,11 @@ startListening({
 startListening({
   actionCreator: changeBlueprintMode,
   effect: clearUnsupportedFilesystem,
+});
+
+startListening({
+  actionCreator: changeImageTypes,
+  effect: clearUnsupportedInstaller,
 });
 
 startListening({

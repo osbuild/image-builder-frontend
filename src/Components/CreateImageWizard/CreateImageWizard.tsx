@@ -67,6 +67,7 @@ import {
   selectImageTypes,
   selectIsImageMode,
   selectRegistrationSlice,
+  selectSudoNopasswd,
   selectSystem,
   selectTimezone,
   selectUsersSlice,
@@ -74,6 +75,7 @@ import {
   validateContentSlice,
   validateDetailsSlice,
   validateFilesystemSlice,
+  validateInstallerSlice,
   validateRegistrationSlice,
   validateSystemSlice,
   validateUsersSlice,
@@ -194,6 +196,13 @@ const CreateImageWizard = () => {
     restrictions.users.shouldHide,
   );
 
+  const sudoNopasswd = useAppSelector(selectSudoNopasswd);
+  const { errors: installerErrors } = validateInstallerSlice(
+    sudoNopasswd,
+    users.users,
+    users.groups,
+  );
+
   const registration = useAppSelector(selectRegistrationSlice);
   const { errors: registrationErrors } = validateRegistrationSlice(
     registration,
@@ -226,7 +235,8 @@ const CreateImageWizard = () => {
     filesystemErrors.length > 0 ||
     verification.advanced.invalid ||
     systemErrors.length > 0 ||
-    userErrors.length > 0;
+    userErrors.length > 0 ||
+    installerErrors.length > 0;
 
   useEffect(() => {
     const hasUrlParams =
