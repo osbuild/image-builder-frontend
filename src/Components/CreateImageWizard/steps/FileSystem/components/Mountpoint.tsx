@@ -12,8 +12,7 @@ import {
   selectBlueprintMode,
   selectFscMode,
   selectMountpoints,
-  validateMountpoint,
-  validateMountpointList,
+  validatePartitionMountpoint,
 } from '@/store/slices/wizard';
 
 type MountpointProps = {
@@ -51,31 +50,13 @@ const Mountpoint = ({ partition, isOscapRequired }: MountpointProps) => {
       : 'Required by the selected compliance policy'
     : 'Root partition is required';
 
-  const handleValidation = (candidate: string) => {
-    const parsed = validateMountpoint(candidate, blueprintMode);
-    if (parsed.data === undefined || parsed.errors.length > 0) {
-      return {
-        data: parsed.data,
-        errors: parsed.errors,
-      };
-    }
-
-    const result = parsed.data;
-    const { errors } = validateMountpointList(
-      [
-        ...mountpoints.filter((entry) => entry.id !== partition.id),
-        { id: partition.id, mountpoint: result },
-      ],
+  const handleValidation = (candidate: string) =>
+    validatePartitionMountpoint(
+      candidate,
+      partition.id,
+      mountpoints,
       blueprintMode,
     );
-
-    return {
-      data: parsed.data,
-      errors: errors.filter(
-        (issue) => issue.path && issue.path[0] === partition.id,
-      ),
-    };
-  };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Enter') return;
