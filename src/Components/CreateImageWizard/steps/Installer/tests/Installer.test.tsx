@@ -191,4 +191,23 @@ describe('Sudo Nopasswd', () => {
       await screen.findByText(/No available options/i),
     ).toBeInTheDocument();
   });
+
+  test('shows error when selected entries no longer match a defined user or group', async () => {
+    renderInstallerStep({
+      ...withUsers,
+      installer: {
+        unattended: false,
+        sudoNopasswd: ['alice', 'removed-user', '%removed-group'],
+      },
+    });
+
+    expect(
+      await screen.findByText(
+        /removed-user, %removed-group are no longer defined in Users and groups/i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Allow selected users and groups/i),
+    ).not.toBeInTheDocument();
+  });
 });

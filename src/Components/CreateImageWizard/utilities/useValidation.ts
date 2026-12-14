@@ -11,12 +11,14 @@ import {
   selectImageTypes,
   selectIsImageMode,
   selectRegistrationSlice,
+  selectSudoNopasswd,
   selectSystem,
   selectUsersSlice,
   validateCloudSlice,
   validateContentSlice,
   validateDetailsSlice,
   validateFilesystemSlice,
+  validateInstallerSlice,
   validateRegistrationSlice,
   validateSystemSlice,
   validateUsersSlice,
@@ -72,6 +74,13 @@ export function useBlueprintValidation(): BlueprintValidation {
     restrictions.users.shouldHide,
   );
 
+  const sudoNopasswd = useAppSelector(selectSudoNopasswd);
+  const { errors: installerErrors } = validateInstallerSlice(
+    sudoNopasswd,
+    usersSlice.users,
+    usersSlice.groups,
+  );
+
   const registrationSlice = useAppSelector(selectRegistrationSlice);
   const { errors: registrationErrors } = validateRegistrationSlice(
     registrationSlice,
@@ -96,7 +105,8 @@ export function useBlueprintValidation(): BlueprintValidation {
     filesystemErrors.length > 0 ||
     verification.advanced.invalid ||
     systemErrors.length > 0 ||
-    usersErrors.length > 0;
+    usersErrors.length > 0 ||
+    installerErrors.length > 0;
 
   if (!baseSettingsInvalid && !advancedSettingsInvalid) {
     return {

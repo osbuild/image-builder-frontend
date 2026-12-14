@@ -23,6 +23,7 @@ import {
   selectSudoNopasswd,
   selectUserGroups,
   selectUsers,
+  validateInstallerSlice,
 } from '@/store/slices/wizard';
 
 const SudoNopasswd = () => {
@@ -32,6 +33,9 @@ const SudoNopasswd = () => {
   const groups = useAppSelector(selectUserGroups);
   const [isOpen, setIsOpen] = useState(false);
   const [filterValue, setFilterValue] = useState('');
+
+  const { errors } = validateInstallerSlice(sudoNopasswd, users, groups);
+  const errorMessage = errors.length > 0 ? errors[0].message : '';
 
   const availableOptions = useMemo(() => {
     const userOptions = users.filter((u) => u.name.trim()).map((u) => u.name);
@@ -143,10 +147,14 @@ const SudoNopasswd = () => {
       </Select>
       <FormHelperText>
         <HelperText>
-          <HelperTextItem>
-            Allow selected users and groups to run sudo without a password.
-            Groups are prefixed with %.
-          </HelperTextItem>
+          {errorMessage ? (
+            <HelperTextItem variant='error'>{errorMessage}</HelperTextItem>
+          ) : (
+            <HelperTextItem>
+              Allow selected users and groups to run sudo without a password.
+              Groups are prefixed with %.
+            </HelperTextItem>
+          )}
         </HelperText>
       </FormHelperText>
     </FormGroup>
