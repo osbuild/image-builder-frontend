@@ -23,18 +23,25 @@ export type MiscFormatType = Exclude<
   PublicCloudType | PrivateCloudType
 >;
 
-export type ImageSource = string;
 export type ImageSourceType = 'official' | 'local';
 
 export type RhelDistribution = (typeof RHEL_DISTRIBUTIONS)[number];
 
-export type OutputSlice = {
-  imageSource?: ImageSource | undefined;
-  imageSourceType: ImageSourceType;
-  isoPayloadReference?: string | undefined;
-  bootcDistributions: BootcDistributionItem[];
+type OutputBase = {
   architecture: ImageRequest['architecture'];
   distribution: Distributions;
   imageTypes: SupportedImageTypes[];
-  mode: 'image' | 'package';
 };
+
+export type PackageMode = OutputBase & { mode: 'package' };
+export type ImageMode = OutputBase & {
+  mode: 'image';
+  type: 'official' | 'local';
+  reference: string;
+  isoPayloadReference?: string | undefined;
+  // TODO: we're copying the API result into the
+  // store which isn't ideal, we should re-think this
+  bootcDistributions: BootcDistributionItem[];
+};
+
+export type OutputSlice = PackageMode | ImageMode;

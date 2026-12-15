@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 
 import type { BootcDistributionItem } from '@/store/api/backend';
 import {
@@ -6,20 +6,22 @@ import {
   changeBootcDistributions,
   changeDistribution,
   changeImageOutputMode,
-  changeImageSource,
+  changeImageReference,
   changeImageTypes,
   changeIsoPayloadReference,
   initialState,
   selectArchitecture,
   selectBootcDistributions,
   selectDistribution,
-  selectImageSource,
+  selectImageReference,
   selectImageTypes,
   selectIsoPayloadReference,
   wizardReducer,
   type WizardState,
 } from '@/store/slices/wizard';
 import { createMockState } from '@/store/slices/wizard/tests/mockWizardState';
+
+import { emptyImageModeState } from '../state';
 
 describe('output reducers', () => {
   describe('changeImageOutputMode', () => {
@@ -38,38 +40,38 @@ describe('output reducers', () => {
   describe('changeImageSource', () => {
     it('should update image source', () => {
       const result = wizardReducer(
-        initialState,
-        changeImageSource('quay.io/org/image:latest'),
+        { ...initialState, output: emptyImageModeState },
+        changeImageReference('quay.io/org/image:latest'),
       );
 
-      expect(result.output.imageSource).toBe('quay.io/org/image:latest');
+      assert(result.output.mode === 'image');
+      expect(result.output.reference).toBe('quay.io/org/image:latest');
     });
 
     it('should clear image source with undefined', () => {
       const stateWithSource: WizardState = {
         ...initialState,
         output: {
-          ...initialState.output,
-          imageSource: 'quay.io/org/image:latest',
+          ...emptyImageModeState,
+          reference: 'quay.io/org/image:latest',
         },
       };
 
-      const result = wizardReducer(
-        stateWithSource,
-        changeImageSource(undefined),
-      );
+      const result = wizardReducer(stateWithSource, changeImageReference(''));
 
-      expect(result.output.imageSource).toBeUndefined();
+      assert(result.output.mode === 'image');
+      expect(result.output.reference).toEqual('');
     });
   });
 
   describe('changeIsoPayloadReference', () => {
     it('should update iso payload reference', () => {
       const result = wizardReducer(
-        initialState,
+        { ...initialState, output: emptyImageModeState },
         changeIsoPayloadReference('registry.example.org/payload:latest'),
       );
 
+      assert(result.output.mode === 'image');
       expect(result.output.isoPayloadReference).toBe(
         'registry.example.org/payload:latest',
       );
@@ -79,7 +81,7 @@ describe('output reducers', () => {
       const stateWithRef: WizardState = {
         ...initialState,
         output: {
-          ...initialState.output,
+          ...emptyImageModeState,
           isoPayloadReference: 'registry.example.org/payload:latest',
         },
       };
@@ -89,6 +91,7 @@ describe('output reducers', () => {
         changeIsoPayloadReference(undefined),
       );
 
+      assert(result.output.mode === 'image');
       expect(result.output.isoPayloadReference).toBeUndefined();
     });
   });
@@ -106,10 +109,11 @@ describe('output reducers', () => {
       ] satisfies BootcDistributionItem[];
 
       const result = wizardReducer(
-        initialState,
+        { ...initialState, output: emptyImageModeState },
         changeBootcDistributions(distributions),
       );
 
+      assert(result.output.mode === 'image');
       expect(result.output.bootcDistributions).toEqual(distributions);
     });
   });
@@ -152,7 +156,7 @@ describe('output reducers', () => {
       const stateWithIso: WizardState = {
         ...initialState,
         output: {
-          ...initialState.output,
+          ...emptyImageModeState,
           imageTypes: ['bootable-container-iso'],
           isoPayloadReference: 'registry.example.org/payload:latest',
         },
@@ -163,6 +167,7 @@ describe('output reducers', () => {
         changeImageTypes(['guest-image']),
       );
 
+      assert(result.output.mode === 'image');
       expect(result.output.isoPayloadReference).toBeUndefined();
     });
 
@@ -170,7 +175,7 @@ describe('output reducers', () => {
       const stateWithIso: WizardState = {
         ...initialState,
         output: {
-          ...initialState.output,
+          ...emptyImageModeState,
           imageTypes: ['bootable-container-iso'],
           isoPayloadReference: 'registry.example.org/payload:latest',
         },
@@ -181,6 +186,7 @@ describe('output reducers', () => {
         changeImageTypes(['bootable-container-iso', 'guest-image']),
       );
 
+      assert(result.output.mode === 'image');
       expect(result.output.isoPayloadReference).toBe(
         'registry.example.org/payload:latest',
       );
@@ -193,18 +199,18 @@ describe('output selectors', () => {
     it('should return imageSource from output', () => {
       const state = createMockState({
         output: {
-          ...initialState.output,
-          imageSource: 'quay.io/org/image:latest',
+          ...emptyImageModeState,
+          reference: 'quay.io/org/image:latest',
         },
       });
 
-      expect(selectImageSource(state)).toBe('quay.io/org/image:latest');
+      expect(selectImageReference(state)).toBe('quay.io/org/image:latest');
     });
 
     it('should return undefined when not set', () => {
       const state = createMockState({});
 
-      expect(selectImageSource(state)).toBeUndefined();
+      expect(selectImageReference(state)).toBeUndefined();
     });
   });
 
@@ -212,7 +218,7 @@ describe('output selectors', () => {
     it('should return isoPayloadReference from output', () => {
       const state = createMockState({
         output: {
-          ...initialState.output,
+          ...emptyImageModeState,
           isoPayloadReference: 'registry.example.org/payload:latest',
         },
       });
@@ -236,7 +242,7 @@ describe('output selectors', () => {
       ] satisfies BootcDistributionItem[];
       const state = createMockState({
         output: {
-          ...initialState.output,
+          ...emptyImageModeState,
           bootcDistributions: distributions,
         },
       });

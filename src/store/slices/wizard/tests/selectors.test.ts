@@ -8,11 +8,13 @@ import {
 
 import { createMockState } from './mockWizardState';
 
+import { emptyImageModeState } from '../output/state';
+
 describe('wizard selectors', () => {
   describe('selectIsImageMode (computed selector)', () => {
     it('should return true when image output mode is "image"', () => {
       const state = createMockState({
-        output: { ...initialState.output, mode: 'image' },
+        output: emptyImageModeState,
       });
 
       expect(selectIsImageMode(state)).toBe(true);
@@ -28,7 +30,7 @@ describe('wizard selectors', () => {
 
     it('should be derived from selectImageOutputMode', () => {
       const imageState = createMockState({
-        output: { ...initialState.output, mode: 'image' },
+        output: emptyImageModeState,
       });
       const packageState = createMockState({
         output: { ...initialState.output, mode: 'package' },

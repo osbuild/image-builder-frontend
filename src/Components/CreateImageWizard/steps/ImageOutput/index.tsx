@@ -9,11 +9,11 @@ import { selectIsOnPremise } from '@/store/slices/env';
 import {
   changeArchitecture,
   changeBlueprintName,
-  changeImageSource,
+  changeImageReference,
   generateDefaultName,
   selectArchitecture,
   selectDistribution,
-  selectImageSource,
+  selectImageReference,
   selectIsCustomName,
   selectIsImageMode,
 } from '@/store/slices/wizard';
@@ -33,7 +33,7 @@ const ImageOutputStep = () => {
   const arch = useAppSelector(selectArchitecture);
   const isCustomName = useAppSelector(selectIsCustomName);
   const isOnPremise = useAppSelector(selectIsOnPremise);
-  const imageSource = useAppSelector(selectImageSource);
+  const imageSource = useAppSelector(selectImageReference);
 
   const isHostedImageMode = isImageMode && !isOnPremise;
 
@@ -52,7 +52,7 @@ const ImageOutputStep = () => {
   useEffect(() => {
     if (!isHostedImageMode) return;
     if (imageSource) return;
-    dispatch(changeImageSource(RHEL_10_IMAGE_MODE_IMAGE));
+    dispatch(changeImageReference(RHEL_10_IMAGE_MODE_IMAGE));
   }, [dispatch, imageSource, isHostedImageMode]);
 
   return (

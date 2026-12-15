@@ -11,7 +11,7 @@ import {
   selectBlueprintDescription,
   selectBlueprintName,
   selectDistribution,
-  selectImageSource,
+  selectImageReference,
   selectImageTypes,
   selectIsImageMode,
   selectIsOnPremise,
@@ -26,7 +26,7 @@ const ImageOverview = () => {
   const description = useAppSelector(selectBlueprintDescription);
   const isOnPremise = useAppSelector(selectIsOnPremise);
   const isImageMode = useAppSelector(selectIsImageMode);
-  const imageSource = useAppSelector(selectImageSource);
+  const imageSource = useAppSelector(selectImageReference);
   const distribution = useAppSelector(selectDistribution);
   const arch = useAppSelector(selectArchitecture);
 

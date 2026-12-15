@@ -8,7 +8,7 @@ import { IMAGE_REGISTRY_HOST } from '@/store/api/backend/onprem/constants';
 import { useAppSelector } from '@/store/hooks';
 import { selectIsOnPremise } from '@/store/slices/env';
 import {
-  selectImageSource,
+  selectImageReference,
   selectIsImageMode,
   selectIsOfficialImage,
   selectIsoPayloadReference,
@@ -19,7 +19,7 @@ export const useImagePullVerification = (): VerificationResult => {
   const isOnPremise = useAppSelector(selectIsOnPremise);
   const isImageMode = useAppSelector(selectIsImageMode);
   const isOfficialImage = useAppSelector(selectIsOfficialImage);
-  const imageSource = useAppSelector(selectImageSource);
+  const imageSource = useAppSelector(selectImageReference);
   // The container installer also needs its payload image in local storage.
   const isoPayloadReference = useAppSelector(selectIsoPayloadReference);
   const shouldCheck =
@@ -64,7 +64,7 @@ export const useImagePullVerification = (): VerificationResult => {
 
   return {
     pending: false,
-    errors: [{ message, path: ['output', 'imageSource'] }],
+    errors: [{ message, path: ['output', 'reference'] }],
     invalid: true,
   };
 };

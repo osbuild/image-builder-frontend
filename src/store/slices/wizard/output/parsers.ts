@@ -37,21 +37,17 @@ const parseImageTypes = ({
   return image_requests.map((ir) => ir.image_type).filter(isSupportedImageType);
 };
 
-const parseImageSource = ({
-  bootc,
-}: RequestLike): OutputSlice['imageSource'] => {
+const parseImageReference = ({ bootc }: RequestLike): string => {
   if (!bootc) {
-    return initialState.imageSource;
+    return '';
   }
 
   return bootc.reference;
 };
 
-const parseIsoPayloadRef = ({
-  bootc,
-}: RequestLike): OutputSlice['isoPayloadReference'] => {
+const parseIsoPayloadRef = ({ bootc }: RequestLike): string | undefined => {
   if (!bootc) {
-    return initialState.isoPayloadReference;
+    return undefined;
   }
 
   return bootc.iso_payload_reference;
@@ -59,7 +55,7 @@ const parseIsoPayloadRef = ({
 
 const parseImageSourceType = ({ bootc }: RequestLike): ImageSourceType => {
   if (!bootc?.reference) {
-    return initialState.imageSourceType;
+    return 'official';
   }
 
   if (!isKnownImageRef(bootc.reference)) {
@@ -69,13 +65,26 @@ const parseImageSourceType = ({ bootc }: RequestLike): ImageSourceType => {
   return 'official';
 };
 
-export const parseOutputFromRequest = (request: RequestLike): OutputSlice => ({
-  architecture: parseArchitecture(request),
-  distribution: parseDistribution(request),
-  imageTypes: parseImageTypes(request),
-  imageSource: parseImageSource(request),
-  imageSourceType: parseImageSourceType(request),
-  isoPayloadReference: parseIsoPayloadRef(request),
-  bootcDistributions: [],
-  mode: request.bootc ? 'image' : 'package',
-});
+export const parseOutputFromRequest = (request: RequestLike): OutputSlice => {
+  const base = {
+    architecture: parseArchitecture(request),
+    distribution: parseDistribution(request),
+    imageTypes: parseImageTypes(request),
+  };
+
+  if (request.bootc === undefined) {
+    return {
+      ...base,
+      mode: 'package',
+    };
+  }
+
+  return {
+    ...base,
+    mode: 'image',
+    reference: parseImageReference(request),
+    type: parseImageSourceType(request),
+    isoPayloadReference: parseIsoPayloadRef(request),
+    bootcDistributions: [],
+  };
+};

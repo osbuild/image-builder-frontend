@@ -6,8 +6,8 @@ import { Provider } from 'react-redux';
 
 import {
   changeImageOutputMode,
-  changeImageSource,
-  initialState,
+  changeImageReference,
+  emptyImageModeState,
 } from '@/store/slices/wizard';
 import { createTestStore } from '@/test/testUtils';
 
@@ -30,7 +30,7 @@ vi.mock('@/store/api/backend', async (importOriginal) => ({
 test('waits for the newly selected image and does not reuse the previous image result', () => {
   const store = createTestStore(
     {
-      output: { ...initialState.output, imageSource: KVM_REF, mode: 'image' },
+      output: { ...emptyImageModeState, reference: KVM_REF },
     },
     { preloadedState: { env: { isOnPremise: true } } },
   );
@@ -58,7 +58,7 @@ test('waits for the newly selected image and does not reuse the previous image r
   });
 
   act(() => {
-    store.dispatch(changeImageSource(AWS_REF));
+    store.dispatch(changeImageReference(AWS_REF));
   });
   expect(result.current).toEqual({
     pending: true,
@@ -75,7 +75,7 @@ test('waits for the newly selected image and does not reuse the previous image r
     errors: [
       {
         message: 'Bootc container must be pulled before proceeding',
-        path: ['output', 'imageSource'],
+        path: ['output', 'reference'],
       },
     ],
     invalid: true,

@@ -7,7 +7,7 @@ import {
   selectDetailsSlice,
   selectFilesystemSlice,
   selectImageOutputMode,
-  selectImageSource,
+  selectImageReference,
   selectImageTypes,
   selectIsImageMode,
   selectRegistrationSlice,
@@ -46,7 +46,7 @@ export function useBlueprintValidation(): BlueprintValidation {
   const verification = useWizardVerification();
   const targetEnvironments = useAppSelector(selectImageTypes);
   const isImageMode = useAppSelector(selectIsImageMode);
-  const imageSource = useAppSelector(selectImageSource);
+  const imageSource = useAppSelector(selectImageReference);
 
   const { restrictions } = useCustomizationRestrictions({
     selectedImageTypes: targetEnvironments,

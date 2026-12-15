@@ -17,7 +17,7 @@ import {
   changeArchitecture,
   changeDistribution,
   changeImageOutputMode,
-  changeImageSource,
+  changeImageReference,
   changeImageTypes,
   selectArchitecture,
   selectDistribution,
@@ -75,7 +75,7 @@ const ImageOutputMode = () => {
         dispatch(changeImageTypes([]));
         if (!isOnPremise) {
           dispatch(changeArchitecture(X86_64));
-          dispatch(changeImageSource(RHEL_10_IMAGE_MODE_IMAGE));
+          dispatch(changeImageReference(RHEL_10_IMAGE_MODE_IMAGE));
         }
       }}
       aria-describedby='blueprint-mode-description'
@@ -97,8 +97,6 @@ const ImageOutputMode = () => {
                 isOnPremise ? (hostDistro ?? RHEL_10) : previousDistro.current,
               ),
             );
-            // Image source is only relevant in image mode
-            dispatch(changeImageSource(undefined));
             if (!isOnPremise) {
               dispatch(changeArchitecture(previousArch.current));
             }

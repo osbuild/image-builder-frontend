@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 
-import { initialState } from '@/store/slices/wizard';
+import { emptyImageModeState } from '@/store/slices/wizard';
 import { createUser } from '@/test/testUtils';
 
 import { renderImageOutputMode, toggleImageOutputMode } from './helpers';
@@ -87,7 +87,7 @@ describe('ImageOutputMode', () => {
 
     test('displays image mode description when image mode selected', async () => {
       renderImageOutputMode({
-        output: { ...initialState.output, mode: 'image' },
+        output: emptyImageModeState,
       });
 
       expect(
@@ -99,7 +99,7 @@ describe('ImageOutputMode', () => {
 
     test('can switch back to package mode', async () => {
       renderImageOutputMode({
-        output: { ...initialState.output, mode: 'image' },
+        output: emptyImageModeState,
       });
       const user = createUser();
 
@@ -138,7 +138,7 @@ describe('ImageOutputMode', () => {
 
     test('updates store when switching to package mode', async () => {
       const { store } = renderImageOutputMode({
-        output: { ...initialState.output, mode: 'image' },
+        output: emptyImageModeState,
       });
       const user = createUser();
 
@@ -149,7 +149,7 @@ describe('ImageOutputMode', () => {
 
     test('renders with pre-populated image mode from state', async () => {
       renderImageOutputMode({
-        output: { ...initialState.output, mode: 'image' },
+        output: emptyImageModeState,
       });
 
       const imageModeButton = await screen.findByRole('button', {

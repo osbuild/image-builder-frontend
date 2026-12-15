@@ -1,7 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 
 import { RHEL_9 } from '@/constants';
-import { type FilesystemSlice, initialState } from '@/store/slices/wizard';
+import {
+  emptyImageModeState,
+  type FilesystemSlice,
+  initialState,
+} from '@/store/slices/wizard';
 import {
   clearWithWait,
   clickWithWait,
@@ -109,7 +113,7 @@ describe('FileSystem Component', () => {
     test('does not offer basic filesystem partitioning in image mode', async () => {
       const user = createUser();
       renderFileSystemStep({
-        output: { ...initialState.output, mode: 'image' },
+        output: emptyImageModeState,
       });
 
       await clickWithWait(

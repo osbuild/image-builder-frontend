@@ -14,6 +14,7 @@ import {
 } from '@/store/slices/wizard/tests/mockWizardState';
 
 import { clearUnsupportedRegistration } from '../listeners';
+import { emptyImageModeState, emptyPackageModeState } from '../output/state';
 import { emptyAapState } from '../registration/state';
 
 const createState = (
@@ -21,7 +22,7 @@ const createState = (
   registration: WizardState['registration'] = initialState.registration,
 ) =>
   createMockState({
-    output: { ...initialState.output, mode },
+    output: mode === 'image' ? emptyImageModeState : emptyPackageModeState,
     registration,
   });
 

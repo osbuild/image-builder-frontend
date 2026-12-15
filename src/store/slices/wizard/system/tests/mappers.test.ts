@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { outputState } from '@/store/slices/wizard';
+import { emptyImageModeState } from '@/store/slices/wizard';
 import { createMockState } from '@/store/slices/wizard/tests/mockWizardState';
 
 import { mapFirstbootFiles, mapSystemCustomizations } from '../mappers';
@@ -134,7 +134,7 @@ describe('mapSystemCustomizations', () => {
           ...initialState,
           timezone: { timezone: 'UTC', ntpservers: ['pool.ntp.org'] },
         },
-        output: { ...outputState, mode: 'image' },
+        output: emptyImageModeState,
       });
       expect(mapSystemCustomizations(state)).not.toHaveProperty('timezone');
     });
@@ -170,7 +170,7 @@ describe('mapSystemCustomizations', () => {
           ...initialState,
           locale: { languages: ['en_US.UTF-8'], keyboard: 'us' },
         },
-        output: { ...outputState, mode: 'image' },
+        output: emptyImageModeState,
       });
       expect(mapSystemCustomizations(state)).not.toHaveProperty('locale');
     });

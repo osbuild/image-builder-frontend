@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 
 import { CENTOS_9, RHEL_10, RHEL_8, RHEL_9 } from '@/constants';
 import {
@@ -74,7 +74,8 @@ describe('mapRequestToState', () => {
 
     const state = parseStateFromRequest(response);
 
-    expect(state.output.imageSource).toBe('quay.io/org/image:latest');
+    assert(state.output.mode === 'image');
+    expect(state.output.reference).toBe('quay.io/org/image:latest');
   });
 
   it('sets imageSource to undefined for package-mode blueprints', () => {
@@ -82,7 +83,7 @@ describe('mapRequestToState', () => {
 
     const state = parseStateFromRequest(response);
 
-    expect(state.output.imageSource).toBeUndefined();
+    expect(state.output).not.toContain('reference');
   });
 
   it('normalizes distribution via getLatestRelease', () => {

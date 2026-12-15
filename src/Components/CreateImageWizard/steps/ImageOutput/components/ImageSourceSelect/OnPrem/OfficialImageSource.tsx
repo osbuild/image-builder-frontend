@@ -3,7 +3,7 @@ import React from 'react';
 import { KNOWN_IMAGES } from '@/store/api/backend/onprem/constants';
 import { useAppSelector } from '@/store/hooks';
 import {
-  selectImageSource,
+  selectImageReference,
   selectImageSourceType,
   selectIsoPayloadReference,
 } from '@/store/slices/wizard';
@@ -16,7 +16,7 @@ import RegistryAuth from './RegistryAuth';
 // this section just shows what that choice maps to and lets the user
 // pull it.
 const OfficialImageSource = () => {
-  const selectedRef = useAppSelector(selectImageSource);
+  const selectedRef = useAppSelector(selectImageReference);
   const imageSourceType = useAppSelector(selectImageSourceType);
   // Only set while the container installer is selected
   const isoPayloadReference = useAppSelector(selectIsoPayloadReference);
