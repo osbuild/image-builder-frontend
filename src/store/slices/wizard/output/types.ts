@@ -1,7 +1,8 @@
+import z from 'zod';
+
 import {
   BootcDistributionItem,
   Distributions,
-  ImageRequest,
   ImageTypes,
 } from '@/store/api/backend';
 
@@ -9,8 +10,14 @@ import {
   EDGE_TYPES,
   PRIVATE_CLOUD_TYPES,
   PUBLIC_CLOUD_TYPES,
-  RHEL_DISTRIBUTIONS,
 } from './constants';
+import {
+  architectureLiteral,
+  imageSourceLiteral,
+  rhelDistributionLiteral,
+} from './schemas';
+
+export type Architecture = z.infer<typeof architectureLiteral>;
 
 export type PublicCloudType = (typeof PUBLIC_CLOUD_TYPES)[number];
 export type PrivateCloudType = (typeof PRIVATE_CLOUD_TYPES)[number];
@@ -23,12 +30,12 @@ export type MiscFormatType = Exclude<
   PublicCloudType | PrivateCloudType
 >;
 
-export type ImageSourceType = 'official' | 'local';
+export type ImageSourceType = z.infer<typeof imageSourceLiteral>;
 
-export type RhelDistribution = (typeof RHEL_DISTRIBUTIONS)[number];
+export type RhelDistribution = z.infer<typeof rhelDistributionLiteral>;
 
 type OutputBase = {
-  architecture: ImageRequest['architecture'];
+  architecture: Architecture;
   distribution: Distributions;
   imageTypes: SupportedImageTypes[];
 };

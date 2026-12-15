@@ -1,11 +1,3 @@
-export const RHEL_DISTRIBUTIONS = [
-  'rhel-8',
-  'rhel-9',
-  'rhel-9-beta',
-  'rhel-10',
-  'rhel-10-beta',
-] as const;
-
 export const PUBLIC_CLOUD_TYPES = [
   'aws',
   'ami',
