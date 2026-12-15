@@ -18,7 +18,6 @@ export const blueprintSchema = z.object({
   name: blueprintNameSchema,
   description: blueprintDescriptionSchema,
   isCustomName: z.boolean(),
-  mode: z.literal(['package', 'image']),
 });
 
 export const metadataSchema = z.object({

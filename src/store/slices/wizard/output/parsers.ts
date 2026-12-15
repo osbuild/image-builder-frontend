@@ -77,4 +77,5 @@ export const parseOutputFromRequest = (request: RequestLike): OutputSlice => ({
   imageSourceType: parseImageSourceType(request),
   isoPayloadReference: parseIsoPayloadRef(request),
   bootcDistributions: [],
+  mode: request.bootc ? 'image' : 'package',
 });

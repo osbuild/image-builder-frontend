@@ -90,20 +90,6 @@ describe('parseDetailsFromRequest', () => {
       expect(result.blueprint.isCustomName).toBe(true);
     });
 
-    it('sets blueprint mode to image when bootc is present', () => {
-      const result = parseDetailsFromRequest(
-        createMinimalBlueprint({
-          bootc: { reference: 'quay.io/org/image:latest' },
-        }),
-      );
-      expect(result.blueprint.mode).toBe('image');
-    });
-
-    it('sets blueprint mode to package when bootc is absent', () => {
-      const result = parseDetailsFromRequest(createMinimalBlueprint());
-      expect(result.blueprint.mode).toBe('package');
-    });
-
     it('does not include metadata', () => {
       const result = parseDetailsFromRequest(createMinimalBlueprint());
       expect(result.metadata).toBeUndefined();
@@ -138,20 +124,6 @@ describe('parseDetailsFromRequest', () => {
     it('sets isCustomName to true', () => {
       const result = parseDetailsFromRequest(createMinimalExport());
       expect(result.blueprint.isCustomName).toBe(true);
-    });
-
-    it('sets blueprint mode to image when bootc is present', () => {
-      const result = parseDetailsFromRequest(
-        createMinimalExport({
-          bootc: { reference: 'quay.io/org/image:latest' },
-        }),
-      );
-      expect(result.blueprint.mode).toBe('image');
-    });
-
-    it('sets blueprint mode to package when bootc is absent', () => {
-      const result = parseDetailsFromRequest(createMinimalExport());
-      expect(result.blueprint.mode).toBe('package');
     });
 
     describe('metadata', () => {

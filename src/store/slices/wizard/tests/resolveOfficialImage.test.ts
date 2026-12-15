@@ -13,15 +13,9 @@ const AWS_REF = 'registry.redhat.io/rhel10/rhel-bootc-aws:latest';
 
 const imageModeState = (outputOverrides = {}) =>
   createMockState({
-    details: {
-      ...initialState.details,
-      blueprint: {
-        ...initialState.details.blueprint,
-        mode: 'image',
-      },
-    },
     output: {
       ...initialState.output,
+      mode: 'image',
       imageSourceType: 'official',
       ...outputOverrides,
     },

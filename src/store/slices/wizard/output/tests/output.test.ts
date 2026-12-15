@@ -5,6 +5,7 @@ import {
   changeArchitecture,
   changeBootcDistributions,
   changeDistribution,
+  changeImageOutputMode,
   changeImageSource,
   changeImageTypes,
   changeIsoPayloadReference,
@@ -21,6 +22,19 @@ import {
 import { createMockState } from '@/store/slices/wizard/tests/mockWizardState';
 
 describe('output reducers', () => {
+  describe('changeImageOutputMode', () => {
+    it('should change the output mode from package to image', () => {
+      expect(initialState.output.mode).toBe('package');
+
+      const result = wizardReducer(
+        initialState,
+        changeImageOutputMode('image'),
+      );
+
+      expect(result.output.mode).toBe('image');
+    });
+  });
+
   describe('changeImageSource', () => {
     it('should update image source', () => {
       const result = wizardReducer(

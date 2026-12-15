@@ -109,10 +109,7 @@ describe('FileSystem Component', () => {
     test('does not offer basic filesystem partitioning in image mode', async () => {
       const user = createUser();
       renderFileSystemStep({
-        details: {
-          ...initialState.details,
-          blueprint: { ...initialState.details.blueprint, mode: 'image' },
-        },
+        output: { ...initialState.output, mode: 'image' },
       });
 
       await clickWithWait(

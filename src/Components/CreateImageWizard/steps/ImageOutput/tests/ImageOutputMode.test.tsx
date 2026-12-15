@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import { initialState } from '@/store/slices/wizard';
 import { createUser } from '@/test/testUtils';
 
-import { renderBlueprintMode, toggleBlueprintMode } from './helpers';
+import { renderImageOutputMode, toggleImageOutputMode } from './helpers';
 
 const mockGetHostDistro = vi.fn();
 
@@ -16,7 +16,7 @@ vi.mock('@/store/api/backend', async (importOriginal) => {
   };
 });
 
-describe('BlueprintMode', () => {
+describe('ImageOutputMode', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetHostDistro.mockResolvedValue('rhel-10');
@@ -24,13 +24,13 @@ describe('BlueprintMode', () => {
 
   describe('Rendering', () => {
     test('displays image type label', async () => {
-      renderBlueprintMode();
+      renderImageOutputMode();
 
       expect(await screen.findByText(/image type/i)).toBeInTheDocument();
     });
 
     test('displays package mode button', async () => {
-      renderBlueprintMode();
+      renderImageOutputMode();
 
       expect(
         await screen.findByRole('button', { name: /package mode/i }),
@@ -38,7 +38,7 @@ describe('BlueprintMode', () => {
     });
 
     test('displays image mode button', async () => {
-      renderBlueprintMode();
+      renderImageOutputMode();
 
       expect(
         await screen.findByRole('button', { name: /image mode/i }),
@@ -46,7 +46,7 @@ describe('BlueprintMode', () => {
     });
 
     test('package mode is selected by default', async () => {
-      renderBlueprintMode();
+      renderImageOutputMode();
 
       const packageModeButton = await screen.findByRole('button', {
         name: /package mode/i,
@@ -55,7 +55,7 @@ describe('BlueprintMode', () => {
     });
 
     test('displays package mode description when package mode selected', async () => {
-      renderBlueprintMode();
+      renderImageOutputMode();
 
       expect(
         await screen.findByText(
@@ -65,7 +65,7 @@ describe('BlueprintMode', () => {
     });
 
     test('shows required indicator', async () => {
-      renderBlueprintMode();
+      renderImageOutputMode();
 
       expect(await screen.findByText('Image type')).toBeInTheDocument();
       expect(screen.getByText('*')).toBeInTheDocument();
@@ -74,10 +74,10 @@ describe('BlueprintMode', () => {
 
   describe('Mode Selection', () => {
     test('can select image mode', async () => {
-      renderBlueprintMode();
+      renderImageOutputMode();
       const user = createUser();
 
-      await toggleBlueprintMode(user, 'image');
+      await toggleImageOutputMode(user, 'image');
 
       const imageModeButton = await screen.findByRole('button', {
         name: /image mode/i,
@@ -86,11 +86,8 @@ describe('BlueprintMode', () => {
     });
 
     test('displays image mode description when image mode selected', async () => {
-      renderBlueprintMode({
-        details: {
-          ...initialState.details,
-          blueprint: { ...initialState.details.blueprint, mode: 'image' },
-        },
+      renderImageOutputMode({
+        output: { ...initialState.output, mode: 'image' },
       });
 
       expect(
@@ -101,15 +98,12 @@ describe('BlueprintMode', () => {
     });
 
     test('can switch back to package mode', async () => {
-      renderBlueprintMode({
-        details: {
-          ...initialState.details,
-          blueprint: { ...initialState.details.blueprint, mode: 'image' },
-        },
+      renderImageOutputMode({
+        output: { ...initialState.output, mode: 'image' },
       });
       const user = createUser();
 
-      await toggleBlueprintMode(user, 'package');
+      await toggleImageOutputMode(user, 'package');
 
       const packageModeButton = await screen.findByRole('button', {
         name: /package mode/i,
@@ -120,22 +114,22 @@ describe('BlueprintMode', () => {
 
   describe('Redux State', () => {
     test('updates store when switching to image mode', async () => {
-      const { store } = renderBlueprintMode();
+      const { store } = renderImageOutputMode();
       const user = createUser();
 
-      expect(store.getState().wizard.details.blueprint.mode).toBe('package');
+      expect(store.getState().wizard.output.mode).toBe('package');
 
-      await toggleBlueprintMode(user, 'image');
+      await toggleImageOutputMode(user, 'image');
 
-      expect(store.getState().wizard.details.blueprint.mode).toBe('image');
+      expect(store.getState().wizard.output.mode).toBe('image');
     });
 
     test('does not change distribution when switching to image mode', async () => {
-      const { store } = renderBlueprintMode();
+      const { store } = renderImageOutputMode();
       const user = createUser();
       const distributionBefore = store.getState().wizard.output.distribution;
 
-      await toggleBlueprintMode(user, 'image');
+      await toggleImageOutputMode(user, 'image');
 
       expect(store.getState().wizard.output.distribution).toBe(
         distributionBefore,
@@ -143,25 +137,19 @@ describe('BlueprintMode', () => {
     });
 
     test('updates store when switching to package mode', async () => {
-      const { store } = renderBlueprintMode({
-        details: {
-          ...initialState.details,
-          blueprint: { ...initialState.details.blueprint, mode: 'image' },
-        },
+      const { store } = renderImageOutputMode({
+        output: { ...initialState.output, mode: 'image' },
       });
       const user = createUser();
 
-      await toggleBlueprintMode(user, 'package');
+      await toggleImageOutputMode(user, 'package');
 
-      expect(store.getState().wizard.details.blueprint.mode).toBe('package');
+      expect(store.getState().wizard.output.mode).toBe('package');
     });
 
     test('renders with pre-populated image mode from state', async () => {
-      renderBlueprintMode({
-        details: {
-          ...initialState.details,
-          blueprint: { ...initialState.details.blueprint, mode: 'image' },
-        },
+      renderImageOutputMode({
+        output: { ...initialState.output, mode: 'image' },
       });
 
       const imageModeButton = await screen.findByRole('button', {
@@ -175,7 +163,7 @@ describe('BlueprintMode', () => {
     // The toggle is re-parented into the tooltip wrapper once the host
     // distro fetch resolves, so queries must run inside the waits.
     test('enables image mode on a RHEL 10 host', async () => {
-      renderBlueprintMode();
+      renderImageOutputMode();
 
       const imageModeButton = await screen.findByRole('button', {
         name: /image mode/i,
@@ -192,7 +180,7 @@ describe('BlueprintMode', () => {
       // The check never resolves, so the host distro stays unknown
       mockGetHostDistro.mockReturnValue(new Promise(() => {}));
 
-      renderBlueprintMode();
+      renderImageOutputMode();
 
       const imageModeButton = await screen.findByRole('button', {
         name: /image mode/i,
@@ -206,7 +194,7 @@ describe('BlueprintMode', () => {
     test('disables image mode on a Fedora host', async () => {
       mockGetHostDistro.mockResolvedValue('fedora-43');
 
-      renderBlueprintMode();
+      renderImageOutputMode();
 
       await waitFor(() => {
         expect(
@@ -218,7 +206,7 @@ describe('BlueprintMode', () => {
     test('disables image mode on a CentOS Stream host', async () => {
       mockGetHostDistro.mockResolvedValue('centos-10');
 
-      renderBlueprintMode();
+      renderImageOutputMode();
 
       await waitFor(() => {
         expect(
@@ -230,7 +218,7 @@ describe('BlueprintMode', () => {
     test('shows a coming soon tooltip on non-RHEL hosts', async () => {
       mockGetHostDistro.mockResolvedValue('fedora-43');
 
-      renderBlueprintMode();
+      renderImageOutputMode();
 
       const wrapper = await screen.findByTestId('image-mode-toggle-wrapper');
       fireEvent.mouseEnter(wrapper);

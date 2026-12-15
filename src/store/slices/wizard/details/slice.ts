@@ -1,7 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 import { initialState } from './state';
-import { BlueprintModeOptions } from './types';
 
 import { initializeWizard, loadWizardState } from '../actions';
 
@@ -9,12 +8,6 @@ export const detailsSlice = createSlice({
   name: 'wizard/details',
   initialState,
   reducers: {
-    changeBlueprintMode: (
-      state,
-      action: PayloadAction<BlueprintModeOptions>,
-    ) => {
-      state.blueprint.mode = action.payload;
-    },
     changeBlueprintName: (state, action: PayloadAction<string>) => {
       state.blueprint.name = action.payload;
     },
@@ -42,7 +35,6 @@ export const detailsSlice = createSlice({
 });
 
 export const {
-  changeBlueprintMode,
   changeBlueprintName,
   setIsCustomName,
   changeBlueprintDescription,

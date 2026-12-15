@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   initialState,
-  selectBlueprintMode,
+  selectImageOutputMode,
   selectIsImageMode,
 } from '@/store/slices/wizard';
 
@@ -10,47 +10,35 @@ import { createMockState } from './mockWizardState';
 
 describe('wizard selectors', () => {
   describe('selectIsImageMode (computed selector)', () => {
-    it('should return true when blueprintMode is "image"', () => {
+    it('should return true when image output mode is "image"', () => {
       const state = createMockState({
-        details: {
-          ...initialState.details,
-          blueprint: { ...initialState.details.blueprint, mode: 'image' },
-        },
+        output: { ...initialState.output, mode: 'image' },
       });
 
       expect(selectIsImageMode(state)).toBe(true);
     });
 
-    it('should return false when blueprintMode is "package"', () => {
+    it('should return false when image output mode is "package"', () => {
       const state = createMockState({
-        details: {
-          ...initialState.details,
-          blueprint: { ...initialState.details.blueprint, mode: 'package' },
-        },
+        output: { ...initialState.output, mode: 'package' },
       });
 
       expect(selectIsImageMode(state)).toBe(false);
     });
 
-    it('should be derived from selectBlueprintMode', () => {
+    it('should be derived from selectImageOutputMode', () => {
       const imageState = createMockState({
-        details: {
-          ...initialState.details,
-          blueprint: { ...initialState.details.blueprint, mode: 'image' },
-        },
+        output: { ...initialState.output, mode: 'image' },
       });
       const packageState = createMockState({
-        details: {
-          ...initialState.details,
-          blueprint: { ...initialState.details.blueprint, mode: 'package' },
-        },
+        output: { ...initialState.output, mode: 'package' },
       });
 
       // Verify the relationship between the base selector and derived selector
-      expect(selectBlueprintMode(imageState)).toBe('image');
+      expect(selectImageOutputMode(imageState)).toBe('image');
       expect(selectIsImageMode(imageState)).toBe(true);
 
-      expect(selectBlueprintMode(packageState)).toBe('package');
+      expect(selectImageOutputMode(packageState)).toBe('package');
       expect(selectIsImageMode(packageState)).toBe(false);
     });
   });

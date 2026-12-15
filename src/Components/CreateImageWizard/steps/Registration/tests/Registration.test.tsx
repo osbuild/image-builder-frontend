@@ -357,13 +357,10 @@ describe('Registration Component', () => {
     const renderImageModeStep = () =>
       renderRegistrationStep(
         {
-          details: {
-            ...initialState.details,
-            blueprint: { ...initialState.details.blueprint, mode: 'image' },
-          },
           output: {
             ...initialState.output,
             imageTypes: ['guest-image'],
+            mode: 'image',
           },
         },
         { preloadedState: { env: { isOnPremise: true } } },

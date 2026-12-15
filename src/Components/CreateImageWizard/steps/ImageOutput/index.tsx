@@ -19,8 +19,8 @@ import {
 } from '@/store/slices/wizard';
 
 import ArchSelect from './components/ArchSelect';
-import BlueprintMode from './components/BlueprintMode';
 import CentOSAcknowledgement from './components/CentOSAcknowledgement';
+import ImageOutputMode from './components/ImageOutputMode';
 import ImageSourceSelect from './components/ImageSourceSelect';
 import ReleaseLifecycle from './components/ReleaseLifecycle';
 import ReleaseSelect from './components/ReleaseSelect';
@@ -69,7 +69,7 @@ const ImageOutputStep = () => {
           Learn more about <DocumentationButton />.
         </Content>
       </Content>
-      <BlueprintMode />
+      <ImageOutputMode />
       {isImageMode && <ImageSourceSelect />}
       {!isImageMode && (
         <>

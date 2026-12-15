@@ -12,7 +12,7 @@ import {
 } from '@/test/testUtils';
 
 import ArchSelect from '../components/ArchSelect';
-import BlueprintMode from '../components/BlueprintMode';
+import ImageOutputMode from '../components/ImageOutputMode';
 import ImageSourceSelect from '../components/ImageSourceSelect';
 import ReleaseSelect from '../components/ReleaseSelect';
 import TargetEnvironment from '../components/TargetEnvironment';
@@ -106,12 +106,12 @@ export const clickTargetRadio = async (
   const radio = await screen.findByRole('radio', { name: radioLabel });
   await clickWithWait(user, radio);
 };
-// BlueprintMode render function (uses on-premise store)
-export const renderBlueprintMode = (
+// ImageOutputMode render function (uses on-premise store)
+export const renderImageOutputMode = (
   wizardStateOverrides: WizardStateOverrides = {},
 ) => {
   return renderWithRedux(
-    <BlueprintMode />,
+    <ImageOutputMode />,
     {
       ...defaultStateOverrides,
       ...wizardStateOverrides,
@@ -124,7 +124,7 @@ export const renderBlueprintMode = (
   );
 };
 
-export const toggleBlueprintMode = async (
+export const toggleImageOutputMode = async (
   user: UserEventInstance,
   mode: 'package' | 'image',
 ) => {
@@ -143,13 +143,10 @@ export const renderImageSourceSelect = (
   return renderWithRedux(
     <ImageSourceSelect />,
     {
-      details: {
-        ...initialState.details,
-        blueprint: { ...initialState.details.blueprint, mode: 'image' },
-      },
       output: {
         ...initialState.output,
         imageSourceType: 'official',
+        mode: 'image',
       },
       ...wizardStateOverrides,
     },

@@ -64,6 +64,7 @@ describe('parseOutputFromRequest', () => {
         isoPayloadReference: undefined,
         imageTypes: ['guest-image'],
         bootcDistributions: [],
+        mode: 'package',
       });
     });
 
@@ -145,12 +146,13 @@ describe('parseOutputFromRequest', () => {
     });
 
     describe('imageSource', () => {
-      it('maps image source from bootc reference', () => {
+      it('sets image mode and maps the bootc reference', () => {
         const result = parseOutputFromRequest(
           createMinimalBlueprint({
             bootc: { reference: 'quay.io/org/image:latest' },
           }),
         );
+        expect(result.mode).toBe('image');
         expect(result.imageSource).toBe('quay.io/org/image:latest');
       });
 
@@ -278,6 +280,7 @@ describe('parseOutputFromRequest', () => {
           },
         }),
       );
+      expect(result.mode).toBe('image');
       expect(result.imageSource).toBe('quay.io/org/image:latest');
       expect(result.isoPayloadReference).toBe('quay.io/org/payload:latest');
     });

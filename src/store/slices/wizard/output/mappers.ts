@@ -4,10 +4,9 @@ import {
   selectBootcDistributions,
   selectImageSource,
   selectImageTypes,
+  selectIsImageMode,
   selectIsoPayloadReference,
 } from './selectors';
-
-import { selectIsImageMode } from '../details';
 
 const mapBootcReference = createSelector(
   [

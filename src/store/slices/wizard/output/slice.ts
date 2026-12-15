@@ -15,6 +15,12 @@ export const outputSlice = createSlice({
   name: 'wizard/output',
   initialState,
   reducers: {
+    changeImageOutputMode: (
+      state,
+      action: PayloadAction<'image' | 'package'>,
+    ) => {
+      state.mode = action.payload;
+    },
     changeImageSource: (
       state,
       action: PayloadAction<ImageSource | undefined>,
@@ -73,6 +79,7 @@ export const outputSlice = createSlice({
 });
 
 export const {
+  changeImageOutputMode,
   changeImageSource,
   changeImageSourceType,
   changeIsoPayloadReference,

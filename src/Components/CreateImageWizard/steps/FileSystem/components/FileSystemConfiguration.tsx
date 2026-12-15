@@ -7,16 +7,16 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   addPartition,
   getNextAvailableMountpoint,
-  selectBlueprintMode,
   selectDiskPartitions,
   selectFilesystemPartitions,
+  selectImageOutputMode,
 } from '@/store/slices/wizard';
 
 import FileSystemTable from './FileSystemTable';
 import PartitioningMode from './PartitioningMode';
 
 const FileSystemConfiguration = () => {
-  const blueprintMode = useAppSelector(selectBlueprintMode);
+  const blueprintMode = useAppSelector(selectImageOutputMode);
   const filesystemPartitions = useAppSelector(selectFilesystemPartitions);
   const diskPartitions = useAppSelector(selectDiskPartitions);
   const inImageMode = blueprintMode === 'image';

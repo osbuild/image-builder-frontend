@@ -19,7 +19,7 @@ import {
   selectTimezone,
 } from './selectors';
 
-import { selectIsImageMode } from '../details';
+import { selectIsImageMode } from '../output';
 
 const mapServices = createSelector([selectServices], (services) => {
   if (

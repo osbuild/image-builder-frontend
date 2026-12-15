@@ -2,11 +2,11 @@ import { WIZARD_STEP_IDS, WizardStepId } from '@/constants';
 import { useCustomizationRestrictions } from '@/store/api/distributions/hooks';
 import { useAppSelector } from '@/store/hooks';
 import {
-  selectBlueprintMode,
   selectCloudSlice,
   selectContentSlice,
   selectDetailsSlice,
   selectFilesystemSlice,
+  selectImageOutputMode,
   selectImageSource,
   selectImageTypes,
   selectIsImageMode,
@@ -42,7 +42,7 @@ type BlueprintValidation = {
 };
 
 export function useBlueprintValidation(): BlueprintValidation {
-  const blueprintMode = useAppSelector(selectBlueprintMode);
+  const blueprintMode = useAppSelector(selectImageOutputMode);
   const verification = useWizardVerification();
   const targetEnvironments = useAppSelector(selectImageTypes);
   const isImageMode = useAppSelector(selectIsImageMode);

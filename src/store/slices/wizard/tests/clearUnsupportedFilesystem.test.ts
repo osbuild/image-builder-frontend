@@ -26,10 +26,7 @@ const getFilesystemState = (mode: FilesystemMode): FilesystemSlice => {
 
 const createState = (mode: 'image' | 'package', fscMode: FilesystemMode) =>
   createMockState({
-    details: {
-      ...initialState.details,
-      blueprint: { ...initialState.details.blueprint, mode },
-    },
+    output: { ...initialState.output, mode },
     filesystem: getFilesystemState(fscMode),
   });
 
