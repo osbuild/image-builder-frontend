@@ -52,3 +52,7 @@ export const selectIsOfficialImage = createSelector(
   selectImageReference,
   (imageSource) => !!imageSource && isKnownImageRef(imageSource),
 );
+
+export const selectOutputSlice = (state: RootState) => {
+  return state.wizard.output;
+};

@@ -15,11 +15,11 @@ const mapBootcReference = createSelector(
     selectImageReference,
     selectBootcDistributions,
   ],
-  (mode, imageTypes, imageSource, distributions) => {
+  (mode, imageTypes, reference, distributions) => {
     if (mode !== 'image') return;
-    if (imageSource) {
+    if (reference) {
       const selectedDistro = distributions.find(
-        (d) => d.reference === imageSource,
+        (d) => d.reference === reference,
       );
 
       if (selectedDistro && imageTypes.length > 0) {
@@ -31,7 +31,7 @@ const mapBootcReference = createSelector(
         }
       }
 
-      return imageSource;
+      return reference;
     }
 
     return undefined;

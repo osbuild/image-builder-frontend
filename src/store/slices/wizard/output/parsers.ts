@@ -54,7 +54,7 @@ const parseIsoPayloadRef = ({ bootc }: RequestLike): string | undefined => {
 };
 
 const parseImageSourceType = ({ bootc }: RequestLike): ImageSourceType => {
-  if (!bootc?.reference) {
+  if (!process.env.IS_ON_PREMISE || !bootc?.reference) {
     return 'official';
   }
 

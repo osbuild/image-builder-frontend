@@ -7,9 +7,8 @@ import {
   selectDetailsSlice,
   selectFilesystemSlice,
   selectImageOutputMode,
-  selectImageReference,
   selectImageTypes,
-  selectIsImageMode,
+  selectOutputSlice,
   selectRegistrationSlice,
   selectSudoNopasswd,
   selectSystem,
@@ -19,6 +18,7 @@ import {
   validateDetailsSlice,
   validateFilesystemSlice,
   validateInstallerSlice,
+  validateOutputSlice,
   validateRegistrationSlice,
   validateSystemSlice,
   validateUsersSlice,
@@ -45,8 +45,6 @@ export function useBlueprintValidation(): BlueprintValidation {
   const blueprintMode = useAppSelector(selectImageOutputMode);
   const verification = useWizardVerification();
   const targetEnvironments = useAppSelector(selectImageTypes);
-  const isImageMode = useAppSelector(selectIsImageMode);
-  const imageSource = useAppSelector(selectImageReference);
 
   const { restrictions } = useCustomizationRestrictions({
     selectedImageTypes: targetEnvironments,
@@ -54,6 +52,9 @@ export function useBlueprintValidation(): BlueprintValidation {
 
   const details = useAppSelector(selectDetailsSlice);
   const { errors: detailsErrors } = validateDetailsSlice(details);
+
+  const output = useAppSelector(selectOutputSlice);
+  const { errors: outputErrors } = validateOutputSlice(output);
 
   const cloud = useAppSelector(selectCloudSlice);
   const { errors: cloudErrors } = validateCloudSlice(cloud);
@@ -93,8 +94,7 @@ export function useBlueprintValidation(): BlueprintValidation {
   const { errors: contentErrors } = validateContentSlice(contentSlice);
 
   const baseSettingsInvalid =
-    targetEnvironments.length === 0 ||
-    (isImageMode && !imageSource) ||
+    outputErrors.length > 0 ||
     detailsErrors.length > 0 ||
     verification.base.invalid ||
     registrationErrors.length > 0 ||

@@ -1,13 +1,15 @@
 import z from 'zod';
 
-import { BootcDistributionItem, Distributions } from '@/store/api/backend';
-
 import {
   architectureLiteral,
+  distributionLiteral,
   edgeTypeLiteral,
+  imageModeSchema,
   imageSourceLiteral,
   imageTypeLiteral,
   miscFormatsLiteral,
+  outputSliceSchema,
+  packageModeSchema,
   privateCloudLiteral,
   publicCloudLiteral,
   rhelDistributionLiteral,
@@ -15,6 +17,7 @@ import {
 } from './schemas';
 
 export type Architecture = z.infer<typeof architectureLiteral>;
+export type Distribution = z.infer<typeof distributionLiteral>;
 
 export type ImageType = z.infer<typeof imageTypeLiteral>;
 export type PublicCloudType = z.infer<typeof publicCloudLiteral>;
@@ -27,21 +30,7 @@ export type ImageSourceType = z.infer<typeof imageSourceLiteral>;
 
 export type RhelDistribution = z.infer<typeof rhelDistributionLiteral>;
 
-type OutputBase = {
-  architecture: Architecture;
-  distribution: Distributions;
-  imageTypes: SupportedImageTypes[];
-};
+export type ImageMode = z.infer<typeof imageModeSchema>;
+export type PackageMode = z.infer<typeof packageModeSchema>;
 
-export type PackageMode = OutputBase & { mode: 'package' };
-export type ImageMode = OutputBase & {
-  mode: 'image';
-  type: 'official' | 'local';
-  reference: string;
-  isoPayloadReference?: string | undefined;
-  // TODO: we're copying the API result into the
-  // store which isn't ideal, we should re-think this
-  bootcDistributions: BootcDistributionItem[];
-};
-
-export type OutputSlice = PackageMode | ImageMode;
+export type OutputSlice = z.infer<typeof outputSliceSchema>;

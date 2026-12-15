@@ -1,6 +1,10 @@
 import z from 'zod';
 
+import { distributions } from './constants';
+
 export const architectureLiteral = z.literal(['x86_64', 'aarch64']);
+
+export const distributionLiteral = z.literal(distributions);
 
 export const rhelDistributionLiteral = z.literal([
   'rhel-8',
