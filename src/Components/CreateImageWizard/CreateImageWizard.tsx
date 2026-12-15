@@ -62,10 +62,8 @@ import {
   selectDistribution,
   selectFilesystemSlice,
   selectImageOutputMode,
-  selectImageReference,
-  selectImageSourceType,
   selectImageTypes,
-  selectIsImageMode,
+  selectOutputSlice,
   selectRegistrationSlice,
   selectSudoNopasswd,
   selectSystem,
@@ -76,6 +74,7 @@ import {
   validateDetailsSlice,
   validateFilesystemSlice,
   validateInstallerSlice,
+  validateOutputSlice,
   validateRegistrationSlice,
   validateSystemSlice,
   validateUsersSlice,
@@ -119,13 +118,10 @@ import UsersStep from '../CreateImageWizard/steps/Users';
 export const getStepStatus = ({
   invalid,
   pending,
-  unavailable = false,
 }: {
   invalid: boolean;
   pending: boolean;
-  unavailable?: boolean;
 }): StepStatus => {
-  if (unavailable) return 'disabled';
   if (invalid) return 'invalid';
   if (pending) return 'disabled';
   return 'ready';
@@ -141,10 +137,7 @@ const CreateImageWizard = () => {
   const mode = useAppSelector(selectWizardModalMode);
   const blueprintId = useAppSelector(selectSelectedBlueprintId);
   const isOnPremise = useAppSelector(selectIsOnPremise);
-  const isImageMode = useAppSelector(selectIsImageMode);
   const blueprintMode = useAppSelector(selectImageOutputMode);
-  const imageSource = useAppSelector(selectImageReference);
-  const imageSourceType = useAppSelector(selectImageSourceType);
   const [searchParams, setSearchParams] = useSearchParams();
   const resolvePath = useAppSelector(selectPathResolver);
   const hasInitialized = useAppSelector(selectHasWizardInitialized);
@@ -176,6 +169,9 @@ const CreateImageWizard = () => {
 
   const details = useAppSelector(selectDetailsSlice);
   const { errors: detailsErrors } = validateDetailsSlice(details);
+
+  const output = useAppSelector(selectOutputSlice);
+  const { errors: outputErrors } = validateOutputSlice(output);
 
   const cloud = useAppSelector(selectCloudSlice);
   const { errors: cloudErrors } = validateCloudSlice(cloud);
@@ -217,14 +213,8 @@ const CreateImageWizard = () => {
   // TODO: this will need to be integrated into useCustomizationRestrictions
   const hasInstallerTarget = targetEnvironments.includes('image-installer');
 
-  // The "Local images" source is a fake door: it only shows a coming-soon
-  // note, so the wizard must not proceed past base settings.
-  const localImageSourceSelected =
-    isOnPremise && isImageMode && imageSourceType === 'local';
-
   const baseSettingsInvalid =
-    targetEnvironments.length === 0 ||
-    (isImageMode && !imageSource) ||
+    outputErrors.length > 0 ||
     detailsErrors.length > 0 ||
     cloudErrors.length > 0 ||
     verification.base.invalid ||
@@ -468,13 +458,12 @@ const CreateImageWizard = () => {
       (s) => s.id === WIZARD_STEP_IDS.BASE_SETTINGS,
     )?.isVisited;
     const canNavigate =
-      (isBaseSettingsStep || !localImageSourceSelected) &&
-      (mode === 'edit' ||
-        step.isVisited ||
-        isBaseSettingsStep ||
-        (hasVisitedBaseSettings &&
-          !baseSettingsInvalid &&
-          !verification.base.pending));
+      mode === 'edit' ||
+      step.isVisited ||
+      isBaseSettingsStep ||
+      (hasVisitedBaseSettings &&
+        !baseSettingsInvalid &&
+        !verification.base.pending);
 
     return (
       <WizardNavItem
@@ -544,7 +533,6 @@ const CreateImageWizard = () => {
               status={getStepStatus({
                 invalid: baseSettingsInvalid,
                 pending: verification.base.pending,
-                unavailable: localImageSourceSelected,
               })}
             />
           }
