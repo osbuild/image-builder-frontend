@@ -111,6 +111,7 @@ describe('wizardSlice core reducers', () => {
           ...initialState.output,
           distribution: 'rhel-9',
           architecture: 'aarch64',
+          mode: 'image',
         },
         system: {
           ...initialState.system,
@@ -137,7 +138,6 @@ describe('wizardSlice core reducers', () => {
             ...initialState.details.blueprint,
             id: 'bp-123',
             name: 'loaded-blueprint',
-            mode: 'image',
           },
         },
       };
@@ -146,6 +146,7 @@ describe('wizardSlice core reducers', () => {
 
       expect(result.output.distribution).toBe('rhel-9');
       expect(result.output.architecture).toBe('aarch64');
+      expect(result.output.mode).toBe('image');
       expect(result.system.hostname).toBe('loaded-hostname');
       expect(result.filesystem).toMatchObject({
         mode: 'advanced',
@@ -159,7 +160,6 @@ describe('wizardSlice core reducers', () => {
       expect(result.details.mode).toBe('edit');
       expect(result.details.blueprint.id).toBe('bp-123');
       expect(result.details.blueprint.name).toBe('loaded-blueprint');
-      expect(result.details.blueprint.mode).toBe('image');
     });
 
     it('should completely replace existing state', () => {

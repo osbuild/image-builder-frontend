@@ -14,7 +14,6 @@ import {
   reinitializeAzure,
   reinitializeGcp,
 } from './cloud/slice';
-import { selectIsImageMode } from './details';
 import { changeFscMode, selectFscMode } from './filesystem';
 import { clearInstaller } from './installer';
 import {
@@ -28,6 +27,7 @@ import {
   selectImageSource,
   selectImageSourceType,
   selectImageTypes,
+  selectIsImageMode,
   selectIsoPayloadReference,
 } from './output';
 import {

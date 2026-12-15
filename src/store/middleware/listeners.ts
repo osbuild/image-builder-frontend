@@ -4,8 +4,8 @@ import { WizardStartListening } from './types';
 
 import {
   changeArchitecture,
-  changeBlueprintMode,
   changeDistribution,
+  changeImageOutputMode,
   changeImageTypes,
   changeRegistrationType,
 } from '../slices/wizard';
@@ -51,12 +51,12 @@ startListening({
 });
 
 startListening({
-  actionCreator: changeBlueprintMode,
+  actionCreator: changeImageOutputMode,
   effect: clearUnsupportedRegistration,
 });
 
 startListening({
-  actionCreator: changeBlueprintMode,
+  actionCreator: changeImageOutputMode,
   effect: clearUnsupportedFilesystem,
 });
 

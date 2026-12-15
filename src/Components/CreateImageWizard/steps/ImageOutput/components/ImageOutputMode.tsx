@@ -15,8 +15,8 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectIsOnPremise } from '@/store/slices/env';
 import {
   changeArchitecture,
-  changeBlueprintMode,
   changeDistribution,
+  changeImageOutputMode,
   changeImageSource,
   changeImageTypes,
   selectArchitecture,
@@ -24,9 +24,9 @@ import {
   selectIsImageMode,
 } from '@/store/slices/wizard';
 
-import './BlueprintMode.css';
+import './ImageOutputMode.css';
 
-const BlueprintMode = () => {
+const ImageOutputMode = () => {
   const dispatch = useAppDispatch();
   const isOnPremise = useAppSelector(selectIsOnPremise);
   const isImageMode = useAppSelector(selectIsImageMode);
@@ -71,7 +71,7 @@ const BlueprintMode = () => {
           previousDistro.current = distribution;
           previousArch.current = architecture;
         }
-        dispatch(changeBlueprintMode('image'));
+        dispatch(changeImageOutputMode('image'));
         dispatch(changeImageTypes([]));
         if (!isOnPremise) {
           dispatch(changeArchitecture(X86_64));
@@ -91,7 +91,7 @@ const BlueprintMode = () => {
           buttonId='blueprint-mode-package'
           isSelected={!isImageMode}
           onChange={() => {
-            dispatch(changeBlueprintMode('package'));
+            dispatch(changeImageOutputMode('package'));
             dispatch(
               changeDistribution(
                 isOnPremise ? (hostDistro ?? RHEL_10) : previousDistro.current,
@@ -133,4 +133,4 @@ const BlueprintMode = () => {
   );
 };
 
-export default BlueprintMode;
+export default ImageOutputMode;

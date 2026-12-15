@@ -5,11 +5,9 @@ import { createMockState } from '@/store/slices/wizard/tests/mockWizardState';
 
 import {
   changeBlueprintDescription,
-  changeBlueprintMode,
   changeBlueprintName,
   selectBlueprintDescription,
   selectBlueprintId,
-  selectBlueprintMode,
   selectBlueprintName,
   selectIsCustomName,
   selectMetadata,
@@ -42,12 +40,6 @@ describe('details submodule', () => {
 
       expect(result.details.blueprint.description).toBe('A test description');
     });
-
-    it('changeBlueprintMode should update details.blueprint.mode', () => {
-      const result = wizardReducer(initialState, changeBlueprintMode('image'));
-
-      expect(result.details.blueprint.mode).toBe('image');
-    });
   });
 
   describe('selectors', () => {
@@ -74,20 +66,6 @@ describe('details submodule', () => {
       });
 
       expect(selectWizardMode(state)).toBe('edit');
-    });
-
-    it('selectBlueprintMode should read from details.blueprint.mode', () => {
-      const state = createMockState({
-        details: {
-          ...initialState.details,
-          blueprint: {
-            ...initialState.details.blueprint,
-            mode: 'image',
-          },
-        },
-      });
-
-      expect(selectBlueprintMode(state)).toBe('image');
     });
 
     it('selectBlueprintName should read from details.blueprint.name', () => {
@@ -167,7 +145,7 @@ describe('details submodule', () => {
       expect(initialState.details).toBeDefined();
       expect(initialState.details.mode).toBe('create');
       expect(initialState.details.blueprint).toBeDefined();
-      expect(initialState.details.blueprint.mode).toBe('package');
+      expect(initialState.details.blueprint).not.toHaveProperty('mode');
       expect(initialState.details.blueprint.isCustomName).toBe(false);
       expect(initialState.details.blueprint.description).toBe('');
       expect(initialState.details.blueprint.id).toBeUndefined();

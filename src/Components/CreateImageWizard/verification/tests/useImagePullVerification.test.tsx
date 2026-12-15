@@ -5,7 +5,7 @@ import { act, renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
 import {
-  changeBlueprintMode,
+  changeImageOutputMode,
   changeImageSource,
   initialState,
 } from '@/store/slices/wizard';
@@ -30,11 +30,7 @@ vi.mock('@/store/api/backend', async (importOriginal) => ({
 test('waits for the newly selected image and does not reuse the previous image result', () => {
   const store = createTestStore(
     {
-      details: {
-        ...initialState.details,
-        blueprint: { ...initialState.details.blueprint, mode: 'image' },
-      },
-      output: { ...initialState.output, imageSource: KVM_REF },
+      output: { ...initialState.output, imageSource: KVM_REF, mode: 'image' },
     },
     { preloadedState: { env: { isOnPremise: true } } },
   );
@@ -87,7 +83,7 @@ test('waits for the newly selected image and does not reuse the previous image r
 
   mockUseGetImageExistsQuery.mockClear();
   act(() => {
-    store.dispatch(changeBlueprintMode('package'));
+    store.dispatch(changeImageOutputMode('package'));
   });
   expect(result.current).toEqual({
     pending: false,

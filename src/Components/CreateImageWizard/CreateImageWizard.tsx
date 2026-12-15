@@ -56,12 +56,12 @@ import {
   initializeWizard,
   loadWizardState,
   parseStateFromRequest,
-  selectBlueprintMode,
   selectCloudSlice,
   selectContentSlice,
   selectDetailsSlice,
   selectDistribution,
   selectFilesystemSlice,
+  selectImageOutputMode,
   selectImageSource,
   selectImageSourceType,
   selectImageTypes,
@@ -142,7 +142,7 @@ const CreateImageWizard = () => {
   const blueprintId = useAppSelector(selectSelectedBlueprintId);
   const isOnPremise = useAppSelector(selectIsOnPremise);
   const isImageMode = useAppSelector(selectIsImageMode);
-  const blueprintMode = useAppSelector(selectBlueprintMode);
+  const blueprintMode = useAppSelector(selectImageOutputMode);
   const imageSource = useAppSelector(selectImageSource);
   const imageSourceType = useAppSelector(selectImageSourceType);
   const [searchParams, setSearchParams] = useSearchParams();

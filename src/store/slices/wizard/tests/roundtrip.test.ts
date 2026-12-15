@@ -49,22 +49,22 @@ const createMinimalBlueprintExportResponse = (
 });
 
 describe('mapRequestToState', () => {
-  it('sets blueprintMode to package when bootc is absent', () => {
+  it('sets output mode to package when bootc is absent', () => {
     const response = createMinimalBlueprintResponse();
 
     const state = parseStateFromRequest(response);
 
-    expect(state.details.blueprint.mode).toBe('package');
+    expect(state.output.mode).toBe('package');
   });
 
-  it('sets blueprintMode to image when bootc is present', () => {
+  it('sets output mode to image when bootc is present', () => {
     const response = createMinimalBlueprintResponse({
       bootc: { reference: 'quay.io/org/image:latest' },
     });
 
     const state = parseStateFromRequest(response);
 
-    expect(state.details.blueprint.mode).toBe('image');
+    expect(state.output.mode).toBe('image');
   });
 
   it('maps imageSource from bootc reference', () => {
@@ -109,22 +109,22 @@ describe('mapRequestToState', () => {
 });
 
 describe('mapBlueprintExportToState', () => {
-  it('sets blueprintMode to package when bootc is absent', () => {
+  it('sets output mode to package when bootc is absent', () => {
     const blueprint = createMinimalBlueprintExportResponse();
 
     const state = parseStateFromRequest(blueprint);
 
-    expect(state.details.blueprint.mode).toBe('package');
+    expect(state.output.mode).toBe('package');
   });
 
-  it('sets blueprintMode to image when bootc is present', () => {
+  it('sets output mode to image when bootc is present', () => {
     const blueprint = createMinimalBlueprintExportResponse({
       bootc: { reference: 'quay.io/org/image:latest' },
     });
 
     const state = parseStateFromRequest(blueprint);
 
-    expect(state.details.blueprint.mode).toBe('image');
+    expect(state.output.mode).toBe('image');
   });
 
   it('falls back to initial state distribution for legacy bootc blueprints with undefined distribution', () => {

@@ -9,6 +9,5 @@ export const initialState: DetailsSlice = {
     name: generateDefaultName(RHEL_10, X86_64),
     isCustomName: false,
     description: '',
-    mode: 'package',
   },
 };

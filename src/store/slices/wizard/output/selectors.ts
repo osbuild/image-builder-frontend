@@ -3,6 +3,10 @@ import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '@/store';
 import { isKnownImageRef } from '@/store/api/backend/onprem/constants';
 
+export const selectImageOutputMode = (state: RootState) => {
+  return state.wizard.output.mode;
+};
+
 export const selectImageSource = (state: RootState) => {
   return state.wizard.output.imageSource;
 };
@@ -30,6 +34,12 @@ export const selectDistribution = (state: RootState) => {
 export const selectImageTypes = (state: RootState) => {
   return state.wizard.output.imageTypes;
 };
+
+// Derived selector for checking if we're in image mode
+export const selectIsImageMode = createSelector(
+  [selectImageOutputMode],
+  (mode) => mode === 'image',
+);
 
 export const selectIsOfficialImage = createSelector(
   selectImageSource,

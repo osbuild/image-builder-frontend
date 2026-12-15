@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { outputState } from '@/store/slices/wizard';
 import { createMockState } from '@/store/slices/wizard/tests/mockWizardState';
 
 import { mapFirstbootFiles, mapSystemCustomizations } from '../mappers';
@@ -133,15 +134,7 @@ describe('mapSystemCustomizations', () => {
           ...initialState,
           timezone: { timezone: 'UTC', ntpservers: ['pool.ntp.org'] },
         },
-        details: {
-          blueprint: {
-            name: 'test',
-            description: '',
-            isCustomName: false,
-            mode: 'image',
-          },
-          mode: 'create',
-        },
+        output: { ...outputState, mode: 'image' },
       });
       expect(mapSystemCustomizations(state)).not.toHaveProperty('timezone');
     });
@@ -177,15 +170,7 @@ describe('mapSystemCustomizations', () => {
           ...initialState,
           locale: { languages: ['en_US.UTF-8'], keyboard: 'us' },
         },
-        details: {
-          blueprint: {
-            name: 'test',
-            description: '',
-            isCustomName: false,
-            mode: 'image',
-          },
-          mode: 'create',
-        },
+        output: { ...outputState, mode: 'image' },
       });
       expect(mapSystemCustomizations(state)).not.toHaveProperty('locale');
     });

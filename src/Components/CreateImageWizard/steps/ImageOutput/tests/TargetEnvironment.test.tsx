@@ -188,13 +188,10 @@ describe('TargetEnvironment', () => {
 
   describe('Image mode', () => {
     const imageModeOverrides: WizardStateOverrides = {
-      details: {
-        ...initialState.details,
-        blueprint: { ...initialState.details.blueprint, mode: 'image' },
-      },
       output: {
         ...initialState.output,
         distribution: RHEL_10 as Distributions,
+        mode: 'image',
       },
     };
 
@@ -277,6 +274,7 @@ describe('TargetEnvironment', () => {
           output: {
             ...initialState.output,
             distribution: RHEL_10 as Distributions,
+            mode: 'image',
             imageSource: 'registry.redhat.io/rhel10/rhel-bootc-kvm:latest',
             imageTypes: ['guest-image'],
             ...outputOverrides,

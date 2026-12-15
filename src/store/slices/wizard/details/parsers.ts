@@ -14,7 +14,6 @@ const parseBlueprint = (request: RequestLike): DetailsSlice['blueprint'] => {
     name: request.name || '',
     isCustomName: true,
     description: request.description || initialState.blueprint.description,
-    mode: request.bootc ? 'image' : 'package',
   };
 };
 

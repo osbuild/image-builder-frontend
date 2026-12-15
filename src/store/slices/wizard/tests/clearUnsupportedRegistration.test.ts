@@ -21,10 +21,7 @@ const createState = (
   registration: WizardState['registration'] = initialState.registration,
 ) =>
   createMockState({
-    details: {
-      ...initialState.details,
-      blueprint: { ...initialState.details.blueprint, mode },
-    },
+    output: { ...initialState.output, mode },
     registration,
   });
 

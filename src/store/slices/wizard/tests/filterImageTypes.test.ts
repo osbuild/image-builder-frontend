@@ -20,13 +20,7 @@ const mockArchitecturesSelector = (data: Architectures) => {
 describe('filterImageTypes', () => {
   it('returns early when in image mode', () => {
     const state = createMockState({
-      details: {
-        ...initialState.details,
-        blueprint: {
-          ...initialState.details.blueprint,
-          mode: 'image',
-        },
-      },
+      output: { ...initialState.output, mode: 'image' },
     });
     const listenerApi = createListenerApi(state);
 

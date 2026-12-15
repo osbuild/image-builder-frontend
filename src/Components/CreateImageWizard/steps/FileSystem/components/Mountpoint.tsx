@@ -9,8 +9,8 @@ import {
   changePartitionMountpoint,
   FilesystemPartition,
   MountpointDiskPartition,
-  selectBlueprintMode,
   selectFscMode,
+  selectImageOutputMode,
   selectMountpoints,
   validatePartitionMountpoint,
 } from '@/store/slices/wizard';
@@ -23,7 +23,7 @@ type MountpointProps = {
 const Mountpoint = ({ partition, isOscapRequired }: MountpointProps) => {
   const dispatch = useAppDispatch();
   const mode = useAppSelector(selectFscMode);
-  const blueprintMode = useAppSelector(selectBlueprintMode);
+  const blueprintMode = useAppSelector(selectImageOutputMode);
   const complianceType = useAppSelector(selectComplianceType);
   const mountpoints = useAppSelector(selectMountpoints);
   const [mountpoint, setMountpoint] = useState(partition.mountpoint ?? '');

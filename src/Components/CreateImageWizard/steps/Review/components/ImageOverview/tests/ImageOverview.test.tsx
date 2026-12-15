@@ -55,10 +55,10 @@ describe('ImageOverview', () => {
 
   test('displays the base release for package mode', () => {
     renderWithRedux(<ImageOverview />, {
-      output: { ...initialState.output, distribution: RHEL_10 },
-      details: {
-        ...initialState.details,
-        blueprint: { ...initialState.details.blueprint, mode: 'package' },
+      output: {
+        ...initialState.output,
+        distribution: RHEL_10,
+        mode: 'package',
       },
     });
 

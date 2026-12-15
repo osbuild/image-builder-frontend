@@ -43,10 +43,7 @@ vi.mock('@/store/api/backend', async (importOriginal) => {
 
 const renderHostedImageSourceSelect = () => {
   return renderWithRedux(<ImageSourceSelect />, {
-    details: {
-      ...initialState.details,
-      blueprint: { ...initialState.details.blueprint, mode: 'image' },
-    },
+    output: { ...initialState.output, mode: 'image' },
   });
 };
 
@@ -61,6 +58,7 @@ const renderWithInstaller = () => {
   return renderImageSourceSelect({
     output: {
       ...initialState.output,
+      mode: 'image',
       imageSourceType: 'official',
       imageTypes: ['bootable-container-iso'],
       imageSource: INSTALLER_REF,
@@ -73,6 +71,7 @@ const renderWithGuestImage = () => {
   return renderImageSourceSelect({
     output: {
       ...initialState.output,
+      mode: 'image',
       imageSourceType: 'official',
       imageTypes: ['guest-image'],
       imageSource: KVM_REF,
@@ -204,6 +203,7 @@ describe('ImageSourceSelect', () => {
       renderImageSourceSelect({
         output: {
           ...initialState.output,
+          mode: 'image',
           imageSourceType: 'official',
           imageTypes: ['aws'],
           imageSource: AWS_REF,
@@ -363,6 +363,7 @@ describe('ImageSourceSelect', () => {
       return renderImageSourceSelect({
         output: {
           ...initialState.output,
+          mode: 'image',
           imageSourceType: 'local',
         },
       });
