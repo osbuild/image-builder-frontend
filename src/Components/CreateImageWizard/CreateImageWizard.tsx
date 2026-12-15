@@ -62,7 +62,7 @@ import {
   selectDistribution,
   selectFilesystemSlice,
   selectImageOutputMode,
-  selectImageSource,
+  selectImageReference,
   selectImageSourceType,
   selectImageTypes,
   selectIsImageMode,
@@ -143,7 +143,7 @@ const CreateImageWizard = () => {
   const isOnPremise = useAppSelector(selectIsOnPremise);
   const isImageMode = useAppSelector(selectIsImageMode);
   const blueprintMode = useAppSelector(selectImageOutputMode);
-  const imageSource = useAppSelector(selectImageSource);
+  const imageSource = useAppSelector(selectImageReference);
   const imageSourceType = useAppSelector(selectImageSourceType);
   const [searchParams, setSearchParams] = useSearchParams();
   const resolvePath = useAppSelector(selectPathResolver);

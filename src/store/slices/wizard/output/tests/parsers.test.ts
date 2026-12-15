@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 
 import {
   AARCH64,
@@ -59,11 +59,7 @@ describe('parseOutputFromRequest', () => {
       expect(result).toEqual({
         architecture: X86_64,
         distribution: RHEL_9,
-        imageSource: undefined,
-        imageSourceType: 'official',
-        isoPayloadReference: undefined,
         imageTypes: ['guest-image'],
-        bootcDistributions: [],
         mode: 'package',
       });
     });
@@ -152,13 +148,14 @@ describe('parseOutputFromRequest', () => {
             bootc: { reference: 'quay.io/org/image:latest' },
           }),
         );
-        expect(result.mode).toBe('image');
-        expect(result.imageSource).toBe('quay.io/org/image:latest');
+        assert(result.mode === 'image');
+        expect(result.reference).toBe('quay.io/org/image:latest');
       });
 
       it('returns undefined when bootc is absent', () => {
         const result = parseOutputFromRequest(createMinimalBlueprint());
-        expect(result.imageSource).toBeUndefined();
+        assert(result.mode === 'package');
+        expect(result).not.toContain('reference');
       });
     });
 
@@ -172,6 +169,7 @@ describe('parseOutputFromRequest', () => {
             },
           }),
         );
+        assert(result.mode === 'image');
         expect(result.isoPayloadReference).toBe('quay.io/org/payload:latest');
       });
 
@@ -181,12 +179,13 @@ describe('parseOutputFromRequest', () => {
             bootc: { reference: 'quay.io/org/image:latest' },
           }),
         );
+        assert(result.mode === 'image');
         expect(result.isoPayloadReference).toBeUndefined();
       });
 
       it('returns undefined when bootc is absent', () => {
         const result = parseOutputFromRequest(createMinimalBlueprint());
-        expect(result.isoPayloadReference).toBeUndefined();
+        expect(result).not.toContain('isoPayloadReference');
       });
     });
 
@@ -246,6 +245,7 @@ describe('parseOutputFromRequest', () => {
             bootc: { reference: 'quay.io/org/image:latest' },
           }),
         );
+        assert(result.mode === 'image');
         expect(result.bootcDistributions).toEqual([]);
       });
     });
@@ -280,8 +280,8 @@ describe('parseOutputFromRequest', () => {
           },
         }),
       );
-      expect(result.mode).toBe('image');
-      expect(result.imageSource).toBe('quay.io/org/image:latest');
+      assert(result.mode === 'image');
+      expect(result.reference).toBe('quay.io/org/image:latest');
       expect(result.isoPayloadReference).toBe('quay.io/org/payload:latest');
     });
   });

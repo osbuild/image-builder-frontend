@@ -3,7 +3,7 @@ import React from 'react';
 import { screen, waitFor } from '@testing-library/react';
 
 import { RHEL_10 } from '@/constants';
-import { initialState } from '@/store/slices/wizard';
+import { emptyImageModeState, initialState } from '@/store/slices/wizard';
 import {
   clickWithWait,
   renderWithRedux,
@@ -143,11 +143,7 @@ export const renderImageSourceSelect = (
   return renderWithRedux(
     <ImageSourceSelect />,
     {
-      output: {
-        ...initialState.output,
-        imageSourceType: 'official',
-        mode: 'image',
-      },
+      output: emptyImageModeState,
       ...wizardStateOverrides,
     },
     {

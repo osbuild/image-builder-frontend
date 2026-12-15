@@ -6,8 +6,9 @@ import { vi } from 'vitest';
 import { RHEL_10 } from '@/constants';
 import { Distributions } from '@/store/api/backend';
 import {
+  emptyImageModeState,
   initialState,
-  selectImageSource,
+  selectImageReference,
   selectImageTypes,
 } from '@/store/slices/wizard';
 import {
@@ -189,7 +190,7 @@ describe('TargetEnvironment', () => {
   describe('Image mode', () => {
     const imageModeOverrides: WizardStateOverrides = {
       output: {
-        ...initialState.output,
+        ...emptyImageModeState,
         distribution: RHEL_10 as Distributions,
         mode: 'image',
       },
@@ -272,10 +273,9 @@ describe('TargetEnvironment', () => {
         {
           ...imageModeOverrides,
           output: {
-            ...initialState.output,
+            ...emptyImageModeState,
             distribution: RHEL_10 as Distributions,
-            mode: 'image',
-            imageSource: 'registry.redhat.io/rhel10/rhel-bootc-kvm:latest',
+            reference: 'registry.redhat.io/rhel10/rhel-bootc-kvm:latest',
             imageTypes: ['guest-image'],
             ...outputOverrides,
           },
@@ -306,7 +306,7 @@ describe('TargetEnvironment', () => {
 
     test('offers the same environments when no image is selected', async () => {
       renderOnPremTargetEnvironment({
-        imageSource: undefined,
+        reference: '',
         imageTypes: [],
       });
 
@@ -326,7 +326,7 @@ describe('TargetEnvironment', () => {
 
       const user = createUser();
       const { store } = renderOnPremTargetEnvironment({
-        imageSource: undefined,
+        reference: undefined,
         imageTypes: [],
       });
 
@@ -336,7 +336,7 @@ describe('TargetEnvironment', () => {
       await clickWithWait(user, guestRadio);
 
       expect(selectImageTypes(store.getState())).toEqual(['guest-image']);
-      expect(selectImageSource(store.getState())).toBe(
+      expect(selectImageReference(store.getState())).toBe(
         'registry.redhat.io/rhel10/rhel-bootc-kvm:latest',
       );
 
@@ -356,7 +356,7 @@ describe('TargetEnvironment', () => {
       await clickWithWait(user, awsRadio);
 
       expect(selectImageTypes(store.getState())).toEqual(['aws']);
-      expect(selectImageSource(store.getState())).toBe(
+      expect(selectImageReference(store.getState())).toBe(
         'registry.redhat.io/rhel10/rhel-bootc-aws:latest',
       );
 

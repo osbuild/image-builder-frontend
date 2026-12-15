@@ -4,7 +4,6 @@ import {
   changeFscMode,
   type FilesystemMode,
   type FilesystemSlice,
-  initialState,
 } from '@/store/slices/wizard';
 import {
   createListenerApi,
@@ -12,6 +11,7 @@ import {
 } from '@/store/slices/wizard/tests/mockWizardState';
 
 import { clearUnsupportedFilesystem } from '../listeners';
+import { emptyImageModeState, emptyPackageModeState } from '../output/state';
 
 const getFilesystemState = (mode: FilesystemMode): FilesystemSlice => {
   switch (mode) {
@@ -26,7 +26,7 @@ const getFilesystemState = (mode: FilesystemMode): FilesystemSlice => {
 
 const createState = (mode: 'image' | 'package', fscMode: FilesystemMode) =>
   createMockState({
-    output: { ...initialState.output, mode },
+    output: mode === 'image' ? emptyImageModeState : emptyPackageModeState,
     filesystem: getFilesystemState(fscMode),
   });
 

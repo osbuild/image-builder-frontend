@@ -8,6 +8,7 @@ import {
 } from '@/store/slices/wizard/tests/mockWizardState';
 
 import { filterImageTypes } from '../listeners';
+import { emptyImageModeState } from '../output/state';
 
 const mockArchitecturesSelector = (data: Architectures) => {
   const selectSpy = vi.spyOn(backendApi.endpoints.getArchitectures, 'select');
@@ -20,7 +21,7 @@ const mockArchitecturesSelector = (data: Architectures) => {
 describe('filterImageTypes', () => {
   it('returns early when in image mode', () => {
     const state = createMockState({
-      output: { ...initialState.output, mode: 'image' },
+      output: emptyImageModeState,
     });
     const listenerApi = createListenerApi(state);
 

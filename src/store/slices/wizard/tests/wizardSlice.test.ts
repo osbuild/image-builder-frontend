@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 
 import {
   changeArchitecture,
@@ -13,6 +13,8 @@ import {
   wizardReducer,
   type WizardState,
 } from '@/store/slices/wizard';
+
+import { emptyImageModeState } from '../output/state';
 
 describe('wizardSlice core reducers', () => {
   describe('changeHostname', () => {
@@ -108,7 +110,7 @@ describe('wizardSlice core reducers', () => {
       const stateToLoad: WizardState = {
         ...initialState,
         output: {
-          ...initialState.output,
+          ...emptyImageModeState,
           distribution: 'rhel-9',
           architecture: 'aarch64',
           mode: 'image',
@@ -343,7 +345,7 @@ describe('wizardSlice core reducers', () => {
         const stateWithIso: WizardState = {
           ...initialState,
           output: {
-            ...initialState.output,
+            ...emptyImageModeState,
             imageTypes: ['bootable-container-iso'],
             isoPayloadReference: 'registry.example.org/payload:latest',
           },
@@ -354,6 +356,7 @@ describe('wizardSlice core reducers', () => {
           changeImageTypes(['guest-image']),
         );
 
+        assert(result.output.mode === 'image');
         expect(result.output.isoPayloadReference).toBeUndefined();
       });
     });

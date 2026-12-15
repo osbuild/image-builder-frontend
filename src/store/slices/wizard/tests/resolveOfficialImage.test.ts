@@ -7,6 +7,7 @@ import {
 } from '@/store/slices/wizard/tests/mockWizardState';
 
 import { resolveOfficialImage } from '../listeners';
+import { emptyImageModeState } from '../output/state';
 
 const KVM_REF = 'registry.redhat.io/rhel10/rhel-bootc-kvm:latest';
 const AWS_REF = 'registry.redhat.io/rhel10/rhel-bootc-aws:latest';
@@ -14,9 +15,9 @@ const AWS_REF = 'registry.redhat.io/rhel10/rhel-bootc-aws:latest';
 const imageModeState = (outputOverrides = {}) =>
   createMockState({
     output: {
-      ...initialState.output,
+      ...emptyImageModeState,
       mode: 'image',
-      imageSourceType: 'official',
+      type: 'official',
       ...outputOverrides,
     },
   });
@@ -38,7 +39,7 @@ describe('resolveOfficialImage', () => {
     resolveOfficialImage(changeImageTypes(['guest-image']), listenerApi);
 
     expect(listenerApi.dispatch).toHaveBeenCalledWith({
-      type: 'wizard/output/changeImageSource',
+      type: 'wizard/output/changeImageReference',
       payload: KVM_REF,
     });
     expect(listenerApi.dispatch).toHaveBeenCalledWith({
@@ -49,20 +50,20 @@ describe('resolveOfficialImage', () => {
 
   it('switches a known image to its sibling for the selected type', () => {
     const listenerApi = createListenerApi(
-      imageModeState({ imageSource: KVM_REF, imageTypes: ['aws'] }),
+      imageModeState({ reference: KVM_REF, imageTypes: ['aws'] }),
     );
 
     resolveOfficialImage(changeImageTypes(['aws']), listenerApi);
 
     expect(listenerApi.dispatch).toHaveBeenCalledWith({
-      type: 'wizard/output/changeImageSource',
+      type: 'wizard/output/changeImageReference',
       payload: AWS_REF,
     });
   });
 
   it('keeps a known image when its type is selected', () => {
     const listenerApi = createListenerApi(
-      imageModeState({ imageSource: AWS_REF, imageTypes: ['aws'] }),
+      imageModeState({ reference: AWS_REF, imageTypes: ['aws'] }),
     );
 
     resolveOfficialImage(changeImageTypes(['aws']), listenerApi);
@@ -73,7 +74,7 @@ describe('resolveOfficialImage', () => {
   it('defaults the payload container for the container installer', () => {
     const listenerApi = createListenerApi(
       imageModeState({
-        imageSource: KVM_REF,
+        reference: KVM_REF,
         imageTypes: ['bootable-container-iso'],
       }),
     );
@@ -84,7 +85,7 @@ describe('resolveOfficialImage', () => {
     );
 
     expect(listenerApi.dispatch).toHaveBeenCalledWith({
-      type: 'wizard/output/changeImageSource',
+      type: 'wizard/output/changeImageReference',
       payload: 'registry.redhat.io/rhel10/rhel-bootc-installer:latest',
     });
     expect(listenerApi.dispatch).toHaveBeenCalledWith({
@@ -96,7 +97,7 @@ describe('resolveOfficialImage', () => {
   it('keeps an explicit payload container reference', () => {
     const listenerApi = createListenerApi(
       imageModeState({
-        imageSource: 'registry.redhat.io/rhel10/rhel-bootc-installer:latest',
+        reference: 'registry.redhat.io/rhel10/rhel-bootc-installer:latest',
         imageTypes: ['bootable-container-iso'],
         isoPayloadReference: 'registry.example.org/payload:latest',
       }),
@@ -113,7 +114,7 @@ describe('resolveOfficialImage', () => {
   it('does not change an unknown image reference', () => {
     const listenerApi = createListenerApi(
       imageModeState({
-        imageSource: 'localhost/my-derived-image:latest',
+        reference: 'localhost/my-derived-image:latest',
         imageTypes: ['aws'],
       }),
     );
@@ -126,7 +127,7 @@ describe('resolveOfficialImage', () => {
   it('does not select an image for the local source type', () => {
     const listenerApi = createListenerApi(
       imageModeState({
-        imageSourceType: 'local',
+        type: 'local',
         imageTypes: ['guest-image'],
       }),
     );

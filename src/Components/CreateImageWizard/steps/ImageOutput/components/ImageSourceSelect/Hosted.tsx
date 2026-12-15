@@ -19,9 +19,9 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   changeBootcDistributions,
   changeDistribution,
-  changeImageSource,
+  changeImageReference,
   selectArchitecture,
-  selectImageSource,
+  selectImageReference,
 } from '@/store/slices/wizard';
 
 import ImageSourceError from './ImageSourceError';
@@ -29,7 +29,7 @@ import ImageSourceError from './ImageSourceError';
 const HostedImageSourceSelect = () => {
   const dispatch = useAppDispatch();
   const arch = useAppSelector(selectArchitecture);
-  const imageSource = useAppSelector(selectImageSource);
+  const imageSource = useAppSelector(selectImageReference);
   const [isOpen, setIsOpen] = useState(false);
 
   const {
@@ -59,7 +59,7 @@ const HostedImageSourceSelect = () => {
       bootcDistributions.find((d) => d.distro.startsWith('rhel-10')) ??
       bootcDistributions[0];
 
-    dispatch(changeImageSource(defaultItem.reference));
+    dispatch(changeImageReference(defaultItem.reference));
     dispatch(changeDistribution(defaultItem.distro as Distributions));
   }, [bootcDistributions, dispatch, imageSource]);
 
@@ -68,7 +68,7 @@ const HostedImageSourceSelect = () => {
   );
 
   const onSelect = (_event?: React.MouseEvent, selection?: string | number) => {
-    dispatch(changeImageSource(selection as string));
+    dispatch(changeImageReference(selection as string));
     const selected = bootcDistributions?.find((d) => d.reference === selection);
     if (selected) {
       dispatch(changeDistribution(selected.distro as Distributions));

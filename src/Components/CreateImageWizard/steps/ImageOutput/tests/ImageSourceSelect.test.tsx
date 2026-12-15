@@ -3,7 +3,10 @@ import React from 'react';
 import { screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 
-import { initialState, selectImageSource } from '@/store/slices/wizard';
+import {
+  emptyImageModeState,
+  selectImageReference,
+} from '@/store/slices/wizard';
 import { clickWithWait, createUser, renderWithRedux } from '@/test/testUtils';
 
 import { renderImageSourceSelect } from './helpers';
@@ -43,7 +46,7 @@ vi.mock('@/store/api/backend', async (importOriginal) => {
 
 const renderHostedImageSourceSelect = () => {
   return renderWithRedux(<ImageSourceSelect />, {
-    output: { ...initialState.output, mode: 'image' },
+    output: emptyImageModeState,
   });
 };
 
@@ -57,11 +60,9 @@ const PLAIN_REF = 'registry.redhat.io/rhel10/rhel-bootc:latest';
 const renderWithInstaller = () => {
   return renderImageSourceSelect({
     output: {
-      ...initialState.output,
-      mode: 'image',
-      imageSourceType: 'official',
+      ...emptyImageModeState,
       imageTypes: ['bootable-container-iso'],
-      imageSource: INSTALLER_REF,
+      reference: INSTALLER_REF,
       isoPayloadReference: PLAIN_REF,
     },
   });
@@ -70,11 +71,9 @@ const renderWithInstaller = () => {
 const renderWithGuestImage = () => {
   return renderImageSourceSelect({
     output: {
-      ...initialState.output,
-      mode: 'image',
-      imageSourceType: 'official',
+      ...emptyImageModeState,
       imageTypes: ['guest-image'],
-      imageSource: KVM_REF,
+      reference: KVM_REF,
     },
   });
 };
@@ -132,7 +131,7 @@ describe('ImageSourceSelect', () => {
 
       await screen.findByText('Image source');
 
-      expect(selectImageSource(store.getState())).toBeUndefined();
+      expect(selectImageReference(store.getState())).toEqual('');
     });
   });
 
@@ -202,11 +201,9 @@ describe('ImageSourceSelect', () => {
 
       renderImageSourceSelect({
         output: {
-          ...initialState.output,
-          mode: 'image',
-          imageSourceType: 'official',
+          ...emptyImageModeState,
           imageTypes: ['aws'],
-          imageSource: AWS_REF,
+          reference: AWS_REF,
         },
       });
 
@@ -362,9 +359,9 @@ describe('ImageSourceSelect', () => {
     const renderLocalImageSource = () => {
       return renderImageSourceSelect({
         output: {
-          ...initialState.output,
+          ...emptyImageModeState,
           mode: 'image',
-          imageSourceType: 'local',
+          type: 'local',
         },
       });
     };
@@ -441,7 +438,7 @@ describe('ImageSourceSelect', () => {
       const { store } = renderHostedImageSourceSelect();
 
       await waitFor(() => {
-        expect(selectImageSource(store.getState())).toBe(
+        expect(selectImageReference(store.getState())).toBe(
           'registry.redhat.io/rhel10/rhel-bootc:rhel-10',
         );
       });
@@ -458,7 +455,7 @@ describe('ImageSourceSelect', () => {
       const { store } = renderHostedImageSourceSelect();
 
       await waitFor(() => {
-        expect(selectImageSource(store.getState())).toBe(
+        expect(selectImageReference(store.getState())).toBe(
           'registry.redhat.io/rhel9/rhel-bootc:rhel-9',
         );
       });

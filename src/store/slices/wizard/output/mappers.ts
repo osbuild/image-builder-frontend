@@ -2,21 +2,22 @@ import { createSelector } from '@reduxjs/toolkit';
 
 import {
   selectBootcDistributions,
-  selectImageSource,
+  selectImageOutputMode,
+  selectImageReference,
   selectImageTypes,
-  selectIsImageMode,
   selectIsoPayloadReference,
 } from './selectors';
 
 const mapBootcReference = createSelector(
   [
-    selectIsImageMode,
+    selectImageOutputMode,
     selectImageTypes,
-    selectImageSource,
+    selectImageReference,
     selectBootcDistributions,
   ],
-  (isImageMode, imageTypes, imageSource, distributions) => {
-    if (isImageMode && imageSource) {
+  (mode, imageTypes, imageSource, distributions) => {
+    if (mode !== 'image') return;
+    if (imageSource) {
       const selectedDistro = distributions.find(
         (d) => d.reference === imageSource,
       );

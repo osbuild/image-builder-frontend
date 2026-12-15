@@ -6,8 +6,8 @@ import {
   ImageRequest,
 } from '@/store/api/backend';
 
-import { initialState } from './state';
-import { ImageSource, ImageSourceType, SupportedImageTypes } from './types';
+import { emptyImageModeState, initialState } from './state';
+import { ImageSourceType, SupportedImageTypes } from './types';
 
 import { initializeWizard, loadWizardState } from '../actions';
 
@@ -19,29 +19,37 @@ export const outputSlice = createSlice({
       state,
       action: PayloadAction<'image' | 'package'>,
     ) => {
-      state.mode = action.payload;
+      if (state.mode === action.payload) return;
+
+      const { architecture, distribution, imageTypes } = state;
+      const base = { architecture, distribution, imageTypes };
+      if (action.payload === 'image') {
+        return { ...emptyImageModeState, ...base };
+      }
+      return { ...base, mode: 'package' };
     },
-    changeImageSource: (
-      state,
-      action: PayloadAction<ImageSource | undefined>,
-    ) => {
-      state.imageSource = action.payload;
+    changeImageReference: (state, action: PayloadAction<string>) => {
+      if (state.mode === 'package') return;
+      state.reference = action.payload;
     },
     changeImageSourceType: (state, action: PayloadAction<ImageSourceType>) => {
-      state.imageSourceType = action.payload;
+      if (state.mode !== 'image') return;
+      state.type = action.payload;
       // Clear the selected image when switching source types
-      state.imageSource = undefined;
+      state.reference = '';
     },
     changeIsoPayloadReference: (
       state,
       action: PayloadAction<string | undefined>,
     ) => {
+      if (state.mode !== 'image') return;
       state.isoPayloadReference = action.payload;
     },
     changeBootcDistributions: (
       state,
       action: PayloadAction<BootcDistributionItem[]>,
     ) => {
+      if (state.mode !== 'image') return;
       state.bootcDistributions = action.payload;
     },
     changeArchitecture: (
@@ -55,6 +63,7 @@ export const outputSlice = createSlice({
     },
     changeImageTypes: (state, action: PayloadAction<SupportedImageTypes[]>) => {
       state.imageTypes = action.payload;
+      if (state.mode === 'package') return;
       // isoPayloadReference is only relevant for bootable-container-iso,
       // clear it when that image type is no longer selected
       if (!action.payload.includes('bootable-container-iso')) {
@@ -80,7 +89,7 @@ export const outputSlice = createSlice({
 
 export const {
   changeImageOutputMode,
-  changeImageSource,
+  changeImageReference,
   changeImageSourceType,
   changeIsoPayloadReference,
   changeBootcDistributions,

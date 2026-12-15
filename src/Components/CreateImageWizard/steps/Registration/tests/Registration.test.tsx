@@ -1,7 +1,10 @@
 import { screen, waitFor } from '@testing-library/react';
 import { assert } from 'vitest';
 
-import { emptyRegistrationState, initialState } from '@/store/slices/wizard';
+import {
+  emptyImageModeState,
+  emptyRegistrationState,
+} from '@/store/slices/wizard';
 import { clearWithWait, clickWithWait, createUser } from '@/test/testUtils';
 
 import {
@@ -358,9 +361,8 @@ describe('Registration Component', () => {
       renderRegistrationStep(
         {
           output: {
-            ...initialState.output,
+            ...emptyImageModeState,
             imageTypes: ['guest-image'],
-            mode: 'image',
           },
         },
         { preloadedState: { env: { isOnPremise: true } } },

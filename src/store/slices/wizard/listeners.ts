@@ -18,13 +18,13 @@ import { changeFscMode, selectFscMode } from './filesystem';
 import { clearInstaller } from './installer';
 import {
   changeDistribution,
-  changeImageSource,
+  changeImageReference,
   changeImageTypes,
   changeIsoPayloadReference,
   isRhel,
   selectArchitecture,
   selectDistribution,
-  selectImageSource,
+  selectImageReference,
   selectImageSourceType,
   selectImageTypes,
   selectIsImageMode,
@@ -273,7 +273,7 @@ export const resolveOfficialImage: WizardListenerEffect = (
   }
   const targetType = imageTypes[0];
 
-  const currentRef = selectImageSource(state);
+  const currentRef = selectImageReference(state);
   const current = KNOWN_IMAGES.find((k) => k.reference === currentRef);
   // A set but unknown reference belongs to another flow (e.g. an
   // imported blueprint); leave it alone.
@@ -296,7 +296,7 @@ export const resolveOfficialImage: WizardListenerEffect = (
   }
 
   if (selected !== current) {
-    listenerApi.dispatch(changeImageSource(selected.reference));
+    listenerApi.dispatch(changeImageReference(selected.reference));
     listenerApi.dispatch(changeDistribution(selected.distro as Distributions));
   }
 
