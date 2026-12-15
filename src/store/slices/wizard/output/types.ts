@@ -1,34 +1,27 @@
 import z from 'zod';
 
-import {
-  BootcDistributionItem,
-  Distributions,
-  ImageTypes,
-} from '@/store/api/backend';
+import { BootcDistributionItem, Distributions } from '@/store/api/backend';
 
 import {
-  EDGE_TYPES,
-  PRIVATE_CLOUD_TYPES,
-  PUBLIC_CLOUD_TYPES,
-} from './constants';
-import {
   architectureLiteral,
+  edgeTypeLiteral,
   imageSourceLiteral,
+  imageTypeLiteral,
+  miscFormatsLiteral,
+  privateCloudLiteral,
+  publicCloudLiteral,
   rhelDistributionLiteral,
+  supportedImageTypeLiteral,
 } from './schemas';
 
 export type Architecture = z.infer<typeof architectureLiteral>;
 
-export type PublicCloudType = (typeof PUBLIC_CLOUD_TYPES)[number];
-export type PrivateCloudType = (typeof PRIVATE_CLOUD_TYPES)[number];
-export type EdgeType = (typeof EDGE_TYPES)[number];
-
-export type SupportedImageTypes = Exclude<ImageTypes, EdgeType>;
-
-export type MiscFormatType = Exclude<
-  SupportedImageTypes,
-  PublicCloudType | PrivateCloudType
->;
+export type ImageType = z.infer<typeof imageTypeLiteral>;
+export type PublicCloudType = z.infer<typeof publicCloudLiteral>;
+export type PrivateCloudType = z.infer<typeof privateCloudLiteral>;
+export type EdgeType = z.infer<typeof edgeTypeLiteral>;
+export type SupportedImageTypes = z.infer<typeof supportedImageTypeLiteral>;
+export type MiscFormatType = z.infer<typeof miscFormatsLiteral>;
 
 export type ImageSourceType = z.infer<typeof imageSourceLiteral>;
 
