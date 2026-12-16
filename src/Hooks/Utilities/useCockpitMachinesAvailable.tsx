@@ -24,8 +24,8 @@ export const useCockpitMachinesAvailable = (): boolean => {
         // Check if cockpit-machines manifest exists
         const manifestPath = '/usr/share/cockpit/machines/manifest.json';
         const file = cockpit.file(manifestPath);
-        await file.read();
-        setIsAvailable(true);
+        const content = await file.read();
+        setIsAvailable(!!content);
       } catch {
         // File doesn't exist or can't be read - machines not installed
         setIsAvailable(false);
