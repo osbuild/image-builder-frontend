@@ -28,12 +28,8 @@ export type UploadConfigResponse = {
   aws?: AWSUploadConfig;
 };
 
-export type CloudProviderConfigState = {
-  aws: AWSUploadConfig;
-};
-
 export type UploadConfigRequest = {
-  aws?: AWSUploadConfig | undefined;
+  aws?: Required<AWSUploadConfig> | undefined;
 };
 
 export type UpdateUploadConfigApiArg = {

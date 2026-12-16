@@ -27,7 +27,7 @@ export const mockRootState: RootState = {
     versionFilter: 'all',
   },
   cloudConfig: {
-    aws: {},
+    aws: undefined,
   },
   // RTK Query API slices - minimal mocks
   contentSourcesApi: {} as RootState['contentSourcesApi'],
