@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import {
   Button,
@@ -12,27 +12,22 @@ import {
 } from '@patternfly/react-core';
 import { HelpIcon } from '@patternfly/react-icons';
 
-import { ValidatedInput } from '@/Components/ValidatedInputs';
-import { AWSUploadConfig, UploadConfigResponse } from '@/store/api/backend';
+import { ValidatedTextInput } from '@/Components/ValidatedInputs';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   changeAWSBucketName,
   changeAWSCredsPath,
   changeAWSProfile,
   changeAWSRegion,
-  reinitializeAWSConfig,
   selectAWSBucketName,
   selectAWSCredsPath,
   selectAWSProfile,
   selectAWSRegion,
+  validateAwsBucket,
+  validateAwsCredentials,
+  validateAwsProfile,
+  validateAwsRegion,
 } from '@/store/slices/cloudConfig';
-
-import {
-  isAwsBucketValid,
-  isAwsCredsPathValid,
-  isAwsProfileValid,
-  isAwsRegionValid,
-} from './validators';
 
 type FormGroupProps<T> = {
   value: T | undefined;
@@ -83,7 +78,14 @@ const DisabledInputGroup = ({
 
 const AWSBucket = ({ value, onChange, isDisabled }: FormGroupProps<string>) => {
   const dispatch = useAppDispatch();
+  const [draft, setDraft] = useState(value ?? '');
   const label = 'AWS bucket';
+
+  useEffect(() => {
+    // Syncs API response to local and redux state
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft(value ?? '');
+  }, [value]);
 
   if (isDisabled) {
     return (
@@ -93,16 +95,17 @@ const AWSBucket = ({ value, onChange, isDisabled }: FormGroupProps<string>) => {
 
   return (
     <FormGroup label={label} isRequired>
-      <ValidatedInput
+      <ValidatedTextInput
         placeholder='AWS bucket'
-        aria-label='aws-bucket'
-        value={value || ''}
-        validator={isAwsBucketValid}
-        onChange={(_event, value) => onChange(value)}
-        helperText={
-          !value ? 'AWS bucket name is required' : 'Invalid AWS bucket name'
-        }
-        handleClear={() => dispatch(changeAWSBucketName(''))}
+        ariaLabel='aws-bucket'
+        value={draft}
+        validator={validateAwsBucket}
+        onChange={(_, value) => setDraft(value)}
+        onBlur={(event) => onChange(event.target.value)}
+        handleClear={() => {
+          setDraft('');
+          dispatch(changeAWSBucketName(''));
+        }}
       />
     </FormGroup>
   );
@@ -138,6 +141,13 @@ const AWSProfile = ({
   isDisabled,
 }: FormGroupProps<string>) => {
   const dispatch = useAppDispatch();
+  const [draft, setDraft] = useState(value ?? '');
+
+  useEffect(() => {
+    // Syncs API response to local and redux state
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft(value ?? '');
+  }, [value]);
 
   const label = (
     <>
@@ -153,14 +163,17 @@ const AWSProfile = ({
 
   return (
     <FormGroup label={label} isRequired>
-      <ValidatedInput
+      <ValidatedTextInput
         placeholder='AWS profile in credentials file'
-        aria-label='aws-profile'
-        value={value || ''}
-        validator={isAwsProfileValid}
-        onChange={(_event, value) => onChange(value)}
-        helperText={!value ? 'AWS profile is required' : 'Invalid AWS profile'}
-        handleClear={() => dispatch(changeAWSProfile(''))}
+        ariaLabel='aws-profile'
+        value={draft}
+        validator={validateAwsProfile}
+        onChange={(_, value) => setDraft(value)}
+        onBlur={(event) => onChange(event.target.value)}
+        handleClear={() => {
+          setDraft('');
+          dispatch(changeAWSProfile(''));
+        }}
       />
     </FormGroup>
   );
@@ -168,6 +181,13 @@ const AWSProfile = ({
 
 const AWSRegion = ({ value, onChange, isDisabled }: FormGroupProps<string>) => {
   const dispatch = useAppDispatch();
+  const [draft, setDraft] = useState(value ?? '');
+
+  useEffect(() => {
+    // Syncs API response to local and redux state
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft(value ?? '');
+  }, [value]);
 
   const label = <>AWS region</>;
 
@@ -179,14 +199,17 @@ const AWSRegion = ({ value, onChange, isDisabled }: FormGroupProps<string>) => {
 
   return (
     <FormGroup label={label} isRequired>
-      <ValidatedInput
+      <ValidatedTextInput
         placeholder='AWS region'
-        aria-label='aws-region'
-        value={value || ''}
-        validator={isAwsRegionValid}
-        onChange={(_event, value) => onChange(value)}
-        helperText={!value ? 'AWS region is required' : 'Invalid AWS region'}
-        handleClear={() => dispatch(changeAWSRegion(''))}
+        ariaLabel='aws-region'
+        value={draft}
+        validator={validateAwsRegion}
+        onChange={(_, value) => setDraft(value)}
+        onBlur={(event) => onChange(event.target.value)}
+        handleClear={() => {
+          setDraft('');
+          dispatch(changeAWSRegion(''));
+        }}
       />
     </FormGroup>
   );
@@ -221,6 +244,13 @@ const AWSCredsPath = ({
   isDisabled,
 }: FormGroupProps<string>) => {
   const dispatch = useAppDispatch();
+  const [draft, setDraft] = useState(value ?? '');
+
+  useEffect(() => {
+    // Syncs API response to local and redux state
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft(value ?? '');
+  }, [value]);
 
   const label = (
     <>
@@ -240,18 +270,17 @@ const AWSCredsPath = ({
 
   return (
     <FormGroup label={label} isRequired>
-      <ValidatedInput
+      <ValidatedTextInput
         placeholder='Path to AWS credentials'
-        aria-label='aws-creds-path'
-        value={value || ''}
-        validator={isAwsCredsPathValid}
-        onChange={(_event, value) => onChange(value)}
-        helperText={
-          !value
-            ? 'Filepath for AWS credentials is required'
-            : 'Invalid filepath for AWS credentials'
-        }
-        handleClear={() => dispatch(changeAWSCredsPath(''))}
+        ariaLabel='aws-creds-path'
+        value={draft}
+        validator={validateAwsCredentials}
+        onChange={(_, value) => setDraft(value)}
+        onBlur={(event) => onChange(event.target.value)}
+        handleClear={() => {
+          setDraft('');
+          dispatch(changeAWSCredsPath(''));
+        }}
       />
     </FormGroup>
   );
@@ -259,39 +288,15 @@ const AWSCredsPath = ({
 
 type AWSConfigProps = {
   enabled: boolean;
-  setEnabled: (enabled: boolean) => void;
-  reinit: (config: AWSUploadConfig | undefined) => void;
-  refetch: () => Promise<{
-    data?: UploadConfigResponse | undefined;
-  }>;
+  onToggle: (enabled: boolean) => void;
 };
 
-export const AWSConfig = ({
-  enabled,
-  setEnabled,
-  refetch,
-  reinit,
-}: AWSConfigProps) => {
+export const AWSConfig = ({ enabled, onToggle }: AWSConfigProps) => {
   const dispatch = useAppDispatch();
   const bucket = useAppSelector(selectAWSBucketName);
   const credentials = useAppSelector(selectAWSCredsPath);
   const profile = useAppSelector(selectAWSProfile);
   const region = useAppSelector(selectAWSRegion);
-
-  const onToggle = async (v: boolean) => {
-    if (v) {
-      try {
-        const { data } = await refetch();
-        reinit(data?.aws);
-        setEnabled(v);
-        return;
-      } catch {
-        return;
-      }
-    }
-    dispatch(reinitializeAWSConfig());
-    setEnabled(v);
-  };
 
   return (
     <Form>

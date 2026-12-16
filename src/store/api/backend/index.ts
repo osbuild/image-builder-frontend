@@ -167,7 +167,6 @@ export type {
   ComposerUploadTypes,
   // Worker config types (on-prem only)
   AWSUploadConfig,
-  CloudProviderConfigState,
   UpdateUploadConfigApiArg,
   UploadConfigFile,
   UploadConfigRequest,

@@ -1,9 +1,4 @@
-import React, {
-  MouseEventHandler,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
+import React, { MouseEventHandler, useEffect } from 'react';
 
 import {
   Button,
@@ -24,22 +19,18 @@ import { ExclamationIcon } from '@patternfly/react-icons';
 import { useAddNotification } from '@redhat-cloud-services/frontend-components-notifications';
 
 import {
-  type AWSUploadConfig,
   useGetUploadConfigQuery,
   useUpdateUploadConfigMutation,
 } from '@/store/api/backend';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
-  changeAWSBucketName,
-  changeAWSCredsPath,
-  changeAWSProfile,
-  changeAWSRegion,
-  reinitializeAWSConfig,
+  emptyAWSConfigState,
   selectAWSConfig,
+  setAWSConfig,
+  validateConfigSlice,
 } from '@/store/slices/cloudConfig';
 
 import { AWSConfig } from './AWSConfig';
-import { isAwsStepValid } from './validators';
 
 const ConfigError = ({
   onClose,
@@ -82,50 +73,30 @@ export const CloudProviderConfig = ({
   const dispatch = useAppDispatch();
   const addNotification = useAddNotification();
   const config = useAppSelector(selectAWSConfig);
-  const [enabled, setEnabled] = useState<boolean>(true);
-
   const [updateConfig] = useUpdateUploadConfigMutation();
-  const { data, error, refetch, isLoading } = useGetUploadConfigQuery();
-
-  const initAWSConfig = useCallback(
-    (config: AWSUploadConfig | undefined) => {
-      if (!config) {
-        dispatch(reinitializeAWSConfig());
-        setEnabled(false);
-        return;
-      }
-
-      setEnabled(true);
-
-      const { bucket, credentials, profile, region } = config;
-      if (bucket && bucket !== '') {
-        dispatch(changeAWSBucketName(bucket));
-      }
-
-      if (credentials && credentials !== '') {
-        dispatch(changeAWSCredsPath(credentials));
-      }
-
-      if (profile && profile !== '') {
-        dispatch(changeAWSProfile(profile));
-      }
-
-      if (region && region !== '') {
-        dispatch(changeAWSRegion(region));
-      }
-    },
-    [dispatch, setEnabled],
-  );
+  const { data, error, isLoading, isFetching } = useGetUploadConfigQuery();
 
   const onClose = () => {
     setShowCloudConfigModal(false);
   };
 
   useEffect(() => {
-    // Syncs API response to local and redux state
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    initAWSConfig(data?.aws);
-  }, [data, initAWSConfig]);
+    const saved = data?.aws;
+    dispatch(
+      setAWSConfig(saved ? { ...emptyAWSConfigState, ...saved } : undefined),
+    );
+  }, [data, dispatch]);
+
+  const onToggleAWS = (enabled: boolean) => {
+    if (!enabled) {
+      dispatch(setAWSConfig(undefined));
+      return;
+    }
+
+    dispatch(setAWSConfig({ ...emptyAWSConfigState, ...data?.aws }));
+  };
+
+  const { errors } = validateConfigSlice({ aws: config });
 
   const composeModalContent = () => {
     if (isLoading) {
@@ -136,14 +107,7 @@ export const CloudProviderConfig = ({
       return <ConfigError onClose={onClose} />;
     }
 
-    return (
-      <AWSConfig
-        refetch={refetch}
-        reinit={initAWSConfig}
-        enabled={enabled}
-        setEnabled={setEnabled}
-      />
-    );
+    return <AWSConfig enabled={config !== undefined} onToggle={onToggleAWS} />;
   };
 
   return (
@@ -159,7 +123,7 @@ export const CloudProviderConfig = ({
         <ModalFooter>
           <Button
             type='button'
-            isDisabled={!isAwsStepValid(config)}
+            isDisabled={isFetching || errors.length > 0}
             onClick={async () => {
               try {
                 await updateConfig({

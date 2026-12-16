@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { emptyAWSConfigState } from '@/store/slices/cloudConfig';
 import {
   changeAwsRegion,
   changeAwsShareMethod,
@@ -61,7 +62,7 @@ describe('syncAwsTarget', () => {
     );
     const state = {
       ...createState(true, ['aws'], initialState.cloudProviders.aws),
-      cloudConfig: { aws: { region: 'us-east-100' } },
+      cloudConfig: { aws: { ...emptyAWSConfigState, region: 'us-east-100' } },
     };
     const listenerApi = createListenerApi(state);
     listenerApi.getOriginalState.mockReturnValue(previousState);

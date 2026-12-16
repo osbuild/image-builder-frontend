@@ -54,7 +54,10 @@ test('Cockpit AWS cloud upload', async ({ page, cleanup }) => {
       await frame
         .getByPlaceholder('AWS profile in credentials file')
         .fill(profile);
-      await frame.getByPlaceholder('AWS region').fill(region);
+      const regionInput = frame.getByPlaceholder('AWS region');
+      await regionInput.fill(region);
+      // The last field must lose focus before its value can enable Submit.
+      await regionInput.press('Tab');
       await frame.getByRole('button', { name: 'Submit' }).click();
       await expect(
         frame.getByRole('heading', { name: 'All images' }),
