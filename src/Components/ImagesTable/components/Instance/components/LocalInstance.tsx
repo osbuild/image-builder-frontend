@@ -2,10 +2,10 @@ import React from 'react';
 
 import path from 'path';
 
-import { Button, Skeleton } from '@patternfly/react-core';
+import { Button, Skeleton, Tooltip } from '@patternfly/react-core';
 import cockpit from 'cockpit';
 
-import { useCockpitMachinesAvailable } from '@/Hooks';
+import { useCockpitFilesAvailable, useCockpitMachinesAvailable } from '@/Hooks';
 import {
   ComposesResponseItem,
   ImageTypes,
@@ -33,6 +33,7 @@ type LocalInstanceProps = {
 };
 
 const LocalInstance = ({ compose }: LocalInstanceProps) => {
+  const isFilesAvailable = useCockpitFilesAvailable();
   const isMachinesAvailable = useCockpitMachinesAvailable();
   const { data: composeStatus, isSuccess } = useGetComposeStatusQuery({
     composeId: compose.id,
@@ -84,11 +85,12 @@ const LocalInstance = ({ compose }: LocalInstanceProps) => {
     (vmName ? '&name=' + encodeURIComponent(vmName) : '');
 
   if (!canLaunchInMachines && !canInstallInMachines) {
-    return (
+    const button = (
       <Button
         component='a'
         target='_blank'
         variant='link'
+        isAriaDisabled={!isFilesAvailable}
         onClick={(ev) => {
           ev.preventDefault();
           cockpit.jump(fileBrowserHref, cockpit.transport.host);
@@ -98,6 +100,35 @@ const LocalInstance = ({ compose }: LocalInstanceProps) => {
       >
         Open in file browser
       </Button>
+    );
+
+    if (isFilesAvailable) {
+      return button;
+    }
+
+    return (
+      <Tooltip
+        content={
+          <>
+            Install the &quot;Files&quot; application in{' '}
+            <Button
+              variant='link'
+              isInline
+              component='a'
+              href='/apps'
+              onClick={(ev) => {
+                ev.preventDefault();
+                cockpit.jump('/apps', cockpit.transport.host);
+              }}
+            >
+              Applications
+            </Button>{' '}
+            and refresh Cockpit to browse image artifacts.
+          </>
+        }
+      >
+        <span>{button}</span>
+      </Tooltip>
     );
   }
 

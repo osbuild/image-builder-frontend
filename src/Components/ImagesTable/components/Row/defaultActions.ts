@@ -2,6 +2,7 @@ import React from 'react';
 
 import path from 'path';
 
+import { IAction } from '@patternfly/react-table';
 import cockpit from 'cockpit';
 
 import { AMPLITUDE_MODULE_NAME } from '@/constants';
@@ -17,7 +18,7 @@ export const defaultActions = (
   account_id: string | undefined,
   isOnPremise: boolean,
   options: LocalUploadStatus | undefined,
-  isMachinesAvailable: boolean,
+  isFilesAvailable: boolean,
 ) => {
   const name = `request-${compose.id}.json`;
 
@@ -49,14 +50,14 @@ export const defaultActions = (
     }
   };
 
-  const actions = [
+  const actions: IAction[] = [
     {
       title: 'Download compose request (.json)',
       onClick: handleDownload,
     },
   ];
 
-  if (isOnPremise && isMachinesAvailable && options?.artifact_path) {
+  if (isOnPremise && options?.artifact_path) {
     const parsedPath = path.parse(options.artifact_path);
     const fileBrowserHref =
       '/files#/?path=' + encodeURIComponent(parsedPath.dir);
@@ -69,6 +70,15 @@ export const defaultActions = (
     actions.push({
       title: 'Open in file browser',
       onClick: handleOpenInFileBrowser,
+      isAriaDisabled: !isFilesAvailable,
+      ...(isFilesAvailable
+        ? {}
+        : {
+            tooltipProps: {
+              content:
+                'Install the "Files" application in Applications and refresh Cockpit to browse image artifacts.',
+            },
+          }),
     });
   }
 

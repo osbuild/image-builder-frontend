@@ -13,7 +13,7 @@ import { useDispatch } from 'react-redux';
 
 import Release from '@/Components/ImagesTable/components/Release';
 import { Target } from '@/Components/ImagesTable/components/Target';
-import { useCockpitMachinesAvailable, useGetUser } from '@/Hooks';
+import { useCockpitFilesAvailable, useGetUser } from '@/Hooks';
 import {
   BlueprintItem,
   ComposesResponseItem,
@@ -62,7 +62,7 @@ const Row = ({
   const { analytics, auth } = useChrome();
   const { userData } = useGetUser(auth);
   const isOnPremise = useAppSelector(selectIsOnPremise);
-  const isMachinesAvailable = useCockpitMachinesAvailable();
+  const isFilesAvailable = useCockpitFilesAvailable();
 
   const [isExpanded, setIsExpanded] = useState(false);
   const handleToggle = () => setIsExpanded(!isExpanded);
@@ -184,7 +184,7 @@ const Row = ({
                 userData?.identity.internal?.account_id,
                 isOnPremise,
                 options,
-                isMachinesAvailable,
+                isFilesAvailable,
               )}
             />
           )}
