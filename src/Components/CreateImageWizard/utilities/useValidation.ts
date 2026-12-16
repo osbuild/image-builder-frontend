@@ -26,16 +26,6 @@ import {
 
 import { useWizardVerification } from '../verification';
 
-export type StepValidation = {
-  errors: {
-    [key: string]: string;
-  };
-  disabledNext: boolean;
-  // An async check has not answered yet. Kept separate from disabledNext so a
-  // step can wait for the answer instead of treating it as a validation error.
-  isPending?: boolean;
-};
-
 type BlueprintValidation = {
   isValid: boolean;
   firstErrorStepId: WizardStepId | null;
