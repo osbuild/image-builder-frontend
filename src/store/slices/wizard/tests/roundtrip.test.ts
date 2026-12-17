@@ -67,7 +67,7 @@ describe('mapRequestToState', () => {
     expect(state.output.mode).toBe('image');
   });
 
-  it('maps imageSource from bootc reference', () => {
+  it('maps reference from bootc reference', () => {
     const response = createMinimalBlueprintResponse({
       bootc: { reference: 'quay.io/org/image:latest' },
     });
@@ -78,7 +78,7 @@ describe('mapRequestToState', () => {
     expect(state.output.reference).toBe('quay.io/org/image:latest');
   });
 
-  it('sets imageSource to undefined for package-mode blueprints', () => {
+  it('sets reference to undefined for package-mode blueprints', () => {
     const response = createMinimalBlueprintResponse();
 
     const state = parseStateFromRequest(response);
