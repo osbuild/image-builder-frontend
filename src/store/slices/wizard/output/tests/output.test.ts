@@ -37,7 +37,7 @@ describe('output reducers', () => {
     });
   });
 
-  describe('changeImageSource', () => {
+  describe('changeImageReference', () => {
     it('should update image source', () => {
       const result = wizardReducer(
         { ...initialState, output: emptyImageModeState },
@@ -195,8 +195,8 @@ describe('output reducers', () => {
 });
 
 describe('output selectors', () => {
-  describe('selectImageSource', () => {
-    it('should return imageSource from output', () => {
+  describe('selectImageReference', () => {
+    it('should return imageReference from output', () => {
       const state = createMockState({
         output: {
           ...emptyImageModeState,
