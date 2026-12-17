@@ -45,7 +45,7 @@ test('Content integration test - Content Template', async ({
   const repositoryUrl =
     'https://jlsherrill.fedorapeople.org/fake-repos/needed-errata-multi/2/';
   const packageName = 'cockateel';
-  const layeredPackageName = 'pcs'; // Package from the High Availability layered repo (installed at first boot, not build time)
+  //  const layeredPackageName = 'pcs'; // Package from the High Availability layered repo (installed at first boot, not build time)
   const layeredRepoDisplayName = 'High Availability'; // Shown in Content Sources UI; used for filter and row selection
 
   // Register cleanup functions
@@ -322,18 +322,19 @@ test('Content integration test - Content Template', async ({
     throw new Error('First-boot registration did not finish within 5 minutes');
   });
 
-  await test.step('Install package from layered product repo', async () => {
-    const [installExitCode] = await image.exec(
-      `sudo dnf install -y ${layeredPackageName}`,
-    );
-    expect(installExitCode).toBe(0);
-  });
-
-  await test.step('Test layered product package was installed', async () => {
-    const [exitCode, output] = await image.exec(`rpm -q ${layeredPackageName}`);
-    expect(exitCode).toBe(0);
-    expect(output).toContain(layeredPackageName);
-  });
+  // TODO: Re-enable after Pulp issue gets resolved
+  //  await test.step('Install package from layered product repo', async () => {
+  //    const [installExitCode] = await image.exec(
+  //      `sudo dnf install -y ${layeredPackageName}`,
+  //    );
+  //    expect(installExitCode).toBe(0);
+  //  });
+  //
+  //  await test.step('Test layered product package was installed', async () => {
+  //    const [exitCode, output] = await image.exec(`rpm -q ${layeredPackageName}`);
+  //    expect(exitCode).toBe(0);
+  //    expect(output).toContain(layeredPackageName);
+  //  });
 
   const instanceId = image.getInstanceId();
 
