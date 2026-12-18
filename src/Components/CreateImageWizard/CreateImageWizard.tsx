@@ -66,7 +66,7 @@ import {
   selectOutputSlice,
   selectRegistrationSlice,
   selectSudoNopasswd,
-  selectSystem,
+  selectSystemSlice,
   selectTimezone,
   selectUsersSlice,
   validateCloudSlice,
@@ -183,7 +183,7 @@ const CreateImageWizard = () => {
     restrictions.filesystem.shouldHide,
   );
 
-  const system = useAppSelector(selectSystem);
+  const system = useAppSelector(selectSystemSlice);
   const { errors: systemErrors } = validateSystemSlice(system);
 
   const users = useAppSelector(selectUsersSlice);

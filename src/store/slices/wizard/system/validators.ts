@@ -7,7 +7,7 @@ import {
   ntpServersSchema,
   scriptSchema,
   servicesSchema,
-  systemSchema,
+  systemSliceSchema,
   timezoneValueSchema,
 } from './schemas';
 import type { SystemSlice } from './types';
@@ -167,7 +167,7 @@ export const validateScript = (
 export const validateSystemSlice = (
   system: SystemSlice,
 ): ValidationResult<SystemSlice> => {
-  const result = validateSchema(systemSchema, system);
+  const result = validateSchema(systemSliceSchema, system);
 
   return {
     data: result.data,

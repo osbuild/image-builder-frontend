@@ -11,7 +11,7 @@ import {
   selectOutputSlice,
   selectRegistrationSlice,
   selectSudoNopasswd,
-  selectSystem,
+  selectSystemSlice,
   selectUsersSlice,
   validateCloudSlice,
   validateContentSlice,
@@ -56,7 +56,7 @@ export function useBlueprintValidation(): BlueprintValidation {
     restrictions.filesystem.shouldHide,
   );
 
-  const system = useAppSelector(selectSystem);
+  const system = useAppSelector(selectSystemSlice);
   const { errors: systemErrors } = validateSystemSlice(system);
 
   const usersSlice = useAppSelector(selectUsersSlice);
