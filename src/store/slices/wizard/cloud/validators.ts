@@ -5,12 +5,10 @@ import {
   azureResourceGroupSchema,
   azureSubscriptionIdSchema,
   azureTenantIdSchema,
-  cloudSliceSchema,
   gcpDomainAccountSchema,
   gcpEmailAccountSchema,
   gcpSchema,
 } from './schemas';
-import { CloudProviderSlice } from './types';
 
 import { validateSchema } from '../validators';
 
@@ -92,13 +90,4 @@ export const validateGcpAccount = (
   }
 
   return validateGcpEmailAccount(account);
-};
-
-export const validateCloudSlice = (slice: CloudProviderSlice) => {
-  const { data, issues } = validateSchema(cloudSliceSchema, slice);
-
-  return {
-    data,
-    errors: issues,
-  };
 };
