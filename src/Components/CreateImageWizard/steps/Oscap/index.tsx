@@ -195,14 +195,16 @@ const OscapContent = () => {
             </Content>
           )}
         </Content>
-        {registrationType === 'register-now' && complianceType !== 'none' && (
-          <Alert
-            title='Systems with a compliance policy or an OpenSCAP profile added will not be registered to Red Hat
-              Lightspeed by default.'
-            variant='info'
-            isInline
-          />
-        )}
+        {!restrictions.openscap.shouldHide &&
+          registrationType === 'register-later' &&
+          complianceType !== 'none' && (
+            <Alert
+              title='Compliance will not work until you register your systems with Red Hat Lightspeed.'
+              variant='warning'
+              isInline
+              isLiveRegion
+            />
+          )}
         {!restrictions.openscap.shouldHide &&
           (isOnPremise && isLoadingOnPrem ? (
             <OscapOnPremSpinner />

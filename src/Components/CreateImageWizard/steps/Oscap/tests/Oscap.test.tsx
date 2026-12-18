@@ -51,6 +51,55 @@ describe('Oscap Component', () => {
   });
 
   describe('Compliance type radio buttons', () => {
+    test.each([
+      'Use a custom compliance policy',
+      'Use a default OpenSCAP profile',
+    ])(
+      'warns about deferred registration when selecting "%s"',
+      async (name) => {
+        renderWithRedux(<OscapStep />, {
+          registration: { type: 'register-later' },
+          output: { ...initialState.output, imageTypes: ['guest-image'] },
+        });
+        const user = createUser();
+        const warning =
+          /compliance will not work until you register your systems/i;
+        expect(screen.queryByText(warning)).not.toBeInTheDocument();
+
+        const radio = await screen.findByRole('radio', { name });
+        await clickWithWait(user, radio);
+        expect(radio).toBeChecked();
+        expect(screen.getByText(warning)).toBeVisible();
+
+        await clickWithWait(
+          user,
+          screen.getByRole('radio', {
+            name: /no additional policy or profile/i,
+          }),
+        );
+        expect(screen.queryByText(warning)).not.toBeInTheDocument();
+      },
+    );
+
+    test('hides the deferred registration warning when the image type hides OpenSCAP', async () => {
+      renderWithRedux(
+        <OscapStep />,
+        {
+          registration: { type: 'register-later' },
+          output: { ...initialState.output, imageTypes: ['wsl'] },
+          compliance: { ...initialState.compliance, type: 'openscap' },
+        },
+        { preloadedState: { env: { isOnPremise: true } } },
+      );
+
+      expect(
+        await screen.findByText('Configure security settings.'),
+      ).toBeVisible();
+      expect(
+        screen.queryByText(/compliance will not work until you register/i),
+      ).not.toBeInTheDocument();
+    });
+
     test('"No additional policy or profile" is selected by default', async () => {
       renderWithRedux(<OscapStep />);
 
@@ -80,6 +129,9 @@ describe('Oscap Component', () => {
       await clickWithWait(user, complianceRadio);
 
       expect(complianceRadio).toBeChecked();
+      expect(
+        screen.queryByText(/compliance will not work until you register/i),
+      ).not.toBeInTheDocument();
       expect(
         screen.getByRole('radio', {
           name: /No additional policy or profile/i,
