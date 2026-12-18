@@ -158,7 +158,7 @@ export const firstbootSchema = z.object({
   script: scriptSchema.optional(),
 });
 
-export const systemSchema = z.object({
+export const systemSliceSchema = z.object({
   services: servicesSchema,
   kernel: kernelSchema,
   hostname: hostnameSchema.optional(),

@@ -1,5 +1,3 @@
-import z from 'zod';
-
 import {
   aapCallbackUrlSchema,
   aapHostConfigKeySchema,
@@ -8,7 +6,6 @@ import {
   caCertInputSchema,
   caCertStateSchema,
   orgIdSchema,
-  registrationSliceSchema,
   satelliteCommandSchema,
 } from './schemas';
 
@@ -84,24 +81,6 @@ export const validateAapHostConfigKey = (key: string) => {
 
 export const validateTlsCA = (ca: string) => {
   const { data, issues } = validateSchema(aapTlsCertificateAuthoritySchema, ca);
-
-  return {
-    data,
-    errors: issues,
-  };
-};
-
-export const validateRegistrationSlice = (
-  slice: z.output<typeof registrationSliceSchema>,
-  shouldHide: boolean = false,
-) => {
-  if (shouldHide) {
-    return {
-      errors: [],
-    };
-  }
-
-  const { data, issues } = validateSchema(registrationSliceSchema, slice);
 
   return {
     data,

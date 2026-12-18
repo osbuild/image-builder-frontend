@@ -30,7 +30,7 @@ describe('target environment reducers', () => {
           changeAwsAccountId('123456789012'),
         );
 
-        expect(result.cloudProviders.aws).toEqual({ shareMethod: 'none' });
+        expect(result.cloudProviders.aws).toBeUndefined();
       });
 
       it('should update AWS account ID in manual mode', () => {

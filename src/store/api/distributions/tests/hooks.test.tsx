@@ -326,13 +326,10 @@ describe('ALL_CUSTOMIZATIONS', () => {
       'users',
       'fips',
       'aap',
+      'installer',
     ];
 
     expect([...ALL_CUSTOMIZATIONS]).toEqual(expectedTypes);
-  });
-
-  it('should have 15 customization types', () => {
-    expect(ALL_CUSTOMIZATIONS).toHaveLength(15);
   });
 });
 
