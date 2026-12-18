@@ -1,10 +1,14 @@
 import React from 'react';
 
-import { useIsBlueprintValid } from '@/Components/CreateImageWizard/utilities/useValidation';
+import { useWizardVerification } from '@/Components/CreateImageWizard/verification';
 import { useSecuritySummary } from '@/store/api/backend';
 import { useCustomizationRestrictions } from '@/store/api/distributions';
 import { useAppSelector } from '@/store/hooks';
-import { selectImageTypes } from '@/store/slices';
+import {
+  selectImageTypes,
+  selectWizardState,
+  validateWizard,
+} from '@/store/slices';
 
 import {
   AdvancedSettingsOverview,
@@ -18,8 +22,18 @@ import {
 } from './components';
 
 const FormHeader = () => {
-  const isValid = useIsBlueprintValid();
-  return isValid ? <ReadyToBuildAlert /> : null;
+  const targetEnvironments = useAppSelector(selectImageTypes);
+  const { restrictions } = useCustomizationRestrictions({
+    selectedImageTypes: targetEnvironments,
+  });
+  const wizard = useAppSelector(selectWizardState);
+  const { base, advanced } = validateWizard(wizard, restrictions);
+  const verification = useWizardVerification();
+  const baseInvalid = base.invalid || verification.base.invalid;
+  const advancedInvalid = advanced.invalid || verification.advanced.invalid;
+
+  if (baseInvalid || advancedInvalid) return null;
+  return <ReadyToBuildAlert />;
 };
 
 const ReviewStep = () => {

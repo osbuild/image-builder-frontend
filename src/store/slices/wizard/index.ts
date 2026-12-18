@@ -1,6 +1,7 @@
 export * from './actions';
 export * from './mappers';
 export * from './parsers';
+export * from './selectors';
 export * from './slice';
 export * from './validators';
 

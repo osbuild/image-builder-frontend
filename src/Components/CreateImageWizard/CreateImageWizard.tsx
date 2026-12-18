@@ -56,28 +56,11 @@ import {
   initializeWizard,
   loadWizardState,
   parseStateFromRequest,
-  selectCloudSlice,
-  selectContentSlice,
-  selectDetailsSlice,
   selectDistribution,
-  selectFilesystemSlice,
-  selectImageOutputMode,
   selectImageTypes,
-  selectOutputSlice,
-  selectRegistrationSlice,
-  selectSudoNopasswd,
-  selectSystemSlice,
   selectTimezone,
-  selectUsersSlice,
-  validateCloudSlice,
-  validateContentSlice,
-  validateDetailsSlice,
-  validateFilesystemSlice,
-  validateInstallerSlice,
-  validateOutputSlice,
-  validateRegistrationSlice,
-  validateSystemSlice,
-  validateUsersSlice,
+  selectWizardState,
+  validateWizard,
 } from '@/store/slices/wizard';
 import {
   closeWizardModal,
@@ -137,7 +120,6 @@ const CreateImageWizard = () => {
   const mode = useAppSelector(selectWizardModalMode);
   const blueprintId = useAppSelector(selectSelectedBlueprintId);
   const isOnPremise = useAppSelector(selectIsOnPremise);
-  const blueprintMode = useAppSelector(selectImageOutputMode);
   const [searchParams, setSearchParams] = useSearchParams();
   const resolvePath = useAppSelector(selectPathResolver);
   const hasInitialized = useAppSelector(selectHasWizardInitialized);
@@ -161,72 +143,12 @@ const CreateImageWizard = () => {
   const targetEnvironments = useAppSelector(selectImageTypes);
 
   // Validation hooks
-  const verification = useWizardVerification();
-
   const { restrictions } = useCustomizationRestrictions({
     selectedImageTypes: targetEnvironments,
   });
-
-  const details = useAppSelector(selectDetailsSlice);
-  const { errors: detailsErrors } = validateDetailsSlice(details);
-
-  const output = useAppSelector(selectOutputSlice);
-  const { errors: outputErrors } = validateOutputSlice(output);
-
-  const cloud = useAppSelector(selectCloudSlice);
-  const { errors: cloudErrors } = validateCloudSlice(cloud);
-
-  const filesystem = useAppSelector(selectFilesystemSlice);
-  const { errors: filesystemErrors } = validateFilesystemSlice(
-    filesystem,
-    blueprintMode,
-    restrictions.filesystem.shouldHide,
-  );
-
-  const system = useAppSelector(selectSystemSlice);
-  const { errors: systemErrors } = validateSystemSlice(system);
-
-  const users = useAppSelector(selectUsersSlice);
-  const { errors: userErrors } = validateUsersSlice(
-    users,
-    restrictions.users.shouldHide,
-  );
-
-  const sudoNopasswd = useAppSelector(selectSudoNopasswd);
-  const { errors: installerErrors } = validateInstallerSlice(
-    sudoNopasswd,
-    users.users,
-    users.groups,
-  );
-
-  const registration = useAppSelector(selectRegistrationSlice);
-  const { errors: registrationErrors } = validateRegistrationSlice(
-    registration,
-    // we only need to pass `aap` here, we set register-later for
-    // hidden registrations
-    restrictions.aap.shouldHide,
-  );
-
-  const contentSlice = useAppSelector(selectContentSlice);
-  const { errors: contentErrors } = validateContentSlice(contentSlice);
-
-  // TODO: this will need to be integrated into useCustomizationRestrictions
-  const hasInstallerTarget = targetEnvironments.includes('image-installer');
-
-  const baseSettingsInvalid =
-    outputErrors.length > 0 ||
-    detailsErrors.length > 0 ||
-    cloudErrors.length > 0 ||
-    verification.base.invalid ||
-    registrationErrors.length > 0 ||
-    contentErrors.length > 0;
-
-  const advancedSettingsInvalid =
-    filesystemErrors.length > 0 ||
-    verification.advanced.invalid ||
-    systemErrors.length > 0 ||
-    userErrors.length > 0 ||
-    installerErrors.length > 0;
+  const verification = useWizardVerification();
+  const wizard = useAppSelector(selectWizardState);
+  const { base, advanced } = validateWizard(wizard, restrictions);
 
   useEffect(() => {
     const hasUrlParams =
@@ -462,7 +384,8 @@ const CreateImageWizard = () => {
       step.isVisited ||
       isBaseSettingsStep ||
       (hasVisitedBaseSettings &&
-        !baseSettingsInvalid &&
+        !base.invalid &&
+        !verification.base.invalid &&
         !verification.base.pending);
 
     return (
@@ -526,12 +449,12 @@ const CreateImageWizard = () => {
           name='Base settings'
           id={WIZARD_STEP_IDS.BASE_SETTINGS}
           navItem={CustomStatusNavItem}
-          status={baseSettingsInvalid ? 'error' : 'default'}
+          status={base.invalid ? 'error' : 'default'}
           footer={
             <CustomWizardFooter
               disableBack={true}
               status={getStepStatus({
-                invalid: baseSettingsInvalid,
+                invalid: base.invalid,
                 pending: verification.base.pending,
               })}
             />
@@ -608,7 +531,7 @@ const CreateImageWizard = () => {
           name='Advanced settings'
           id={WIZARD_STEP_IDS.ADVANCED_SETTINGS}
           navItem={CustomStatusNavItem}
-          status={advancedSettingsInvalid ? 'error' : 'default'}
+          status={advanced.invalid ? 'error' : 'default'}
           isHidden={
             restrictions.filesystem.shouldHide &&
             restrictions.timezone.shouldHide &&
@@ -619,13 +542,12 @@ const CreateImageWizard = () => {
             restrictions.firewall.shouldHide &&
             restrictions.users.shouldHide &&
             restrictions.firstboot.shouldHide &&
-            // TODO: this will need to be integrated into useCustomizationRestrictions
-            !(isInstallerEnabled && hasInstallerTarget)
+            (!isInstallerEnabled || restrictions.installer.shouldHide)
           }
           footer={
             <CustomWizardFooter
               status={getStepStatus({
-                invalid: advancedSettingsInvalid,
+                invalid: advanced.invalid,
                 pending: verification.advanced.pending,
               })}
             />
@@ -664,7 +586,7 @@ const CreateImageWizard = () => {
               ),
               !restrictions.users.shouldHide && <UsersStep key='users' />,
               !restrictions.users.shouldHide && <UserGroupsStep key='groups' />,
-              isInstallerEnabled && hasInstallerTarget && (
+              isInstallerEnabled && !restrictions.installer.shouldHide && (
                 <InstallerStep key='installer' />
               ),
               !restrictions.firstboot.shouldHide && (
