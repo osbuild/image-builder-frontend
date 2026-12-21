@@ -158,7 +158,7 @@ describe('parseCloudProvidersFromRequest', () => {
             },
           ]),
         );
-        expect(result.aws.shareMethod).toBe('manual');
+        expect(result.aws?.shareMethod).toBe('manual');
       });
 
       it('maps region for on-prem image requests', () => {

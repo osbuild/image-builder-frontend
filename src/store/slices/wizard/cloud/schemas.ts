@@ -19,9 +19,6 @@ const awsSourceSchema = z.object({
 
 export const awsSchema = z.discriminatedUnion('shareMethod', [
   z.object({
-    shareMethod: z.literal('none'),
-  }),
-  z.object({
     shareMethod: z.literal('manual'),
     accountId: awsAccountIdSchema,
   }),
@@ -107,7 +104,7 @@ export const gcpSchema = z.discriminatedUnion('accountType', [
 ]);
 
 export const cloudSliceSchema = z.object({
-  aws: awsSchema,
+  aws: awsSchema.optional(),
   azure: azureSchema.optional(),
   gcp: gcpSchema.optional(),
 });

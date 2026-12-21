@@ -1,9 +1,4 @@
-import {
-  blueprintDescriptionSchema,
-  blueprintNameSchema,
-  detailsSliceSchema,
-} from './schemas';
-import { DetailsSlice } from './types';
+import { blueprintDescriptionSchema, blueprintNameSchema } from './schemas';
 
 import { validateSchema } from '../validators';
 
@@ -21,15 +16,6 @@ export const validateBlueprintDescription = (description: string) => {
     blueprintDescriptionSchema,
     description,
   );
-
-  return {
-    data,
-    errors: issues,
-  };
-};
-
-export const validateDetailsSlice = (details: DetailsSlice) => {
-  const { data, issues } = validateSchema(detailsSliceSchema, details);
 
   return {
     data,

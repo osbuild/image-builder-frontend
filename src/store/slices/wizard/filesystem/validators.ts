@@ -1,6 +1,5 @@
 import {
   createFilesystemSchema,
-  FilesystemSlice,
   type Minsize,
   MountpointEntry,
   optionalMinsizeSchema,
@@ -128,25 +127,5 @@ export const validatePartitionMountpoint = (
     errors: errors.filter(
       (issue) => issue.path && issue.path[0] === partitionId,
     ),
-  };
-};
-
-export const validateFilesystemSlice = (
-  filesystem: FilesystemSlice,
-  mode: 'package' | 'image',
-  shouldHide: boolean = false,
-): ValidationResult<FilesystemSlice> => {
-  if (shouldHide) {
-    return {
-      errors: [],
-    };
-  }
-
-  const { filesystemSliceSchema } = createFilesystemSchema(mode);
-  const result = validateSchema(filesystemSliceSchema, filesystem);
-
-  return {
-    data: result.data,
-    errors: result.issues,
   };
 };
