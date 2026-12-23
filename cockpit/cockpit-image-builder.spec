@@ -1,5 +1,5 @@
 Name:           cockpit-image-builder
-Version:        119
+Version:        120
 Release:        1%{?dist}
 Summary:        Image builder plugin for Cockpit
 
