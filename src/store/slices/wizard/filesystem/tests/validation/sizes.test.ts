@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  type DiskPartition,
-  validateFilesystemSlice,
+  validateOptionalMinsize,
+  validateRequiredMinsize,
 } from '@/store/slices/wizard';
 
 import {
@@ -12,52 +12,23 @@ import {
   createVolumeGroup,
 } from '../mocks/filesystem';
 
-const validateBasicMinSize = (min_size: string) =>
-  validateFilesystemSlice(
-    {
-      mode: 'basic',
-      filesystem: {
-        partitions: [
-          createBasicPartition({ id: 'root', mountpoint: '/', min_size }),
-        ],
-      },
-    },
-    'image',
-  );
-
-const validateAdvancedMinSize = (partition: DiskPartition) =>
-  validateFilesystemSlice(
-    {
-      mode: 'advanced',
-      disk: { minsize: '', unit: 'GiB', partitions: [partition] },
-    },
-    'image',
-  );
-
-const validateDiskMinSize = (minsize: string) =>
-  validateFilesystemSlice(
-    {
-      mode: 'advanced',
-      disk: { minsize, unit: 'GiB', partitions: [] },
-    },
-    'image',
-  );
-
-const getIssueDetails = (
-  errors: ReturnType<typeof validateFilesystemSlice>['errors'],
-) => errors.map(({ message, path }) => ({ message, path }));
-
 describe('filesystem size validation', () => {
-  describe('mountpoint minimum size', () => {
-    it.each(['1', '10', '001'])('accepts positive integer %s', (size) => {
-      expect(validateBasicMinSize(size).errors).toEqual([]);
+  describe('partition minimum size', () => {
+    it.each(['1', '10', '001'])('accepts positive integer %s', (min_size) => {
+      expect(
+        validateRequiredMinsize(createBasicPartition({ min_size })).errors,
+      ).toEqual([]);
     });
 
-    it('reports an empty value as a required size', () => {
-      expect(getIssueDetails(validateBasicMinSize('').errors)).toContainEqual({
-        message: 'Partition size is required',
-        path: ['filesystem', 'partitions', 0, 'min_size'],
-      });
+    it.each([
+      ['basic partitions', createBasicPartition({ min_size: '' })],
+      ['plain partitions', createPlainPartition({ min_size: '' })],
+      ['volume groups', createVolumeGroup([], { min_size: '' })],
+      ['logical volumes', createLogicalVolume({ min_size: '' })],
+    ] as const)('requires a size for %s', (_label, partition) => {
+      expect(validateRequiredMinsize(partition).errors).toContainEqual(
+        expect.objectContaining({ message: 'Partition size is required' }),
+      );
     });
 
     it.each([
@@ -65,70 +36,27 @@ describe('filesystem size validation', () => {
       ['-1', 'Minsize should be a positive integer'],
       ['1.5', 'Minsize should be a positive integer'],
       [' 1', 'Minsize should be a positive integer'],
-    ])('rejects invalid size %s', (size, message) => {
-      expect(getIssueDetails(validateBasicMinSize(size).errors)).toEqual([
-        {
-          message,
-          path: ['filesystem', 'partitions', 0, 'min_size'],
-        },
-      ]);
-    });
-  });
-
-  describe('advanced partition minimum size', () => {
-    it('requires a size for plain partitions', () => {
+    ])('rejects invalid size %s', (min_size, message) => {
       expect(
-        getIssueDetails(
-          validateAdvancedMinSize(createPlainPartition({ min_size: '' }))
-            .errors,
-        ),
-      ).toContainEqual({
-        message: 'Partition size is required',
-        path: ['disk', 'partitions', 0, 'min_size'],
-      });
-    });
-
-    it('requires a size for volume groups', () => {
-      expect(
-        getIssueDetails(
-          validateAdvancedMinSize(createVolumeGroup([], { min_size: '' }))
-            .errors,
-        ),
-      ).toContainEqual({
-        message: 'Partition size is required',
-        path: ['disk', 'partitions', 0, 'min_size'],
-      });
-    });
-
-    it('requires a size for logical volumes', () => {
-      expect(
-        getIssueDetails(
-          validateAdvancedMinSize(
-            createVolumeGroup([createLogicalVolume({ min_size: '' })]),
-          ).errors,
-        ),
-      ).toContainEqual({
-        message: 'Partition size is required',
-        path: ['disk', 'partitions', 0, 'logical_volumes', 0, 'min_size'],
-      });
+        validateRequiredMinsize(createBasicPartition({ min_size })).errors,
+      ).toEqual([expect.objectContaining({ message })]);
     });
   });
 
   describe('disk minimum size', () => {
     it.each(['0', '10', '001'])('accepts non-negative integer %s', (size) => {
-      expect(validateDiskMinSize(size).errors).toEqual([]);
+      expect(validateOptionalMinsize(size).errors).toEqual([]);
     });
 
     it('allows an empty value when no disk minimum is set', () => {
-      expect(validateDiskMinSize('').errors).toEqual([]);
+      expect(validateOptionalMinsize('').errors).toEqual([]);
     });
 
     it.each(['-1', '1.5', ' 1'])('rejects invalid size %s', (size) => {
-      expect(getIssueDetails(validateDiskMinSize(size).errors)).toEqual([
-        {
+      expect(validateOptionalMinsize(size).errors).toEqual([
+        expect.objectContaining({
           message: 'Minsize should be a positive integer',
-          path: ['disk', 'minsize'],
-        },
+        }),
       ]);
     });
   });

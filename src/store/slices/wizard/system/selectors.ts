@@ -64,6 +64,4 @@ export const selectFirewallEnabled = createSelector(
   },
 );
 
-// export the whole subslice. this is quite useful for validating
-// against a zod schema
-export const selectSystem = (state: RootState) => state.wizard.system;
+export const selectSystemSlice = (state: RootState) => state.wizard.system;

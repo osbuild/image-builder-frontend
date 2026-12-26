@@ -1,4 +1,9 @@
-import { AzureOptions, CloudProviderSlice, GcpOptions } from './types';
+import {
+  AwsOptions,
+  AzureOptions,
+  CloudProviderSlice,
+  GcpOptions,
+} from './types';
 
 export const emptyAzureState: AzureOptions = {
   tenantId: '',
@@ -12,10 +17,13 @@ export const emptyGcpState: GcpOptions = {
   email: '',
 };
 
+export const emptyAwsState: AwsOptions = {
+  shareMethod: 'manual',
+  accountId: '',
+};
+
 export const initialState: CloudProviderSlice = {
-  aws: {
-    shareMethod: 'none',
-  },
+  aws: undefined,
   azure: undefined,
   gcp: undefined,
 };

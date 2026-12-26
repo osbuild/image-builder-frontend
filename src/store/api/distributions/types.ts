@@ -15,11 +15,14 @@ export type CustomizationType =
   | 'registration'
   | 'users'
   | 'fips'
-  | 'aap';
+  | 'aap'
+  | 'installer';
 
 export type CustomizationRestrictions = Partial<
   Record<ImageTypes, CustomizationType[]>
 >;
+
+export type Restrictions = Record<CustomizationType, RestrictionStrategy>;
 
 export type RestrictionStrategy = {
   shouldHide: boolean;

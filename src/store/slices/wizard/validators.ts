@@ -1,6 +1,30 @@
 import type z from 'zod';
 
+import { type Restrictions } from '@/store/api/distributions';
+
+import { createAdvancedSchema, createBaseSchema } from './schemas';
+import { type selectWizardState } from './selectors';
 import type { SchemaValidationResult, ValidationIssue } from './types';
+
+export const validateWizard = (
+  state: ReturnType<typeof selectWizardState>,
+  restrictions: Restrictions,
+) => {
+  const { issues: baseErrors } = validateSchema(
+    createBaseSchema(restrictions),
+    state.base,
+  );
+
+  const { issues: advancedErrors } = validateSchema(
+    createAdvancedSchema(restrictions, state.base.output.mode),
+    state.advanced,
+  );
+
+  return {
+    base: { invalid: baseErrors.length > 0 },
+    advanced: { invalid: advancedErrors.length > 0 },
+  };
+};
 
 export const validateSchema = <Output, Input = Output>(
   schema: z.ZodType<Output, Input>,

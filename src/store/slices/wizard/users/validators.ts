@@ -9,11 +9,10 @@ import {
   userListSchema,
   userNameSchema,
   userSchema,
-  usersSliceSchema,
   usersSliceWarningSchema,
   userUidSchema,
 } from './schemas';
-import type { Group, GroupInput, User, UsersSlice } from './types';
+import type { Group, GroupInput, User } from './types';
 import { dropIssuePathFirstItem } from './utilities';
 
 import type { ValidationIssue, ValidationResult } from '../types';
@@ -146,23 +145,5 @@ export const validateUserList = (
     warnings: warnings
       .filter((e) => e.path?.[0] === 'users')
       .map(dropIssuePathFirstItem),
-  };
-};
-
-export const validateUsersSlice = (
-  slice: UsersSlice,
-  shouldHide: boolean = false,
-): ValidationResult<UsersSlice> => {
-  if (shouldHide) {
-    return {
-      errors: [],
-    };
-  }
-
-  const { data, issues } = validateSchema(usersSliceSchema, slice);
-
-  return {
-    data,
-    errors: issues,
   };
 };

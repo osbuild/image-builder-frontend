@@ -1,210 +1,118 @@
 import { describe, expect, it } from 'vitest';
 
-import { validateFilesystemSlice } from '@/store/slices/wizard';
-
 import {
-  createBasicPartition,
-  createLogicalVolume,
-  createPlainPartition,
-  createVolumeGroup,
-} from '../mocks/filesystem';
+  validateMountpoint,
+  validateMountpointList,
+} from '@/store/slices/wizard';
+import { createFilesystemSchema } from '@/store/slices/wizard/filesystem/schemas';
 
-const validateBasicMountpoint = (
-  mountpoint: string,
-  mode: 'package' | 'image',
-) =>
-  validateFilesystemSlice(
-    {
-      mode: 'basic',
-      filesystem: {
-        partitions: [createBasicPartition({ mountpoint })],
-      },
-    },
-    mode,
-  );
-
-const getIssueDetails = (
-  errors: ReturnType<typeof validateFilesystemSlice>['errors'],
-) => errors.map(({ message, path }) => ({ message, path }));
+import { createLogicalVolume, createPlainPartition } from '../mocks/filesystem';
 
 describe('filesystem mountpoint validation', () => {
-  describe('mountpoint policies', () => {
-    it('allows package mountpoints except denied paths', () => {
-      expect(validateBasicMountpoint('/home', 'package').errors).toEqual([]);
-      expect(
-        getIssueDetails(
-          validateBasicMountpoint('/etc/passwd', 'package').errors,
-        ),
-      ).toEqual([
-        {
-          message:
-            '/etc/passwd is a reserved mountpoint or a subdirectory of one',
-          path: ['filesystem', 'partitions', 0, 'mountpoint'],
-        },
-      ]);
-      expect(
-        getIssueDetails(
-          validateBasicMountpoint('/usr/local', 'package').errors,
-        ),
-      ).toEqual([
-        {
-          message: 'Only /usr can be mounted; its subdirectories cannot',
-          path: ['filesystem', 'partitions', 0, 'mountpoint'],
-        },
-      ]);
-    });
-
-    it('allows image-mode mountpoints under permitted paths', () => {
-      expect(validateBasicMountpoint('/boot/', 'image').errors).toEqual([]);
-      expect(validateBasicMountpoint('/var/log', 'image').errors).toEqual([]);
-      expect(
-        getIssueDetails(validateBasicMountpoint('/boot/efi', 'image').errors),
-      ).toEqual([
-        {
-          message: 'Subdirectories of /boot cannot be mounted separately',
-          path: ['filesystem', 'partitions', 0, 'mountpoint'],
-        },
-      ]);
-      expect(
-        getIssueDetails(validateBasicMountpoint('/var/home', 'image').errors),
-      ).toEqual([
-        {
-          message:
-            '/var/home is a reserved mountpoint or a subdirectory of one',
-          path: ['filesystem', 'partitions', 0, 'mountpoint'],
-        },
-      ]);
-      expect(
-        getIssueDetails(validateBasicMountpoint('/home', 'image').errors),
-      ).toEqual([
-        {
-          message: '/home is not allowed in image mode',
-          path: ['filesystem', 'partitions', 0, 'mountpoint'],
-        },
-      ]);
-    });
+  it('allows /home in package mode', () => {
+    expect(validateMountpoint('/home', 'package').errors).toEqual([]);
   });
 
-  it('finds duplicate mountpoints across disk partitions and logical volumes', () => {
-    const result = validateFilesystemSlice(
-      {
-        mode: 'advanced',
-        disk: {
-          unit: 'GiB',
-          partitions: [
-            createPlainPartition({ id: 'boot', mountpoint: '/' }),
-            createVolumeGroup(
-              [
-                createLogicalVolume({
-                  id: 'root-lv',
-                  name: 'root-lv',
-                  mountpoint: '/',
-                }),
-                createLogicalVolume({
-                  id: 'home-lv',
-                  name: 'home-lv',
-                  mountpoint: '/',
-                }),
-              ],
-              { id: 'vg-main' },
-            ),
-          ],
-        },
-      },
-      'image',
-    );
+  it('allows image-mode mountpoints under permitted paths', () => {
+    expect(validateMountpoint('/boot/', 'image')).toEqual({
+      data: '/boot',
+      errors: [],
+    });
+    expect(validateMountpoint('/var/log', 'image').errors).toEqual([]);
+  });
 
-    expect(getIssueDetails(result.errors)).toEqual([
-      {
-        message: 'Duplicate mount points',
-        path: ['disk', 'partitions', 'vg-main', 'logical_volumes', 'root-lv'],
-      },
-      {
-        message: 'Duplicate mount points',
-        path: ['disk', 'partitions', 'vg-main', 'logical_volumes', 'home-lv'],
-      },
+  it.each([
+    [
+      'package',
+      '/etc/passwd',
+      '/etc/passwd is a reserved mountpoint or a subdirectory of one',
+    ],
+    [
+      'package',
+      '/usr/local',
+      'Only /usr can be mounted; its subdirectories cannot',
+    ],
+    [
+      'image',
+      '/boot/efi',
+      'Subdirectories of /boot cannot be mounted separately',
+    ],
+    [
+      'image',
+      '/var/home',
+      '/var/home is a reserved mountpoint or a subdirectory of one',
+    ],
+    ['image', '/home', '/home is not allowed in image mode'],
+  ] as const)('rejects %s mode mountpoint %s', (mode, mountpoint, message) => {
+    expect(validateMountpoint(mountpoint, mode).errors).toEqual([
+      expect.objectContaining({ message }),
     ]);
   });
 
-  it('collects invalid mountpoints from disk partitions and logical volumes', () => {
-    const result = validateFilesystemSlice(
-      {
-        mode: 'advanced',
-        disk: {
-          unit: 'GiB',
-          partitions: [
-            createPlainPartition({ mountpoint: '/proc' }),
-            createVolumeGroup([
-              createLogicalVolume({ name: 'system-lv', mountpoint: '/sys' }),
-              createLogicalVolume({ name: 'home-lv', mountpoint: '/home' }),
-            ]),
-          ],
-        },
-      },
+  it('reports duplicate mountpoints on the conflicting partition IDs', () => {
+    const { errors } = validateMountpointList(
+      [
+        { id: 'root-partition', mountpoint: '/' },
+        { id: 'lv-1', mountpoint: '/' },
+        { id: 'lv-2', mountpoint: '/' },
+      ],
+      'image',
+    );
+
+    expect(errors).toEqual([
+      expect.objectContaining({
+        message: 'Duplicate mount points',
+        path: ['lv-1'],
+      }),
+      expect.objectContaining({
+        message: 'Duplicate mount points',
+        path: ['lv-2'],
+      }),
+    ]);
+  });
+
+  it('reports invalid mountpoints on the offending partition IDs', () => {
+    const { errors } = validateMountpointList(
+      [
+        { id: 'system-partition', mountpoint: '/proc' },
+        { id: 'system-lv', mountpoint: '/sys' },
+        { id: 'home-lv', mountpoint: '/home' },
+      ],
       'package',
     );
 
-    expect(getIssueDetails(result.errors)).toEqual([
-      {
+    expect(errors).toEqual([
+      expect.objectContaining({
         message: '/proc is a reserved mountpoint or a subdirectory of one',
-        path: ['disk', 'partitions', 0, 'mountpoint'],
-      },
-      {
+        path: ['system-partition', 'mountpoint'],
+      }),
+      expect.objectContaining({
         message: '/sys is a reserved mountpoint or a subdirectory of one',
-        path: ['disk', 'partitions', 1, 'logical_volumes', 0, 'mountpoint'],
-      },
+        path: ['system-lv', 'mountpoint'],
+      }),
     ]);
   });
 
-  it('requires mountpoints for non-swap partitions and logical volumes', () => {
-    const result = validateFilesystemSlice(
-      {
-        mode: 'advanced',
-        disk: {
-          unit: 'GiB',
-          partitions: [
-            createPlainPartition({
-              id: 'plain-missing-mountpoint',
-              mountpoint: undefined,
-              fs_type: 'xfs',
-            }),
-            createPlainPartition({
-              id: 'plain-swap',
-              mountpoint: undefined,
-              fs_type: 'swap',
-            }),
-            createVolumeGroup(
-              [
-                createLogicalVolume({
-                  id: 'lv-missing-mountpoint',
-                  name: 'lv-missing-mountpoint',
-                  mountpoint: undefined,
-                  fs_type: 'xfs',
-                }),
-                createLogicalVolume({
-                  id: 'lv-swap',
-                  name: 'lv-swap',
-                  mountpoint: undefined,
-                  fs_type: 'swap',
-                }),
-              ],
-              { id: 'vg-main' },
-            ),
-          ],
-        },
-      },
-      'image',
-    );
+  const { plainPartitionSchema, logicalVolumeSchema } =
+    createFilesystemSchema('image');
 
-    expect(getIssueDetails(result.errors)).toEqual([
-      {
-        message: 'Non-swap filesystems require a mountpoint',
-        path: ['disk', 'partitions', 0, 'mountpoint'],
-      },
-      {
-        message: 'Non-swap filesystems require a mountpoint',
-        path: ['disk', 'partitions', 2, 'logical_volumes', 0, 'mountpoint'],
-      },
-    ]);
-  });
+  it.each([
+    ['plain partitions', plainPartitionSchema, createPlainPartition],
+    ['logical volumes', logicalVolumeSchema, createLogicalVolume],
+  ] as const)(
+    'requires mountpoints for non-swap %s',
+    (_label, schema, create) => {
+      const partition = create({ mountpoint: undefined, fs_type: 'xfs' });
+
+      expect(schema.safeParse(partition).error?.issues).toEqual([
+        expect.objectContaining({
+          message: 'Non-swap filesystems require a mountpoint',
+          path: ['mountpoint'],
+        }),
+      ]);
+      expect(schema.safeParse({ ...partition, fs_type: 'swap' }).success).toBe(
+        true,
+      );
+    },
+  );
 });

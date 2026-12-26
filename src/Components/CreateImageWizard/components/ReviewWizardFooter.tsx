@@ -10,16 +10,21 @@ import {
 } from '@patternfly/react-core';
 import { MenuToggleElement } from '@patternfly/react-core/dist/esm/components/MenuToggle/MenuToggle';
 
+import { WIZARD_STEP_IDS } from '@/constants';
 import {
   useCreateBPWithNotification as useCreateBlueprintMutation,
   useUpdateBPWithNotification as useUpdateBlueprintMutation,
 } from '@/Hooks';
+import { useCustomizationRestrictions } from '@/store/api/distributions';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectSelectedBlueprintId } from '@/store/slices/blueprint';
 import {
   clearPendingInputs,
   resetForceShowErrors,
+  selectImageTypes,
+  selectWizardState,
   setForceShowErrors,
+  validateWizard,
 } from '@/store/slices/wizard';
 import { selectWizardModalMode } from '@/store/slices/wizardModal';
 
@@ -32,7 +37,7 @@ import {
   EditSaveButton,
 } from '../steps/Review/Footer/EditDropdown';
 import { scrollToFirstError } from '../utilities/scrollToFirstError';
-import { useBlueprintValidation } from '../utilities/useValidation';
+import { useWizardVerification } from '../verification';
 
 const ReviewWizardFooter = () => {
   const { goToPrevStep, goToStepById, close } = useWizardContext();
@@ -44,8 +49,15 @@ const ReviewWizardFooter = () => {
     useUpdateBlueprintMutation({ fixedCacheKey: 'updateBlueprintKey' });
   const mode = useAppSelector(selectWizardModalMode);
   const blueprintId = useAppSelector(selectSelectedBlueprintId);
+  const targetEnvironments = useAppSelector(selectImageTypes);
   const [isOpen, setIsOpen] = useState(false);
-  const { isValid, firstErrorStepId } = useBlueprintValidation();
+
+  const { restrictions } = useCustomizationRestrictions({
+    selectedImageTypes: targetEnvironments,
+  });
+  const wizard = useAppSelector(selectWizardState);
+  const { base, advanced } = validateWizard(wizard, restrictions);
+  const verification = useWizardVerification();
 
   useEffect(() => {
     if (isUpdateSuccess || isCreateSuccess) {
@@ -56,16 +68,19 @@ const ReviewWizardFooter = () => {
   }, [isUpdateSuccess, isCreateSuccess, resetCreate, resetUpdate, close]);
 
   const validateBeforeAction = (): boolean => {
-    if (!isValid) {
-      if (!firstErrorStepId) return false;
-      dispatch(setForceShowErrors());
-      goToStepById(firstErrorStepId);
-      requestAnimationFrame(() => {
-        scrollToFirstError();
-      });
-      return false;
-    }
-    return true;
+    const baseInvalid = base.invalid || verification.base.invalid;
+    const advancedInvalid = advanced.invalid || verification.advanced.invalid;
+    if (!baseInvalid && !advancedInvalid) return true;
+    dispatch(setForceShowErrors());
+    goToStepById(
+      baseInvalid
+        ? WIZARD_STEP_IDS.BASE_SETTINGS
+        : WIZARD_STEP_IDS.ADVANCED_SETTINGS,
+    );
+    requestAnimationFrame(() => {
+      scrollToFirstError();
+    });
+    return false;
   };
 
   const onToggleClick = () => {

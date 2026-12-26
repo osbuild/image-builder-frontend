@@ -6,7 +6,7 @@ import {
   kernelSchema,
   localeSchema,
   servicesSchema,
-  systemSchema,
+  systemSliceSchema,
   timezoneSchema,
 } from './schemas';
 
@@ -17,4 +17,4 @@ export type Timezone = z.infer<typeof timezoneSchema>;
 export type Locale = z.infer<typeof localeSchema>;
 export type Firstboot = z.infer<typeof firstbootSchema>;
 
-export type SystemSlice = z.infer<typeof systemSchema>;
+export type SystemSlice = z.infer<typeof systemSliceSchema>;

@@ -10,35 +10,30 @@ export const cloudProvidersSlice = createSlice({
   initialState,
   reducers: {
     changeAwsAccountId: (state, action: PayloadAction<string>) => {
-      if (state.aws.shareMethod === 'manual') {
+      if (state.aws?.shareMethod === 'manual') {
         state.aws.accountId = action.payload;
       }
     },
     changeAwsShareMethod: (
       state,
-      action: PayloadAction<'manual' | 'onprem' | 'none'>,
+      action: PayloadAction<'manual' | 'onprem'>,
     ) => {
       if (action.payload === 'onprem') {
-        if (state.aws.shareMethod === 'onprem') return;
+        if (state.aws?.shareMethod === 'onprem') return;
         state.aws = { shareMethod: action.payload, region: '' };
         return;
       }
 
-      if (action.payload === 'manual') {
-        if (state.aws.shareMethod === 'manual') return;
-        state.aws = { shareMethod: action.payload, accountId: '' };
-        return;
-      }
-
-      state.aws = { shareMethod: action.payload };
+      if (state.aws?.shareMethod === 'manual') return;
+      state.aws = { shareMethod: action.payload, accountId: '' };
     },
     changeAwsSourceId: (state, action: PayloadAction<string>) => {
-      if (state.aws.shareMethod === 'sources') {
+      if (state.aws?.shareMethod === 'sources') {
         state.aws.sourceId = action.payload;
       }
     },
     changeAwsRegion: (state, action: PayloadAction<string>) => {
-      if (state.aws.shareMethod === 'onprem') {
+      if (state.aws?.shareMethod === 'onprem') {
         state.aws.region = action.payload;
       }
     },

@@ -3,13 +3,13 @@ import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '@/store';
 
 export const selectAwsAccountId = (state: RootState) => {
-  if (state.wizard.cloudProviders.aws.shareMethod === 'manual') {
+  if (state.wizard.cloudProviders.aws?.shareMethod === 'manual') {
     return state.wizard.cloudProviders.aws.accountId;
   }
 };
 
 export const selectAwsRegion = (state: RootState) => {
-  if (state.wizard.cloudProviders.aws.shareMethod === 'onprem') {
+  if (state.wizard.cloudProviders.aws?.shareMethod === 'onprem') {
     return state.wizard.cloudProviders.aws.region;
   }
 };
