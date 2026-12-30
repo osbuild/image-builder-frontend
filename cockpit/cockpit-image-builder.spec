@@ -34,7 +34,17 @@ as a frontend for osbuild.
 %setup -q -n %{name}
 
 %build
+%if "%{_host_cpu}" == "riscv64"
+if grep -q '^mmu[[:space:]]*:[[:space:]]*sv39' /proc/cpuinfo; then
+    # Sv39 leaves too little address space for V8's 8 GiB Wasm reservations
+    NODE_ENV=production node --disable-wasm-trap-handler --wasm-max-mem-pages=4096 \
+        node_modules/.bin/webpack --config cockpit/webpack.config.ts
+else
+    NODE_ENV=production npm run build:cockpit
+fi
+%else
 NODE_ENV=production npm run build:cockpit
+%endif
 
 %install
 %make_install PREFIX=/usr
